@@ -1,4 +1,4 @@
-## Slack MCP Setup - Auto Standup
+## Slack MCP Setup - Auto Standup Planning
 
 1. Setup a new slack workspace so you can approve the claude mcp within slack; you'll need workspace administrator permissions to do this, and this does work in a free slack workspace, no payment required.
 2. Run `claude mcp add --transport http --scope project --client-id 1601185624273.8899143856786 --callback-port 3118 slack https://mcp.slack.com/mcp`. This registers the slack mcp with claude code, it forces the transport type to https (not stdio), the scope flag installs it in the project, and the client ID and callback port are values Slack publishes for its Claude Code app, which let Claude Code sign in to Slack with OAuth and get a token without registering its own Slack app.
@@ -36,13 +36,22 @@ With the above planning completed; I ran claude code opus 5.5 and @ imported thi
 Review the hook, loop, and skill planning in @docs/hw5-parker/slack-mcp-documentation.md, build implementation plans for each, and write and test them against the intended functionality. You are allowed to send messages to the closepath standup channel and read from it to test the workflow. I have added a test message for your read test in the channel. For this implementation, permanent unit, e2e, and integration tests are not needed.
 ```
 
+## Standup-v1
 I then ran standup dry runs, and verified that the loop was running as expected:
 
 ![Slack messages showing auto standup functionality](slack-dry-run.png)
 
-The full dry run conversation export can be viewed here:
+The full test and production use conversation export can be viewed here:
 
 [standup-v1-skill-test.txt](standup-v1-skill-test.txt)
+
+## Standup-v2
+
+During testing and my first actual run included above; I immediately noticed a couple of issues. The first being the assumption that a single issue is completed in one run; we need a way to update our standup if we continue an issue on a new day, or run into a fresh blocker - this is specific to github and the issue, and doesn't accept manual input. Additionally, the other user's most recent standup post needs to be read before planning the standup run; this should help coordinate work on blocking issues, and prevent both of us from grabbing the same issue if unassigned. Finally, if I have an additional note to add after the standup message, I don't want to have to go open slack itself, so I'll add a flag to the standup skill to allow me to directly send addendums via the terminal.
+
+This gives me a behavioral change and two flags that I want to create. The flags /standup -u that updates the chat with the issue that's being worked on, and reports on works based on the diffs available since the initial send, and /standup -c that accepts text after the flag and fires it to the chat. Before planning next steps, claude will read the most recent stand up messages to ensure no overlap, or to point out blocking or intertwined features between stand up plans. Finally, in line with the custom write, we should be able to trigger a read to update our local copies of the standup chat that we're keeping in markdown; the sync also only covers standup messages, to capture addendums, I changed the instructions to include them in our synced files as well.
+
+![Slack message stand up test](v2-testing-prod.png)
 
 ## Hook and Skill Files
 
