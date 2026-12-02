@@ -51,7 +51,10 @@ During testing and my first actual run included above; I immediately noticed a c
 
 This gives me a behavioral change and two flags that I want to create. The flags /standup -u that updates the chat with the issue that's being worked on, and reports on works based on the diffs available since the initial send, and /standup -c that accepts text after the flag and fires it to the chat. Before planning next steps, claude will read the most recent stand up messages to ensure no overlap, or to point out blocking or intertwined features between stand up plans. Finally, in line with the custom write, we should be able to trigger a read to update our local copies of the standup chat that we're keeping in markdown; the sync also only covers standup messages, to capture addendums, I changed the instructions to include them in our synced files as well.
 
-![Slack message stand up test](v2-testing-prod.png)
+![Slack message stand up test - pr changes](v2-testing-prod.png)
+![Slack standup -c test, custom message](custom-message.png)
+![Slack manual read/sync test](read-sync.png)
+![Slack standup update test](update.png)
 
 ## Hook and Skill Files
 
@@ -62,8 +65,9 @@ This gives me a behavioral change and two flags that I want to create. The flags
 - [`standup-loop.mjs`](../../.claude/hooks/standup-loop.mjs): SessionStart and SessionEnd. Starts and stops the background loop that syncs every 20 minutes.
 - [`standup-sync.mjs`](../../.claude/hooks/standup-sync.mjs): the sync itself. A headless Haiku session makes the two Slack reads, and the script writes the standup file.
 
-**Skill:**
+**Skills:**
 
 - [`/standup-v1`](../../.claude/skills/standup-v1/SKILL.md): the standup workflow described above.
+- [`/standup`](../../.claude/skills/standup/SKILL.md): the v2 workflow described above. It reads the partner's latest standup before planning, and adds `-u` (update), `-c <text>` (addendum) and `-r` (sync now).
 
 **Standup files:** [`parker-standup.md`](../standups/parker-standup.md), [`najib-standup.md`](../standups/najib-standup.md).

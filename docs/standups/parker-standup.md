@@ -47,3 +47,11 @@ Plans for today's session: Commit /standup v2 (-u, -c, -r modes and addenda sync
 
 Blockers: No blockers.
 ```
+
+Sender: Parker McKillop
+Sent at: 2026-12-02 14:43:36 PST
+Type: addendum
+
+```text
+Testing manual read
+```
