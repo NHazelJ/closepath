@@ -184,17 +184,32 @@ export function parseMessages(channelText) {
   }));
 }
 
+// My standups, plus my addenda: any other message of mine posted after my first
+// standup (a chat message before any standup is not an addendum).
+export function selectMine(messages, me) {
+  const own = messages.filter((m) => m.userId === me).sort((a, b) => a.sentAt.localeCompare(b.sentAt));
+  const first = own.find((m) => STANDUP_MARKER.test(m.text));
+  if (!first) return [];
+  return own
+    .filter((m) => m.text && m.sentAt.localeCompare(first.sentAt) >= 0)
+    .map((m) => ({ ...m, type: STANDUP_MARKER.test(m.text) ? "standup" : "addendum" }));
+}
+
 // The strict block format from docs/hw5-parker/slack-mcp-documentation.md.
-export function formatBlock({ sender, sentAt, text }) {
+// Addenda carry a "Type: addendum" line; standups have no Type line.
+export function formatBlock({ sender, sentAt, text, type }) {
   const clean = text.replace(/^```(?:text)?\n?|\n?```$/g, "").trim();
-  return `Sender: ${sender}\nSent at: ${sentAt}\n\n\`\`\`text\n${clean}\n\`\`\``;
+  const typeLine = type === "addendum" ? "\nType: addendum" : "";
+  return `Sender: ${sender}\nSent at: ${sentAt}${typeLine}\n\n\`\`\`text\n${clean}\n\`\`\``;
 }
 
 export function parseFile(content) {
   const blocks = [];
-  const re = /Sender: (.*)\nSent at: (.*)\n\n```text\n([\s\S]*?)\n```/g;
+  const re = /Sender: (.*)\nSent at: (.*)\n(?:Type: (.*)\n)?\n```text\n([\s\S]*?)\n```/g;
   let m;
-  while ((m = re.exec(content))) blocks.push({ sender: m[1], sentAt: m[2], text: m[3] });
+  while ((m = re.exec(content))) {
+    blocks.push({ sender: m[1], sentAt: m[2], type: m[3] === "addendum" ? "addendum" : "standup", text: m[4] });
+  }
   return blocks;
 }
 
@@ -220,17 +235,21 @@ export function sync({ ifOlderThanSec = 0 } = {}) {
       throw new Error(`headless session did not return both reads (got: ${Object.keys(results).join(", ") || "none"})`);
     }
     const me = currentUserId(results.slack_read_user_profile);
-    const mine = parseMessages(results.slack_read_channel).filter(
-      (m) => m.userId === me && STANDUP_MARKER.test(m.text),
-    );
+    const mine = selectMine(parseMessages(results.slack_read_channel), me);
     const file = join(PROJECT_DIR, rel);
     const before = existsSync(file) ? readFileSync(file, "utf8") : "";
     const merged = mergeBlocks(parseFile(before), mine);
     const after = merged.map(formatBlock).join("\n\n"); // no newline at EOF
     if (after !== before) writeFileSync(file, after);
     writeFileSync(LAST_SYNC, new Date().toISOString());
-    log(`ok: ${rel}, ${mine.length} standup(s) in Slack, ${merged.length} in file${after !== before ? ", updated" : ""}`);
-    return { status: after !== before ? "updated" : "unchanged", file: rel, count: merged.length };
+    const standups = merged.filter((b) => b.type !== "addendum").length;
+    const addenda = merged.length - standups;
+    const inSlack = mine.filter((m) => m.type === "standup").length;
+    log(
+      `ok: ${rel}, ${inSlack} standup(s) and ${mine.length - inSlack} addend(a) in Slack, ` +
+        `${standups} standup(s) and ${addenda} addend(a) in file${after !== before ? ", updated" : ""}`,
+    );
+    return { status: after !== before ? "updated" : "unchanged", file: rel, standups, addenda };
   } catch (err) {
     log(`error: ${err.message}`);
     return { status: "error", error: err.message };
