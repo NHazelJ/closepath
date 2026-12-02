@@ -35,3 +35,26 @@ With the above planning completed; I ran claude code opus 5.5 and @ imported thi
 ```text
 Review the hook, loop, and skill planning in @docs/hw5-parker/slack-mcp-documentation.md, build implementation plans for each, and write and test them against the intended functionality. You are allowed to send messages to the closepath standup channel and read from it to test the workflow. I have added a test message for your read test in the channel. For this implementation, permanent unit, e2e, and integration tests are not needed.
 ```
+
+I then ran standup dry runs, and verified that the loop was running as expected:
+
+![Slack messages showing auto standup functionality](slack-dry-run.png)
+
+The full dry run conversation export can be viewed here:
+
+[standup-v1-skill-test.txt](standup-v1-skill-test.txt)
+
+## Hook and Skill Files
+
+**Hooks** (registered in [`.claude/settings.json`](../../.claude/settings.json)):
+
+- [`slack-guard.mjs`](../../.claude/hooks/slack-guard.mjs): PreToolUse on every Slack MCP tool. Sends and reads are allowed only in the #standup channel; other Slack tools are denied, and it fails closed.
+- [`standup-git-guard.mjs`](../../.claude/hooks/standup-git-guard.mjs): PreToolUse on Bash. Syncs and stages the author's standup file before `git commit`, and blocks `git push` while that file has uncommitted changes.
+- [`standup-loop.mjs`](../../.claude/hooks/standup-loop.mjs): SessionStart and SessionEnd. Starts and stops the background loop that syncs every 20 minutes.
+- [`standup-sync.mjs`](../../.claude/hooks/standup-sync.mjs): the sync itself. A headless Haiku session makes the two Slack reads, and the script writes the standup file.
+
+**Skill:**
+
+- [`/standup-v1`](../../.claude/skills/standup-v1/SKILL.md): the standup workflow described above.
+
+**Standup files:** [`parker-standup.md`](../standups/parker-standup.md), [`najib-standup.md`](../standups/najib-standup.md).
