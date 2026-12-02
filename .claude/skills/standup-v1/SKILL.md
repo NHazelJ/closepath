@@ -1,6 +1,6 @@
 ---
 name: standup-v1
-description: Start a work session with an async standup. Lists your open issues in the current sprint milestone as unblocked and blocked, lets you pick one, switches to its branch, interviews you about the issue, writes a plan, then drafts the standup for your review and posts it to Slack #standup. Use when the user types /standup-v1 or /standup, or asks to start the day, write a standup, or pick the next issue.
+description: Start a work session with an async standup. Lists your open issues in the current sprint milestone as unblocked and blocked, lets you pick one, switches to its branch, interviews you about the issue, writes a plan, then drafts the standup for your review and posts it to Slack #standup. The original version, kept for reference; /standup is the current one. Use only when the user types /standup-v1.
 allowed-tools: Bash(gh issue list *), Bash(gh issue view *), Bash(gh pr list *), Bash(git status *), Bash(git log *), Bash(git branch *), Bash(git fetch *), Bash(git switch *), Bash(git config *), Read, Grep, Glob, AskUserQuestion, mcp__slack__slack_read_channel, mcp__slack__slack_send_message
 ---
 

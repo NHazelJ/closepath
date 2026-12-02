@@ -20,3 +20,30 @@ Plans for today's session: Review and commit the Slack MCP hooks and /standup sk
 
 Blockers: No blockers.
 ```
+
+Sender: Parker McKillop
+Sent at: 2026-12-02 14:28:30 PST
+Type: addendum
+
+```text
+custom message test
+```
+
+Sender: Parker McKillop
+Sent at: 2026-12-02 14:28:44 PST
+Type: addendum
+
+```text
+adding this in slack to check the -r command
+```
+
+Sender: Parker McKillop
+Sent at: 2026-12-02 14:41:34 PST
+
+```text
+Completed last session: Committed the Slack guard and standup sync hooks, the /standup-v1 skill, the per-partner standup files and the HW5 docs with dry-run evidence (PR #27), and moved that work from #16 to its own HW5 issue, #28.
+
+Plans for today's session: Commit /standup v2 (-u, -c, -r modes and addenda sync), tick the finished acceptance criteria on #28, and update PR #27 to cover v2 (#28).
+
+Blockers: No blockers.
+```
