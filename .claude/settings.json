@@ -250,6 +250,52 @@
       "PowerShell(Remove-Item *-Recurse*)"
     ]
   },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "mcp__slack__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/slack-guard.mjs\"",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/standup-git-guard.mjs\"",
+            "timeout": 180
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/standup-loop.mjs\" start",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/standup-loop.mjs\" stop",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  },
   "sandbox": {
     "enabled": true,
     "excludedCommands": [
