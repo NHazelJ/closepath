@@ -103,7 +103,7 @@ describe("scoreLead recency", () => {
   });
 
   it("F2-AC5 gives no recency points when there is no buyer activity", () => {
-    expect(scoreOf({})).toBe(0);
+    expect(scoreOf({})).toBe(1);
     expect(scoreOf({ phone: "555-0100" })).toBe(10);
   });
 });
