@@ -56,8 +56,11 @@ describe("prisma/seed/listings.json (ADR-8)", () => {
   });
 
   it("rejects a file with a fractional price", () => {
-    expect(() =>
-      loadSeedListings([{ ...listings[0], price: 500_000.5 }]),
-    ).toThrow();
+    // Keep the full list, so only the price can make it fail (not the 60-listing minimum).
+    const withFractionalPrice = listings.map((listing, index) =>
+      index === 0 ? { ...listing, price: 500_000.5 } : listing,
+    );
+    expect(() => loadSeedListings(listings)).not.toThrow();
+    expect(() => loadSeedListings(withFractionalPrice)).toThrow(/price/);
   });
 });
