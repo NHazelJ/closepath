@@ -174,3 +174,12 @@ Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4 + shadcn/ui
 - **v2.2** (Nov 18): fixed the `@imports`. Each path had a colon right after it (`@AGENTS.md:`), which Claude Code read as part of the file name, so none of the 5 files loaded. Found because `/context` listed only `CLAUDE.md` (4.4k tokens) under memory files; a headless test confirmed it before and after the fix.
 - **v2.3** (Nov 18): set the PR AI-disclosure format: a co-author line, then AI-generated, Tool and Human review.
 - **v2.4** (Nov 19): local PostgreSQL 18 in Docker (`compose.yaml`) for development and integration tests, and Prisma's standard `pg` adapter instead of the Neon adapter (ADR-12). Added the Docker commands.
+- **v3** (Dec 3): Claude Code hooks, skills and MCP servers (#16, #27, #31, #32).
+  - **Hooks** (`.claude/hooks/`, registered in `.claude/settings.json`):
+    - `PreToolUse` `slack-guard.mjs`: Slack MCP calls may only reach the #standup channel.
+    - `PreToolUse` `standup-git-guard.mjs`: syncs your standup file before a commit and blocks a push while it has uncommitted changes.
+    - `SessionStart` / `SessionEnd` `standup-loop.mjs`: starts and stops the 20-minute standup sync.
+    - `Stop` `stop-tests.mjs`: runs `npm test` when Claude ends a turn. Failing tests block the stop and send Claude the output; it skips when `stop_hook_active` is set, so it never loops.
+  - **Skills** (`.claude/skills/`): `/standup` (v1 kept as `/standup-v1`) and `/report-bug` (v1 kept as `/report-bug-v1`).
+  - **MCP servers** (`.mcp.json`): Slack (HTTP, OAuth) and GitHub (stdio, token from the `GITHUB_PERSONAL_ACCESS_TOKEN` env var).
+  - **Agents:** none yet. The security-reviewer agent has its own issue.
