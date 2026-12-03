@@ -44,3 +44,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Slack Channel ID for send/read hooks
+/.claude/channel-id.md
+# standup sync loop state and logs (.claude/hooks/standup-loop.mjs)
+/.claude/standup-loop/
