@@ -48,4 +48,7 @@ next-env.d.ts
 # Slack Channel ID for send/read hooks
 /.claude/channel-id.md
 # standup sync loop state and logs (.claude/hooks/standup-loop.mjs)
-/.claude/standup-loop//src/generated/
+/.claude/standup-loop/
+
+# Generated Prisma client (prisma generate, run by postinstall)
+/src/generated/

@@ -17,7 +17,7 @@
     "db:seed": "prisma db seed",
     "db:test:migrate": "prisma migrate deploy",
     "db:test:seed": "prisma db seed",
-    "db:listings": "tsx prisma/seed/generate-listings.ts"
+    "db:listings": "node --import tsx prisma/seed/generate-listings.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
