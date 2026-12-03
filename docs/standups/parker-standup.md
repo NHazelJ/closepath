@@ -55,3 +55,14 @@ Type: addendum
 ```text
 Testing manual read
 ```
+
+Sender: Parker McKillop
+Sent at: 2026-12-02 14:45:56 PST
+
+```text
+Completed last session: Committed and pushed /standup v2 for #28 (the new /standup skill with -u, -c and -r modes, the addenda sync fix in standup-sync.mjs, and the v2 docs with a screenshot) to PR #27, and ticked 5 of the 6 acceptance criteria on #28; uncommitted: more v2 docs, two new screenshots (custom-message.png, read-sync.png) and a synced addendum in parker-standup.md.
+
+Plans for today's session: Continue #28: finish the docs and evidence in docs/hw5-parker (setup and design notes, screenshots and session exports).
+
+Blockers: No blockers.
+```
