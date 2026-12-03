@@ -94,13 +94,18 @@ flowchart LR
 - **Without Docker:** a partner can point `.env.test` at a Neon branch named `test` instead. The code doesn't change.
 - This narrows ADR-2: Neon is now for preview and production.
 
-## Data model (first draft)
+## Data model
+
+The schema is `prisma/schema.prisma` (first migration: #10). The table below summarizes it.
 
 ```mermaid
 erDiagram
   User ||--o| AgentProfile : "is (if agent)"
   User ||--o{ SavedListing : saves
   User ||--o{ Showing : "requests (buyer)"
+  User ||--o{ Lead : "is the buyer of (optional)"
+  User ||--o{ Session : ""
+  User ||--o{ Account : ""
   AgentProfile ||--o{ Listing : "lists"
   AgentProfile ||--o{ Lead : "assigned"
   AgentProfile ||--o{ Showing : "hosts"
@@ -118,10 +123,11 @@ erDiagram
 
 | Model | Key fields |
 |---|---|
-| `User` | id, name, email, role (`HOMEBUYER`, `AGENT`, `BROKER`), auth tables managed by Better Auth |
+| `User` | id, name, email, emailVerified, image?, role (`HOMEBUYER`, `AGENT`, `BROKER`) |
+| `Session` / `Account` / `Verification` | Better Auth's core tables, in its shape (ADR-3). `Account.password` holds the hash for email sign-in |
 | `AgentProfile` | userId, phone, active, lastAssignedAt (for round-robin) |
-| `Listing` | address, city, zip, price (whole dollars, int), beds, baths, sqft, propertyType, status, photos[], agentId |
-| `Lead` | name, email, phone?, status, source, listingId?, agentId, lastContactedAt?, unsubscribed |
+| `Listing` | address, city, zip, price (whole dollars, int), beds, baths (half steps), sqft, yearBuilt, propertyType (`HOUSE`, `CONDO`, `TOWNHOUSE`, `MULTI_FAMILY`), description, status (`ACTIVE`, `PENDING`, `SOLD`), photos[], listedAt, agentId |
+| `Lead` | name, email, phone?, status, source (`WEBSITE`, `MANUAL`), listingId?, agentId, buyerId? (the homebuyer account with the same email; scoring reads its saved homes and showings, F2-AC5), lastContactedAt?, unsubscribed |
 | `LeadActivity` | leadId, type, body?, authorId?, createdAt |
 | `Showing` | listingId, buyerId, agentId, startsAt, endsAt (UTC), status (`REQUESTED`, `CONFIRMED`, `DECLINED`, `CANCELLED`) |
 | `RoutingRule` | priority, cities[], minPrice?, maxPrice?, agentId |
