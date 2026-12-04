@@ -67,10 +67,14 @@ jobs:
 
             Tools: read files with Read, Grep and Glob, and the change with
             `gh pr diff <number>` and `gh pr view <number>`. Run each `gh` command
-            on its own: no pipes, no `&&`, no `$(...)` and no heredocs, because only
-            plain `gh pr diff`, `gh pr view` and `gh pr comment` commands are allowed.
-            Post the summary as one command, with the text in double quotes:
-            gh pr comment <number> --body "<summary>"
+            on its own: no pipes, no `&&` and no `$(...)`.
+            Post the summary with exactly this form, a heredoc on stdin with the
+            delimiter in single quotes, so the shell never runs anything inside it:
+            gh pr comment <number> --body-file - <<'CLEAR_REVIEW_END'
+            <summary in Markdown>
+            CLEAR_REVIEW_END
+            Never pass the summary with --body "...": inside double quotes the shell
+            runs anything in backticks or $(...) as a command.
           # Read, Grep and Glob let it open the files it reviews (#39).
           claude_args: >-
             --allowedTools "Read,Grep,Glob,mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
