@@ -5,8 +5,7 @@ export default function Home() {
       <p className="text-lg leading-8 text-zinc-600 dark:text-zinc-400">
         The front-office app for our real estate brokerage. Homebuyers search
         listings and request showings, agents work a scored lead list with
-        automated follow-up, and the broker routes leads and watches team
-        stats.
+        automated follow-up, and the broker routes leads and watches team stats.
       </p>
     </main>
   );
