@@ -1,0 +1,28 @@
+#!/bin/sh
+# Pre-commit hook (issue #9): secrets, formatting and lint on staged files.
+# Tests are not run here, so red TDD commits still go through (docs/testing.md).
+# Turn it on once per clone: npm run hooks:install
+set -e
+
+# 1. Secrets: fail closed if Gitleaks is missing, since this is a security gate.
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-commit: gitleaks is not installed, so secrets can't be checked."
+  echo "  Windows: winget install gitleaks.gitleaks   macOS: brew install gitleaks"
+  echo "  Other: https://github.com/gitleaks/gitleaks/releases"
+  exit 1
+fi
+gitleaks git --pre-commit --staged --redact --no-banner
+
+# 2. Prettier and ESLint, on staged files only (added, copied, modified, renamed).
+staged() {
+  git diff --cached --name-only --diff-filter=ACMR -z -- "$@"
+}
+
+if [ -n "$(staged | tr -d '\0')" ]; then
+  staged | xargs -0 npx --no-install prettier --check --ignore-unknown
+fi
+
+if [ -n "$(staged '*.js' '*.mjs' '*.cjs' '*.ts' '*.tsx' | tr -d '\0')" ]; then
+  staged '*.js' '*.mjs' '*.cjs' '*.ts' '*.tsx' |
+    xargs -0 npx --no-install eslint --max-warnings=0 --no-warn-ignored
+fi
