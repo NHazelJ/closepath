@@ -1,11 +1,11 @@
 # ClosePath: Product Requirements (PRD)
 
-| | |
-|---|---|
-| **Product** | ClosePath, a free front-office app for a small real estate brokerage |
-| **Team** | Najib (NHazelJ) and Parker (pem2k), CS6983 Project 3 |
-| **Status** | v1, written during HW4 Part 1 (Nov 18, 2026) |
-| **Final deadline** | Dec 16, 2026, 2:59am |
+|                    |                                                                      |
+| ------------------ | -------------------------------------------------------------------- |
+| **Product**        | ClosePath, a free front-office app for a small real estate brokerage |
+| **Team**           | Najib (NHazelJ) and Parker (pem2k), CS6983 Project 3                 |
+| **Status**         | v1, written during HW4 Part 1 (Nov 18, 2026)                         |
+| **Final deadline** | Dec 16, 2026, 2:59am                                                 |
 
 ## 1. Problem
 
@@ -20,12 +20,12 @@ All-in-one platforms such as BoldTrail solve this, but they cost hundreds of dol
 
 ## 2. Users and roles
 
-| Role | Who | What they can do |
-|---|---|---|
-| **Visitor** | Anyone, not signed in | Search and view listings, send a "Request info" form |
-| **Homebuyer** | Visitor with an account | Everything a visitor can, plus save homes and request, view and cancel showings |
-| **Agent** | Brokerage agent (created by the broker or the seed script) | Work their own leads: timeline, notes, status, call list, follow-up plans, confirm or decline showings |
-| **Broker** | Brokerage owner or admin | See all leads and agents, the team dashboard, routing rules, reassign leads |
+| Role          | Who                                                        | What they can do                                                                                       |
+| ------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| **Visitor**   | Anyone, not signed in                                      | Search and view listings, send a "Request info" form                                                   |
+| **Homebuyer** | Visitor with an account                                    | Everything a visitor can, plus save homes and request, view and cancel showings                        |
+| **Agent**     | Brokerage agent (created by the broker or the seed script) | Work their own leads: timeline, notes, status, call list, follow-up plans, confirm or decline showings |
+| **Broker**    | Brokerage owner or admin                                   | See all leads and agents, the team dashboard, routing rules, reassign leads                            |
 
 There is one brokerage (single tenant). Its time zone is `America/Los_Angeles`.
 
@@ -70,14 +70,14 @@ Each acceptance criterion (AC) has an ID such as `F2-AC5`. Use these IDs in GitH
 - **F2-AC4:** The agent can add a note, log a call, and change status (`New`, `Contacted`, `Showing`, `Under Contract`, `Closed`, `Lost`). Each action adds a timeline entry with time and author.
 - **F2-AC5:** Each lead has a score from 0 to 100, computed by these rules:
 
-  | Signal | Points |
-  |---|---|
-  | Most recent buyer activity (inquiry, saved home, showing request) is 1 day old or less / 7 days or less / 30 days or less / older | 30 / 20 / 10 / 0 |
-  | Has requested a showing that was not cancelled | +25 |
-  | Saved homes | +5 each, up to +15 |
-  | "Request info" submissions | +10 each, up to +20 |
-  | Gave a phone number | +10 |
-  | Status is `Closed` or `Lost` | Score is 0 |
+  | Signal                                                                                                                            | Points              |
+  | --------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+  | Most recent buyer activity (inquiry, saved home, showing request) is 1 day old or less / 7 days or less / 30 days or less / older | 30 / 20 / 10 / 0    |
+  | Has requested a showing that was not cancelled                                                                                    | +25                 |
+  | Saved homes                                                                                                                       | +5 each, up to +15  |
+  | "Request info" submissions                                                                                                        | +10 each, up to +20 |
+  | Gave a phone number                                                                                                               | +10                 |
+  | Status is `Closed` or `Lost`                                                                                                      | Score is 0          |
 
 - **F2-AC6:** Score bands are **Hot** (70 to 100), **Warm** (40 to 69) and **Cold** (0 to 39).
 - **F2-AC7:** "Today's call list" shows up to 10 open leads (`New`, `Contacted` or `Showing`) that have not been contacted today. They are ordered by score, highest first; ties go to the lead contacted longest ago, and never-contacted leads come first.
@@ -129,13 +129,13 @@ Each acceptance criterion (AC) has an ID such as `F2-AC5`. Use these IDs in GitH
 
 ## 5. Non-functional requirements
 
-| Area | Requirement |
-|---|---|
-| Cost | $0: free tiers only (Vercel Hobby, Neon Free, Resend Free, GitHub Actions on a public repo) |
-| Performance | Listing search responds in under 1 second for the demo data set |
-| Security | OWASP Top 10:2025 practices, see [security.md](security.md) |
-| Quality | 70%+ test coverage, all CI stages green on `main`, see [testing.md](testing.md) |
-| Accessibility | Semantic HTML, labels, alt text, visible focus, color contrast at WCAG AA |
+| Area          | Requirement                                                                                 |
+| ------------- | ------------------------------------------------------------------------------------------- |
+| Cost          | $0: free tiers only (Vercel Hobby, Neon Free, Resend Free, GitHub Actions on a public repo) |
+| Performance   | Listing search responds in under 1 second for the demo data set                             |
+| Security      | OWASP Top 10:2025 practices, see [security.md](security.md)                                 |
+| Quality       | 70%+ test coverage, all CI stages green on `main`, see [testing.md](testing.md)             |
+| Accessibility | Semantic HTML, labels, alt text, visible focus, color contrast at WCAG AA                   |
 
 ## 6. Definition of Done
 
@@ -155,10 +155,10 @@ A story is done when:
 
 ## 7. Release plan
 
-| Sprint | Dates | Goal |
-|---|---|---|
+| Sprint   | Dates           | Goal                                                                                                                                                                                                                                                     |
+| -------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Sprint 1 | Nov 18 to Dec 4 | Claude Code setup and docs. HW4, due Nov 23: F1 search logic with TDD (Part 3), F2 scoring from a spec (Part 2). Then CI/CD pipeline, database, sign-in and roles, first Vercel deploy, F1 pages, F2 CRM, and Claude Code hooks, skills, MCP and agents. |
-| Sprint 2 | Dec 5 to Dec 14 | F3 follow-ups, F4 broker dashboard and routing, F5 showings, E2E tests, polish, blog post and video. |
+| Sprint 2 | Dec 5 to Dec 14 | F3 follow-ups, F4 broker dashboard and routing, F5 showings, E2E tests, polish, blog post and video.                                                                                                                                                     |
 
 Two sprints, tracked on the [ClosePath project board](https://github.com/users/NHazelJ/projects/2) with the milestones `Sprint 1` and `Sprint 2`. Each issue is one branch and one PR.
 

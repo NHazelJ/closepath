@@ -14,12 +14,19 @@
 // its SessionEnd never stops the parent's loop.
 
 import { spawn, execFileSync } from "node:child_process";
-import { mkdirSync, readFileSync, rmSync, writeFileSync, appendFileSync } from "node:fs";
+import {
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+  appendFileSync,
+} from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const SELF = fileURLToPath(import.meta.url);
-const PROJECT_DIR = process.env.CLAUDE_PROJECT_DIR || join(dirname(SELF), "..", "..");
+const PROJECT_DIR =
+  process.env.CLAUDE_PROJECT_DIR || join(dirname(SELF), "..", "..");
 const STATE_DIR = join(PROJECT_DIR, ".claude", "standup-loop");
 const PID_FILE = join(STATE_DIR, "loop.json");
 const LOG = join(STATE_DIR, "sync.log");
@@ -28,7 +35,8 @@ const WATCH_MS = 30 * 1000;
 const MAX_LIFETIME_MS = 16 * 60 * 60 * 1000;
 
 mkdirSync(STATE_DIR, { recursive: true });
-const log = (msg) => appendFileSync(LOG, `${new Date().toISOString()} loop: ${msg}\n`);
+const log = (msg) =>
+  appendFileSync(LOG, `${new Date().toISOString()} loop: ${msg}\n`);
 
 function alive(pid) {
   if (!pid) return false;
@@ -62,7 +70,11 @@ function findClaudePid() {
   let pid = process.ppid;
   for (let i = 0; i < 4 && pid > 1; i++) {
     try {
-      const [ppid, ...comm] = execFileSync("ps", ["-o", "ppid=", "-o", "comm=", "-p", String(pid)], { encoding: "utf8" })
+      const [ppid, ...comm] = execFileSync(
+        "ps",
+        ["-o", "ppid=", "-o", "comm=", "-p", String(pid)],
+        { encoding: "utf8" },
+      )
         .trim()
         .split(/\s+/);
       if (/claude/i.test(comm.join(" "))) return pid;
@@ -88,9 +100,18 @@ async function start() {
     windowsHide: true,
   });
   child.unref();
-  writeFileSync(PID_FILE, JSON.stringify({ pid: child.pid, claudePid, startedAt: new Date().toISOString() }));
+  writeFileSync(
+    PID_FILE,
+    JSON.stringify({
+      pid: child.pid,
+      claudePid,
+      startedAt: new Date().toISOString(),
+    }),
+  );
   log(`started pid ${child.pid} for claude pid ${claudePid}`);
-  console.log("Standup sync loop is running: #standup -> your docs/standups file every 20 minutes.");
+  console.log(
+    "Standup sync loop is running: #standup -> your docs/standups file every 20 minutes.",
+  );
 }
 
 function stop() {
@@ -124,8 +145,14 @@ async function run(claudePid) {
   await sleep(2000); // let "start" write the pid file
   while (stillWanted()) {
     const result = sync();
-    if (result.status !== "updated" && result.status !== "unchanged") log(`sync ${result.status}${result.error ? `: ${result.error}` : ""}`);
-    for (let waited = 0; waited < INTERVAL_MS && stillWanted(); waited += WATCH_MS) await sleep(WATCH_MS);
+    if (result.status !== "updated" && result.status !== "unchanged")
+      log(`sync ${result.status}${result.error ? `: ${result.error}` : ""}`);
+    for (
+      let waited = 0;
+      waited < INTERVAL_MS && stillWanted();
+      waited += WATCH_MS
+    )
+      await sleep(WATCH_MS);
   }
   const state = readState();
   if (state?.pid === process.pid) rmSync(PID_FILE, { force: true });
