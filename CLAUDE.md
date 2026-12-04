@@ -22,18 +22,22 @@ Read these when needed (not imported):
 
 ## Commands
 
-| Command                                                     | What it does                                                                                                                                  | Status                |
-| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
-| `npm run dev`                                               | Dev server at http://localhost:3000 (Turbopack)                                                                                               | ready                 |
-| `npm run build`                                             | Production build                                                                                                                              | ready                 |
-| `npm run lint`                                              | ESLint (flat config, `next/core-web-vitals` + TypeScript)                                                                                     | ready                 |
-| `npm run typecheck`                                         | `next typegen && tsc --noEmit` (generates route types such as `LayoutProps` first, so it works on a fresh clone)                              | ready                 |
-| `npm test` / `npm run test:watch` / `npm run test:coverage` | Vitest (`vitest.config.ts`, 70% coverage thresholds)                                                                                          | ready                 |
-| `npm run test:e2e`                                          | Playwright                                                                                                                                    | added with Playwright |
-| `npm run format` / `npm run format:check`                   | Prettier: rewrite files, or only report the ones that need formatting                                                                         | ready                 |
-| `npm run hooks:install`                                     | Turn on the pre-commit hook in `.githooks/` (Gitleaks, then Prettier and ESLint on staged files). Needs the `gitleaks` binary                 | ready                 |
-| `docker compose up -d` / `docker compose down`              | Start or stop the local PostgreSQL 18 (`closepath_dev` and `closepath_test`). Docker Desktop must be running. `down -v` also deletes the data | ready                 |
-| `npx prisma migrate dev` / `npm run db:seed`                | Database migrations and demo data                                                                                                             | added with Prisma     |
+| Command                                        | What it does                                                                                                                                                            | Status                |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| `npm run dev`                                  | Dev server at http://localhost:3000 (Turbopack)                                                                                                                         | ready                 |
+| `npm run build`                                | Production build                                                                                                                                                        | ready                 |
+| `npm run lint`                                 | ESLint (flat config, `next/core-web-vitals` + TypeScript)                                                                                                               | ready                 |
+| `npm run typecheck`                            | `next typegen && tsc --noEmit` (generates route types such as `LayoutProps` first, so it works on a fresh clone)                                                        | ready                 |
+| `npm test` / `npm run test:watch`              | Vitest unit tests (`vitest.config.mts`, project `unit`)                                                                                                                 | ready                 |
+| `npm run test:int`                             | Integration tests (`*.int.test.ts`) against `closepath_test`. Needs Docker and `DATABASE_URL` from `.env.test` or the shell; refuses a database whose name lacks `test` | ready                 |
+| `npm run test:coverage`                        | Unit and integration tests with the 70% coverage thresholds (needs the test database)                                                                                   | ready                 |
+| `npm run test:e2e`                             | Playwright                                                                                                                                                              | added with Playwright |
+| `npm run format` / `npm run format:check`      | Prettier: rewrite files, or only report the ones that need formatting                                                                                                   | ready                 |
+| `npm run hooks:install`                        | Turn on the pre-commit hook in `.githooks/` (Gitleaks, then Prettier and ESLint on staged files). Needs the `gitleaks` binary                                           | ready                 |
+| `docker compose up -d` / `docker compose down` | Start or stop the local PostgreSQL 18 (`closepath_dev` and `closepath_test`). Docker Desktop must be running. `down -v` also deletes the data                           | ready                 |
+| `npm run db:migrate` / `npm run db:seed`       | Create and apply migrations on `closepath_dev` / load the demo data into empty tables (`npx prisma migrate reset` wipes and reseeds)                                    | ready                 |
+| `npm run db:test:migrate`                      | Apply migrations to `closepath_test` (any `db:test:*` script loads `.env.test`)                                                                                         | ready                 |
+| `npm run db:listings`                          | Regenerate `prisma/seed/listings.json` (fixed seed; commit the result)                                                                                                  | ready                 |
 
 Do not run a command marked "added with ..." until it exists in `package.json`.
 
@@ -176,3 +180,4 @@ Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4 + shadcn/ui
 - **v2.3** (Nov 18): set the PR AI-disclosure format: a co-author line, then AI-generated, Tool and Human review.
 - **v2.4** (Nov 19): local PostgreSQL 18 in Docker (`compose.yaml`) for development and integration tests, and Prisma's standard `pg` adapter instead of the Neon adapter (ADR-12). Added the Docker commands.
 - **v2.5** (Dec 4): CI and security gates (#9): `.github/workflows/` (CI, CodeQL, Claude C.L.E.A.R. review) and the Gitleaks pre-commit hook (`npm run hooks:install`).
+- **v2.6** (Dec 4): Prisma 7 is in (#10). Marked the database commands ready and added `test:int`, `db:test:migrate` and `db:listings`. Unit and integration tests are separate Vitest projects. The generated client lives in `src/generated/prisma` (git-ignored, built by `postinstall`).

@@ -65,9 +65,13 @@ Where each gate runs (issue #9):
 
 ## Known advisories
 
-| Advisory                          | Package                                                 | Status                                                                                                                                                                                                                                 |
-| --------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| GHSA-fc5q-39xc-vjpf (ReDoS, high) | `picomatch` <= 4.0.7, pulled in by `eslint-config-next` | **Dev-only.** It runs inside lint tooling and is never shipped to users. No patched version existed as of 2026-11-18. The production audit (`npm audit --omit=dev`) reports 0 vulnerabilities. Re-check when Dependabot reports a fix. |
+| Advisory                                                     | Package                                                             | Status                                                                                                                                                                                                                                                                                 |
+| ------------------------------------------------------------ | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GHSA-fc5q-39xc-vjpf (ReDoS, high)                            | `picomatch` <= 4.0.7, pulled in by `eslint-config-next`             | **Resolved** (no longer reported as of 2026-12-03). It was dev-only lint tooling.                                                                                                                                                                                                      |
+| GHSA-ghv9-86vm-4v8m (command injection on Windows, critical) | `cross-spawn` < 7.1.0, pulled in by `eslint` and the Prisma CLI     | **Fixed** in #10: `npm audit fix` moved the lockfile to 7.1.2.                                                                                                                                                                                                                         |
+| GHSA-7589-6fvf-x4pw (ReDoS, high)                            | `effect` <= 3.22.0, pinned at 3.20.0 by `prisma` → `@prisma/config` | **Overridden** in #10: `package.json` `overrides` sets `effect` to 3.22.6 (same major). It only runs in the Prisma CLI, but `npm audit --omit=dev` reports it through `@prisma/client`'s optional `prisma` peer. Remove the override once a Prisma 7 release ships a patched `effect`. |
+
+As of 2026-12-03, `npm audit` and `npm audit --omit=dev` both report 0 vulnerabilities.
 
 ## Secrets and personal data
 

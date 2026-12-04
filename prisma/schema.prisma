@@ -1,0 +1,375 @@
+// ClosePath data model. See "Data model" in docs/architecture.md.
+// All timestamps are UTC. Prices are whole dollars (Int).
+// The connection URL lives in prisma.config.ts (Prisma 7), and the app connects
+// through @prisma/adapter-pg in src/server/db.ts (ADR-12).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Enums. Values match the constants in src/lib/domain.
+// ---------------------------------------------------------------------------
+
+enum Role {
+  HOMEBUYER
+  AGENT
+  BROKER
+}
+
+enum ListingStatus {
+  ACTIVE
+  PENDING
+  SOLD
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  SHOWING
+  UNDER_CONTRACT
+  CLOSED
+  LOST
+}
+
+enum LeadSource {
+  WEBSITE
+  MANUAL
+}
+
+enum ActivityType {
+  INQUIRY
+  SAVED_HOME
+  NOTE
+  CALL
+  EMAIL_SENT
+  SHOWING_REQUESTED
+  SHOWING_CONFIRMED
+  SHOWING_DECLINED
+  SHOWING_CANCELLED
+  STATUS_CHANGE
+  REASSIGNMENT
+}
+
+enum ShowingStatus {
+  REQUESTED
+  CONFIRMED
+  DECLINED
+  CANCELLED
+}
+
+enum EmailProvider {
+  OUTBOX
+  RESEND
+}
+
+// ---------------------------------------------------------------------------
+// Auth. User, Session, Account and Verification follow Better Auth's core
+// schema (ADR-3), so #11 can plug Better Auth in without a table rewrite.
+// `role` is ClosePath's own field.
+// ---------------------------------------------------------------------------
+
+model User {
+  id            String   @id @default(cuid())
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  role          Role     @default(HOMEBUYER)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  sessions      Session[]
+  accounts      Account[]
+  agentProfile  AgentProfile?
+  savedListings SavedListing[]
+  showings      Showing[]      @relation("BuyerShowings")
+  buyerLeads    Lead[]         @relation("BuyerLeads")
+  activities    LeadActivity[] @relation("ActivityAuthor")
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  expiresAt DateTime
+  token     String   @unique
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ---------------------------------------------------------------------------
+// Brokerage
+// ---------------------------------------------------------------------------
+
+model AgentProfile {
+  id             String    @id @default(cuid())
+  userId         String    @unique
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  phone          String
+  active         Boolean   @default(true)
+  /// Round-robin cursor for F4-AC4: the agent who least recently got a lead goes next.
+  lastAssignedAt DateTime?
+
+  listings     Listing[]
+  leads        Lead[]
+  showings     Showing[]
+  routingRules RoutingRule[]
+
+  @@map("agent_profile")
+}
+
+model Listing {
+  id           String        @id @default(cuid())
+  address      String
+  city         String
+  zip          String
+  /// Whole dollars.
+  price        Int
+  beds         Int
+  baths        Float
+  sqft         Int
+  yearBuilt    Int
+  /// Data-driven, not an enum (see PropertyType in src/lib/domain/listing-search.ts).
+  propertyType String
+  description  String
+  status       ListingStatus @default(ACTIVE)
+  photos       String[]
+  listedAt     DateTime
+  agentId      String
+  agent        AgentProfile  @relation(fields: [agentId], references: [id])
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  savedBy  SavedListing[]
+  leads    Lead[]
+  showings Showing[]
+
+  @@index([status, city])
+  @@index([status, price])
+  @@index([agentId])
+  @@map("listing")
+}
+
+model SavedListing {
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listingId String
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  savedAt   DateTime @default(now())
+
+  @@id([userId, listingId])
+  @@index([listingId])
+  @@map("saved_listing")
+}
+
+// ---------------------------------------------------------------------------
+// Leads (F1-AC8, F2)
+// ---------------------------------------------------------------------------
+
+model Lead {
+  id              String       @id @default(cuid())
+  name            String
+  email           String
+  phone           String?
+  status          LeadStatus   @default(NEW)
+  source          LeadSource   @default(WEBSITE)
+  listingId       String?
+  listing         Listing?     @relation(fields: [listingId], references: [id], onDelete: SetNull)
+  agentId         String
+  agent           AgentProfile @relation(fields: [agentId], references: [id])
+  /// The homebuyer account with the same email, if any. Scoring (F2-AC5) reads its saved homes and showings.
+  buyerId         String?
+  buyer           User?        @relation("BuyerLeads", fields: [buyerId], references: [id], onDelete: SetNull)
+  lastContactedAt DateTime?
+  unsubscribed    Boolean      @default(false)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  activities  LeadActivity[]
+  enrollments FollowUpEnrollment[]
+  emails      EmailMessage[]
+
+  @@index([agentId, status])
+  @@index([email])
+  @@index([buyerId])
+  @@map("lead")
+}
+
+/// The lead timeline (F2-AC3) and audit trail (A09).
+model LeadActivity {
+  id        String       @id @default(cuid())
+  leadId    String
+  lead      Lead         @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  type      ActivityType
+  body      String?
+  authorId  String?
+  author    User?        @relation("ActivityAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  createdAt DateTime     @default(now())
+
+  @@index([leadId, createdAt])
+  @@map("lead_activity")
+}
+
+// ---------------------------------------------------------------------------
+// Showings (F5)
+// ---------------------------------------------------------------------------
+
+model Showing {
+  id            String        @id @default(cuid())
+  listingId     String
+  listing       Listing       @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  buyerId       String
+  buyer         User          @relation("BuyerShowings", fields: [buyerId], references: [id], onDelete: Cascade)
+  agentId       String
+  agent         AgentProfile  @relation(fields: [agentId], references: [id])
+  startsAt      DateTime
+  endsAt        DateTime
+  status        ShowingStatus @default(REQUESTED)
+  declineReason String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([agentId, startsAt])
+  @@index([buyerId])
+  @@map("showing")
+}
+
+// ---------------------------------------------------------------------------
+// Routing (F4)
+// ---------------------------------------------------------------------------
+
+model RoutingRule {
+  id        String       @id @default(cuid())
+  /// Lower runs first (F4-AC3).
+  priority  Int          @unique
+  cities    String[]
+  minPrice  Int?
+  maxPrice  Int?
+  agentId   String
+  agent     AgentProfile @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@map("routing_rule")
+}
+
+// ---------------------------------------------------------------------------
+// Follow-up emails (F3)
+// ---------------------------------------------------------------------------
+
+model FollowUpPlan {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  createdAt DateTime @default(now())
+
+  steps       FollowUpStep[]
+  enrollments FollowUpEnrollment[]
+
+  @@map("follow_up_plan")
+}
+
+model FollowUpStep {
+  id        String       @id @default(cuid())
+  planId    String
+  plan      FollowUpPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  dayOffset Int
+  subject   String
+  body      String
+
+  sends FollowUpSend[]
+
+  @@index([planId, dayOffset])
+  @@map("follow_up_step")
+}
+
+model FollowUpEnrollment {
+  id         String       @id @default(cuid())
+  leadId     String
+  lead       Lead         @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  planId     String
+  plan       FollowUpPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  enrolledAt DateTime     @default(now())
+  stoppedAt  DateTime?
+
+  sends FollowUpSend[]
+
+  @@index([leadId])
+  @@map("follow_up_enrollment")
+}
+
+/// One row per sent step. The unique key stops double sends (F3-AC5, ADR-7).
+model FollowUpSend {
+  id             String             @id @default(cuid())
+  enrollmentId   String
+  enrollment     FollowUpEnrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  stepId         String
+  step           FollowUpStep       @relation(fields: [stepId], references: [id], onDelete: Cascade)
+  emailMessageId String?            @unique
+  emailMessage   EmailMessage?      @relation(fields: [emailMessageId], references: [id], onDelete: SetNull)
+  sentAt         DateTime           @default(now())
+
+  @@unique([enrollmentId, stepId])
+  @@map("follow_up_send")
+}
+
+/// The in-app outbox (ADR-6, F3-AC7).
+model EmailMessage {
+  id       String        @id @default(cuid())
+  to       String
+  subject  String
+  body     String
+  leadId   String?
+  lead     Lead?         @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  provider EmailProvider @default(OUTBOX)
+  sentAt   DateTime      @default(now())
+
+  followUpSend FollowUpSend?
+
+  @@index([leadId])
+  @@map("email_message")
+}

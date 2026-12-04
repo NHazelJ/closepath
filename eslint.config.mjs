@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Generated test reports:
     "coverage/**",
+    // Generated Prisma client (npm run postinstall / prisma generate):
+    "src/generated/**",
   ]),
 ]);
 

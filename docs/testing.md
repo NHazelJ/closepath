@@ -40,7 +40,7 @@ Rules:
 ## Coverage
 
 - **Tool:** `@vitest/coverage-v8`.
-- **Thresholds:** 70% for lines, branches, functions and statements, set in `vitest.config.ts`. CI fails below them.
+- **Thresholds:** 70% for lines, branches, functions and statements, set in `vitest.config.mts`. CI fails below them.
 - **Target:** domain logic in `src/lib/domain` aims for 90% or more.
 - **Excluded:** generated code (Prisma client), `src/components/ui` (shadcn primitives), config files, and type-only files.
 
@@ -48,7 +48,9 @@ Rules:
 
 - **CI:** GitHub Actions starts a `postgres:18-alpine` service container, the same image as `compose.yaml`. The workflow runs `prisma migrate deploy`, then the tests.
 - **Locally:** the `closepath_test` database in the Docker container (`docker compose up -d`), via `DATABASE_URL` in `.env.test`. It is separate from `closepath_dev`, so tests never wipe the data you use with `npm run dev`. Without Docker, use a Neon branch named `test` instead (see ADR-12 in [architecture.md](architecture.md)). Never point tests at the production database.
-- **Isolation:** each test file resets the tables it uses (truncate) and seeds only the rows it needs.
+- **Isolation:** each test file calls `resetTables(db, [...])` from `src/server/test-utils/reset-db.ts` (or `"all"`) in `beforeEach`, then inserts only the rows it needs. It deletes children before parents in one transaction, with Prisma `deleteMany` (no raw SQL).
+- **Guard:** `src/test/load-test-env.ts` loads `.env.test` (a `DATABASE_URL` already in the shell or CI wins) and refuses to run unless the database name contains `test`. Integration files run one at a time because they share the database.
+- **Setup:** `docker compose up -d`, then `npm run db:test:migrate`, then `npm run test:int`.
 
 ## End-to-end flows (Playwright)
 
@@ -78,10 +80,11 @@ At least one is required for Project 3. We plan three:
 
 These scripts are added to `package.json` as each tool is installed:
 
-| Command                 | Purpose                                       |
-| ----------------------- | --------------------------------------------- |
-| `npm test`              | All Vitest tests, run once                    |
-| `npm run test:watch`    | Vitest in watch mode while doing TDD          |
-| `npm run test:coverage` | Tests with the coverage report and thresholds |
-| `npm run test:e2e`      | Playwright end-to-end tests                   |
-| `npm run test:mutation` | Stryker mutation testing                      |
+| Command                 | Purpose                                                            |
+| ----------------------- | ------------------------------------------------------------------ |
+| `npm test`              | Unit tests (Vitest project `unit`), run once                       |
+| `npm run test:watch`    | Vitest in watch mode while doing TDD                               |
+| `npm run test:int`      | Integration tests against the test database                        |
+| `npm run test:coverage` | Unit and integration tests with the coverage report and thresholds |
+| `npm run test:e2e`      | Playwright end-to-end tests                                        |
+| `npm run test:mutation` | Stryker mutation testing                                           |

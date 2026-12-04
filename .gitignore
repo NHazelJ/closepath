@@ -49,3 +49,6 @@ next-env.d.ts
 /.claude/channel-id.md
 # standup sync loop state and logs (.claude/hooks/standup-loop.mjs)
 /.claude/standup-loop/
+
+# Generated Prisma client (prisma generate, run by postinstall)
+/src/generated/
