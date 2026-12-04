@@ -64,5 +64,9 @@ jobs:
             or request changes. Only report real problems; say so when a section
             has none. Also check that the PR body ends with the AI disclosure
             section that CLAUDE.md requires.
+          # Read, Grep and Glob let it open the files it reviews (#39).
           claude_args: >-
-            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
+            --allowedTools "Read,Grep,Glob,mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
+          # TEMPORARY (#39): show which tool calls are denied. Remove before merging,
+          # because the repo is public and the log would show the full transcript.
+          show_full_output: true
