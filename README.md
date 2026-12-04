@@ -32,6 +32,7 @@ Needs Node 24, plus Docker Desktop for the local database.
 
 ```bash
 npm ci
+npm run hooks:install  # pre-commit hook: Gitleaks, Prettier, ESLint (needs gitleaks: winget/brew install gitleaks)
 docker compose up -d   # local PostgreSQL 18 (closepath_dev and closepath_test)
 npm run dev            # http://localhost:3000
 ```

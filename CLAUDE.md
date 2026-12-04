@@ -31,6 +31,7 @@ Read these when needed (not imported):
 | `npm test` / `npm run test:watch` / `npm run test:coverage` | Vitest (`vitest.config.ts`, 70% coverage thresholds)                                                                                          | ready                 |
 | `npm run test:e2e`                                          | Playwright                                                                                                                                    | added with Playwright |
 | `npm run format` / `npm run format:check`                   | Prettier: rewrite files, or only report the ones that need formatting                                                                         | ready                 |
+| `npm run hooks:install`                                     | Turn on the pre-commit hook in `.githooks/` (Gitleaks, then Prettier and ESLint on staged files). Needs the `gitleaks` binary                 | ready                 |
 | `docker compose up -d` / `docker compose down`              | Start or stop the local PostgreSQL 18 (`closepath_dev` and `closepath_test`). Docker Desktop must be running. `down -v` also deletes the data | ready                 |
 | `npx prisma migrate dev` / `npm run db:seed`                | Database migrations and demo data                                                                                                             | added with Prisma     |
 
@@ -174,3 +175,4 @@ Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4 + shadcn/ui
 - **v2.2** (Nov 18): fixed the `@imports`. Each path had a colon right after it (`@AGENTS.md:`), which Claude Code read as part of the file name, so none of the 5 files loaded. Found because `/context` listed only `CLAUDE.md` (4.4k tokens) under memory files; a headless test confirmed it before and after the fix.
 - **v2.3** (Nov 18): set the PR AI-disclosure format: a co-author line, then AI-generated, Tool and Human review.
 - **v2.4** (Nov 19): local PostgreSQL 18 in Docker (`compose.yaml`) for development and integration tests, and Prisma's standard `pg` adapter instead of the Neon adapter (ADR-12). Added the Docker commands.
+- **v2.5** (Dec 4): CI and security gates (#9): `.github/workflows/` (CI, CodeQL, Claude C.L.E.A.R. review) and the Gitleaks pre-commit hook (`npm run hooks:install`).

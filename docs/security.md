@@ -36,6 +36,14 @@ Project 3 needs at least 4. We plan 6:
 
 A full `npm audit`, including dev dependencies, also runs in CI as a report-only step, so nothing is hidden.
 
+Where each gate runs (issue #9):
+
+- `.github/workflows/ci.yml`: lint and Prettier, type check, tests with coverage against `postgres:18-alpine`, both `npm audit` steps, and Gitleaks over the full history. One job per stage, so branch protection can require each by name.
+- `.github/workflows/codeql.yml`: CodeQL (`security-extended` queries) on PRs, on pushes to `dev` and `main`, and weekly.
+- `.github/workflows/claude-review.yml`: the AI PR review with `claude-code-action`, structured as C.L.E.A.R. It uses `CLAUDE_CODE_OAUTH_TOKEN` (the team's subscription, not a paid API key). It is advisory and not a required check.
+- `.githooks/pre-commit`: Gitleaks on the staged changes, then Prettier and ESLint on the staged files. Each clone turns it on with `npm run hooks:install`. It fails closed when `gitleaks` is not installed.
+- **Branch protection** on `dev` and `main` requires the CI jobs and CodeQL, and code scanning merge protection blocks high-severity alerts. These are repository settings, not files.
+
 ## Claude Code permissions
 
 `.claude/settings.json` is committed and shared by the team. It sets what Claude Code may do in this repo.
