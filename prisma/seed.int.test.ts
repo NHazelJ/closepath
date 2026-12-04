@@ -71,9 +71,9 @@ describe("prisma/seed.ts (ADR-8)", () => {
       where: { name: "New buyer" },
       select: { steps: { select: { dayOffset: true } } },
     });
-    expect(newBuyer.steps.map((s) => s.dayOffset).sort((a, b) => a - b)).toEqual(
-      [0, 2, 7],
-    );
+    expect(
+      newBuyer.steps.map((s) => s.dayOffset).sort((a, b) => a - b),
+    ).toEqual([0, 2, 7]);
   });
 
   it("uses only fictional email addresses", async () => {

@@ -247,8 +247,17 @@ export async function seed(db: PrismaClient, now: Date = new Date()) {
   const inactiveAgent = agents.find((agent) => !agent.active);
   await db.routingRule.createMany({
     data: [
-      { priority: 1, cities: ["Pasadena", "Glendale"], agentId: activeAgents[0].id },
-      { priority: 2, cities: ["Santa Monica"], minPrice: 1_500_000, agentId: activeAgents[1].id },
+      {
+        priority: 1,
+        cities: ["Pasadena", "Glendale"],
+        agentId: activeAgents[0].id,
+      },
+      {
+        priority: 2,
+        cities: ["Santa Monica"],
+        minPrice: 1_500_000,
+        agentId: activeAgents[1].id,
+      },
       ...(inactiveAgent === undefined
         ? []
         : [{ priority: 3, cities: ["Irvine"], agentId: inactiveAgent.id }]),
@@ -297,7 +306,10 @@ async function seedBuyerActivity(
     0,
   );
   const endsAt = new Date(startsAt.getTime() + 30 * 60_000);
-  const status = faker.helpers.arrayElement(["REQUESTED", "CONFIRMED"] as const);
+  const status = faker.helpers.arrayElement([
+    "REQUESTED",
+    "CONFIRMED",
+  ] as const);
   await db.showing.create({
     data: {
       listingId: savedA.id,
@@ -315,7 +327,11 @@ async function seedBuyerActivity(
 }
 
 /** `count` distinct days, starting `offsetDays` after `now`, skipping Sundays (F5-AC1). */
-function businessDaysAfter(now: Date, offsetDays: number, count: number): Date[] {
+function businessDaysAfter(
+  now: Date,
+  offsetDays: number,
+  count: number,
+): Date[] {
   const days: Date[] = [];
   let day = new Date(now.getTime() + offsetDays * DAY_MS);
   while (days.length < count) {
@@ -328,7 +344,9 @@ function businessDaysAfter(now: Date, offsetDays: number, count: number): Date[]
 async function main() {
   const connectionString = process.env.DATABASE_URL;
   if (connectionString === undefined || connectionString === "") {
-    throw new Error("DATABASE_URL is not set. Run this through `npm run db:seed`.");
+    throw new Error(
+      "DATABASE_URL is not set. Run this through `npm run db:seed`.",
+    );
   }
   const db = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
   try {

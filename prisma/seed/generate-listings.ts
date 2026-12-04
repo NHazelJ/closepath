@@ -11,7 +11,11 @@ import { join } from "node:path";
 
 import { faker } from "@faker-js/faker";
 
-import { PROPERTY_TYPES_SEED, type SeedListing, seedListingsSchema } from "./listings";
+import {
+  PROPERTY_TYPES_SEED,
+  type SeedListing,
+  seedListingsSchema,
+} from "./listings";
 
 const LISTING_COUNT = 80;
 const FAKER_SEED = 6983;
@@ -72,7 +76,9 @@ function makeListing(index: number): SeedListing {
   // Whole dollars, rounded to the nearest $1,000 like a real list price.
   const price =
     Math.round(
-      (sqft * place.pricePerSqft * faker.number.float({ min: 0.85, max: 1.2 })) /
+      (sqft *
+        place.pricePerSqft *
+        faker.number.float({ min: 0.85, max: 1.2 })) /
         1000,
     ) * 1000;
   const status = faker.helpers.weightedArrayElement([
@@ -101,8 +107,7 @@ function makeListing(index: number): SeedListing {
         `https://picsum.photos/seed/closepath-${index + 1}-${photo + 1}/1200/800`,
     ),
     listedAt: new Date(
-      REFERENCE_DATE.getTime() -
-        faker.number.int({ min: 0, max: 90 }) * DAY_MS,
+      REFERENCE_DATE.getTime() - faker.number.int({ min: 0, max: 90 }) * DAY_MS,
     ).toISOString(),
   };
 }
