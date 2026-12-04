@@ -1,0 +1,1593 @@
+[
+  {
+    "address": "8489 Somerset Road",
+    "city": "Pasadena",
+    "zip": "91101",
+    "price": 884000,
+    "beds": 3,
+    "baths": 2.5,
+    "sqft": 1221,
+    "yearBuilt": 2008,
+    "propertyType": "HOUSE",
+    "description": "A 3-bedroom house in Pasadena with a covered patio for outdoor dining and a two-car garage.",
+    "status": "PENDING",
+    "photos": [
+      "https://picsum.photos/seed/closepath-1-1/1200/800",
+      "https://picsum.photos/seed/closepath-1-2/1200/800",
+      "https://picsum.photos/seed/closepath-1-3/1200/800",
+      "https://picsum.photos/seed/closepath-1-4/1200/800"
+    ],
+    "listedAt": "2026-09-21T17:00:00.000Z"
+  },
+  {
+    "address": "7885 Union Avenue",
+    "city": "Irvine",
+    "zip": "92602",
+    "price": 817000,
+    "beds": 1,
+    "baths": 1,
+    "sqft": 907,
+    "yearBuilt": 1937,
+    "propertyType": "CONDO",
+    "description": "A 1-bedroom condo in Irvine with hardwood floors throughout and an open floor plan with lots of natural light.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-2-1/1200/800",
+      "https://picsum.photos/seed/closepath-2-2/1200/800",
+      "https://picsum.photos/seed/closepath-2-3/1200/800",
+      "https://picsum.photos/seed/closepath-2-4/1200/800"
+    ],
+    "listedAt": "2026-08-20T17:00:00.000Z"
+  },
+  {
+    "address": "4929 Napoleon Radial",
+    "city": "Burbank",
+    "zip": "91502",
+    "price": 2821000,
+    "beds": 7,
+    "baths": 6.5,
+    "sqft": 3512,
+    "yearBuilt": 2017,
+    "propertyType": "MULTI_FAMILY",
+    "description": "A 7-bedroom multi-family in Burbank with a two-car garage and in-unit laundry.",
+    "status": "PENDING",
+    "photos": [
+      "https://picsum.photos/seed/closepath-3-1/1200/800",
+      "https://picsum.photos/seed/closepath-3-2/1200/800",
+      "https://picsum.photos/seed/closepath-3-3/1200/800",
+      "https://picsum.photos/seed/closepath-3-4/1200/800",
+      "https://picsum.photos/seed/closepath-3-5/1200/800"
+    ],
+    "listedAt": "2026-09-19T17:00:00.000Z"
+  },
+  {
+    "address": "806 Field Close",
+    "city": "Pasadena",
+    "zip": "91101",
+    "price": 1176000,
+    "beds": 3,
+    "baths": 2.5,
+    "sqft": 1339,
+    "yearBuilt": 1969,
+    "propertyType": "CONDO",
+    "description": "A 3-bedroom condo in Pasadena with an open floor plan with lots of natural light and a covered patio for outdoor dining.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-4-1/1200/800",
+      "https://picsum.photos/seed/closepath-4-2/1200/800",
+      "https://picsum.photos/seed/closepath-4-3/1200/800",
+      "https://picsum.photos/seed/closepath-4-4/1200/800"
+    ],
+    "listedAt": "2026-09-08T17:00:00.000Z"
+  },
+  {
+    "address": "956 Nolan Ridges",
+    "city": "Burbank",
+    "zip": "91502",
+    "price": 1193000,
+    "beds": 2,
+    "baths": 2,
+    "sqft": 1350,
+    "yearBuilt": 1994,
+    "propertyType": "CONDO",
+    "description": "A 2-bedroom condo in Burbank with a two-car garage and an updated kitchen with quartz counters.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-5-1/1200/800",
+      "https://picsum.photos/seed/closepath-5-2/1200/800",
+      "https://picsum.photos/seed/closepath-5-3/1200/800"
+    ],
+    "listedAt": "2026-08-19T17:00:00.000Z"
+  },
+  {
+    "address": "87348 Osvaldo Meadows",
+    "city": "Anaheim",
+    "zip": "92805",
+    "price": 1635000,
+    "beds": 5,
+    "baths": 4.5,
+    "sqft": 2946,
+    "yearBuilt": 1991,
+    "propertyType": "HOUSE",
+    "description": "A 5-bedroom house in Anaheim with a covered patio for outdoor dining and an updated kitchen with quartz counters.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-6-1/1200/800",
+      "https://picsum.photos/seed/closepath-6-2/1200/800",
+      "https://picsum.photos/seed/closepath-6-3/1200/800"
+    ],
+    "listedAt": "2026-10-17T17:00:00.000Z"
+  },
+  {
+    "address": "77320 Jessica Road",
+    "city": "Torrance",
+    "zip": "90501",
+    "price": 1337000,
+    "beds": 5,
+    "baths": 5,
+    "sqft": 1815,
+    "yearBuilt": 1962,
+    "propertyType": "HOUSE",
+    "description": "A 5-bedroom house in Torrance with in-unit laundry and new dual-pane windows.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-7-1/1200/800",
+      "https://picsum.photos/seed/closepath-7-2/1200/800",
+      "https://picsum.photos/seed/closepath-7-3/1200/800",
+      "https://picsum.photos/seed/closepath-7-4/1200/800",
+      "https://picsum.photos/seed/closepath-7-5/1200/800"
+    ],
+    "listedAt": "2026-08-22T17:00:00.000Z"
+  },
+  {
+    "address": "10667 Emil Hollow",
+    "city": "Santa Monica",
+    "zip": "90401",
+    "price": 2619000,
+    "beds": 5,
+    "baths": 5,
+    "sqft": 2280,
+    "yearBuilt": 1946,
+    "propertyType": "HOUSE",
+    "description": "A 5-bedroom house in Santa Monica with a covered patio for outdoor dining and an updated kitchen with quartz counters.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-8-1/1200/800",
+      "https://picsum.photos/seed/closepath-8-2/1200/800",
+      "https://picsum.photos/seed/closepath-8-3/1200/800"
+    ],
+    "listedAt": "2026-09-15T17:00:00.000Z"
+  },
+  {
+    "address": "96090 Wisoky Unions",
+    "city": "Burbank",
+    "zip": "91502",
+    "price": 598000,
+    "beds": 1,
+    "baths": 1,
+    "sqft": 885,
+    "yearBuilt": 1941,
+    "propertyType": "CONDO",
+    "description": "A 1-bedroom condo in Burbank with an open floor plan with lots of natural light and a private backyard with mature trees.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-9-1/1200/800",
+      "https://picsum.photos/seed/closepath-9-2/1200/800",
+      "https://picsum.photos/seed/closepath-9-3/1200/800",
+      "https://picsum.photos/seed/closepath-9-4/1200/800"
+    ],
+    "listedAt": "2026-10-19T17:00:00.000Z"
+  },
+  {
+    "address": "4696 Augustine Creek",
+    "city": "Santa Monica",
+    "zip": "90401",
+    "price": 3276000,
+    "beds": 2,
+    "baths": 1,
+    "sqft": 2758,
+    "yearBuilt": 1925,
+    "propertyType": "HOUSE",
+    "description": "A 2-bedroom house in Santa Monica with in-unit laundry and solar panels that keep energy bills low.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-10-1/1200/800",
+      "https://picsum.photos/seed/closepath-10-2/1200/800",
+      "https://picsum.photos/seed/closepath-10-3/1200/800"
+    ],
+    "listedAt": "2026-08-28T17:00:00.000Z"
+  },
+  {
+    "address": "234 Alfonso Stravenue",
+    "city": "Torrance",
+    "zip": "90501",
+    "price": 2181000,
+    "beds": 2,
+    "baths": 1,
+    "sqft": 2888,
+    "yearBuilt": 1959,
+    "propertyType": "HOUSE",
+    "description": "A 2-bedroom house in Torrance with hardwood floors throughout and a private backyard with mature trees.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-11-1/1200/800",
+      "https://picsum.photos/seed/closepath-11-2/1200/800",
+      "https://picsum.photos/seed/closepath-11-3/1200/800",
+      "https://picsum.photos/seed/closepath-11-4/1200/800"
+    ],
+    "listedAt": "2026-10-25T17:00:00.000Z"
+  },
+  {
+    "address": "941 Funk Centers",
+    "city": "Santa Monica",
+    "zip": "90401",
+    "price": 3215000,
+    "beds": 4,
+    "baths": 3,
+    "sqft": 3046,
+    "yearBuilt": 1961,
+    "propertyType": "HOUSE",
+    "description": "A 4-bedroom house in Santa Monica with solar panels that keep energy bills low and new dual-pane windows.",
+    "status": "PENDING",
+    "photos": [
+      "https://picsum.photos/seed/closepath-12-1/1200/800",
+      "https://picsum.photos/seed/closepath-12-2/1200/800",
+      "https://picsum.photos/seed/closepath-12-3/1200/800"
+    ],
+    "listedAt": "2026-10-02T17:00:00.000Z"
+  },
+  {
+    "address": "9267 Roslyn Islands",
+    "city": "Irvine",
+    "zip": "92602",
+    "price": 948000,
+    "beds": 2,
+    "baths": 1.5,
+    "sqft": 1066,
+    "yearBuilt": 1979,
+    "propertyType": "CONDO",
+    "description": "A 2-bedroom condo in Irvine with solar panels that keep energy bills low and an updated kitchen with quartz counters.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-13-1/1200/800",
+      "https://picsum.photos/seed/closepath-13-2/1200/800",
+      "https://picsum.photos/seed/closepath-13-3/1200/800",
+      "https://picsum.photos/seed/closepath-13-4/1200/800"
+    ],
+    "listedAt": "2026-11-02T17:00:00.000Z"
+  },
+  {
+    "address": "79391 Marks Overpass",
+    "city": "Anaheim",
+    "zip": "92805",
+    "price": 560000,
+    "beds": 2,
+    "baths": 1.5,
+    "sqft": 866,
+    "yearBuilt": 1946,
+    "propertyType": "CONDO",
+    "description": "A 2-bedroom condo in Anaheim with new dual-pane windows and hardwood floors throughout.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-14-1/1200/800",
+      "https://picsum.photos/seed/closepath-14-2/1200/800",
+      "https://picsum.photos/seed/closepath-14-3/1200/800"
+    ],
+    "listedAt": "2026-08-23T17:00:00.000Z"
+  },
+  {
+    "address": "7418 Brook Road",
+    "city": "Glendale",
+    "zip": "91203",
+    "price": 2238000,
+    "beds": 5,
+    "baths": 4,
+    "sqft": 2828,
+    "yearBuilt": 1933,
+    "propertyType": "HOUSE",
+    "description": "A 5-bedroom house in Glendale with a two-car garage and new dual-pane windows.",
+    "status": "PENDING",
+    "photos": [
+      "https://picsum.photos/seed/closepath-15-1/1200/800",
+      "https://picsum.photos/seed/closepath-15-2/1200/800",
+      "https://picsum.photos/seed/closepath-15-3/1200/800"
+    ],
+    "listedAt": "2026-11-07T17:00:00.000Z"
+  },
+  {
+    "address": "62728 Smitham Ridge",
+    "city": "Irvine",
+    "zip": "92602",
+    "price": 1363000,
+    "beds": 3,
+    "baths": 2,
+    "sqft": 1494,
+    "yearBuilt": 1967,
+    "propertyType": "TOWNHOUSE",
+    "description": "A 3-bedroom townhouse in Irvine with in-unit laundry and a primary suite with a walk-in closet.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-16-1/1200/800",
+      "https://picsum.photos/seed/closepath-16-2/1200/800",
+      "https://picsum.photos/seed/closepath-16-3/1200/800",
+      "https://picsum.photos/seed/closepath-16-4/1200/800"
+    ],
+    "listedAt": "2026-11-07T17:00:00.000Z"
+  },
+  {
+    "address": "424 Bramley Close",
+    "city": "Anaheim",
+    "zip": "92805",
+    "price": 882000,
+    "beds": 2,
+    "baths": 1.5,
+    "sqft": 1811,
+    "yearBuilt": 1977,
+    "propertyType": "TOWNHOUSE",
+    "description": "A 2-bedroom townhouse in Anaheim with a private backyard with mature trees and in-unit laundry.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-17-1/1200/800",
+      "https://picsum.photos/seed/closepath-17-2/1200/800",
+      "https://picsum.photos/seed/closepath-17-3/1200/800"
+    ],
+    "listedAt": "2026-10-03T17:00:00.000Z"
+  },
+  {
+    "address": "240 High Road",
+    "city": "Anaheim",
+    "zip": "92805",
+    "price": 970000,
+    "beds": 2,
+    "baths": 2,
+    "sqft": 1533,
+    "yearBuilt": 1952,
+    "propertyType": "CONDO",
+    "description": "A 2-bedroom condo in Anaheim with a private backyard with mature trees and hardwood floors throughout.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-18-1/1200/800",
+      "https://picsum.photos/seed/closepath-18-2/1200/800",
+      "https://picsum.photos/seed/closepath-18-3/1200/800",
+      "https://picsum.photos/seed/closepath-18-4/1200/800",
+      "https://picsum.photos/seed/closepath-18-5/1200/800"
+    ],
+    "listedAt": "2026-10-08T17:00:00.000Z"
+  },
+  {
+    "address": "57363 Kasey Wall",
+    "city": "Irvine",
+    "zip": "92602",
+    "price": 666000,
+    "beds": 3,
+    "baths": 3,
+    "sqft": 704,
+    "yearBuilt": 2024,
+    "propertyType": "CONDO",
+    "description": "A 3-bedroom condo in Irvine with in-unit laundry and a primary suite with a walk-in closet.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-19-1/1200/800",
+      "https://picsum.photos/seed/closepath-19-2/1200/800",
+      "https://picsum.photos/seed/closepath-19-3/1200/800",
+      "https://picsum.photos/seed/closepath-19-4/1200/800"
+    ],
+    "listedAt": "2026-11-01T17:00:00.000Z"
+  },
+  {
+    "address": "262 Cruickshank Ferry",
+    "city": "Burbank",
+    "zip": "91502",
+    "price": 1117000,
+    "beds": 4,
+    "baths": 4,
+    "sqft": 1716,
+    "yearBuilt": 1947,
+    "propertyType": "TOWNHOUSE",
+    "description": "A 4-bedroom townhouse in Burbank with in-unit laundry and a private backyard with mature trees.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-20-1/1200/800",
+      "https://picsum.photos/seed/closepath-20-2/1200/800",
+      "https://picsum.photos/seed/closepath-20-3/1200/800",
+      "https://picsum.photos/seed/closepath-20-4/1200/800",
+      "https://picsum.photos/seed/closepath-20-5/1200/800"
+    ],
+    "listedAt": "2026-08-24T17:00:00.000Z"
+  },
+  {
+    "address": "61053 Bartell-Leuschke Union",
+    "city": "Santa Monica",
+    "zip": "90401",
+    "price": 3213000,
+    "beds": 3,
+    "baths": 3,
+    "sqft": 2961,
+    "yearBuilt": 1970,
+    "propertyType": "HOUSE",
+    "description": "A 3-bedroom house in Santa Monica with solar panels that keep energy bills low and a covered patio for outdoor dining.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-21-1/1200/800",
+      "https://picsum.photos/seed/closepath-21-2/1200/800",
+      "https://picsum.photos/seed/closepath-21-3/1200/800"
+    ],
+    "listedAt": "2026-11-06T17:00:00.000Z"
+  },
+  {
+    "address": "2054 Sister Lodge",
+    "city": "Pasadena",
+    "zip": "91101",
+    "price": 1034000,
+    "beds": 3,
+    "baths": 2,
+    "sqft": 1388,
+    "yearBuilt": 1953,
+    "propertyType": "CONDO",
+    "description": "A 3-bedroom condo in Pasadena with in-unit laundry and hardwood floors throughout.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-22-1/1200/800",
+      "https://picsum.photos/seed/closepath-22-2/1200/800",
+      "https://picsum.photos/seed/closepath-22-3/1200/800",
+      "https://picsum.photos/seed/closepath-22-4/1200/800"
+    ],
+    "listedAt": "2026-08-22T17:00:00.000Z"
+  },
+  {
+    "address": "79983 Lemke Flats",
+    "city": "Long Beach",
+    "zip": "90802",
+    "price": 1030000,
+    "beds": 2,
+    "baths": 2,
+    "sqft": 1509,
+    "yearBuilt": 2018,
+    "propertyType": "TOWNHOUSE",
+    "description": "A 2-bedroom townhouse in Long Beach with in-unit laundry and a private backyard with mature trees.",
+    "status": "SOLD",
+    "photos": [
+      "https://picsum.photos/seed/closepath-23-1/1200/800",
+      "https://picsum.photos/seed/closepath-23-2/1200/800",
+      "https://picsum.photos/seed/closepath-23-3/1200/800"
+    ],
+    "listedAt": "2026-11-14T17:00:00.000Z"
+  },
+  {
+    "address": "24153 Joe Branch",
+    "city": "Anaheim",
+    "zip": "92805",
+    "price": 1381000,
+    "beds": 3,
+    "baths": 2.5,
+    "sqft": 2898,
+    "yearBuilt": 1946,
+    "propertyType": "HOUSE",
+    "description": "A 3-bedroom house in Anaheim with in-unit laundry and solar panels that keep energy bills low.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-24-1/1200/800",
+      "https://picsum.photos/seed/closepath-24-2/1200/800",
+      "https://picsum.photos/seed/closepath-24-3/1200/800",
+      "https://picsum.photos/seed/closepath-24-4/1200/800",
+      "https://picsum.photos/seed/closepath-24-5/1200/800"
+    ],
+    "listedAt": "2026-10-10T17:00:00.000Z"
+  },
+  {
+    "address": "50554 Bridge Street",
+    "city": "Glendale",
+    "zip": "91203",
+    "price": 923000,
+    "beds": 2,
+    "baths": 1,
+    "sqft": 1237,
+    "yearBuilt": 1994,
+    "propertyType": "TOWNHOUSE",
+    "description": "A 2-bedroom townhouse in Glendale with an updated kitchen with quartz counters and a two-car garage.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-25-1/1200/800",
+      "https://picsum.photos/seed/closepath-25-2/1200/800",
+      "https://picsum.photos/seed/closepath-25-3/1200/800"
+    ],
+    "listedAt": "2026-11-04T17:00:00.000Z"
+  },
+  {
+    "address": "7190 Marlene Cliff",
+    "city": "Anaheim",
+    "zip": "92805",
+    "price": 1417000,
+    "beds": 5,
+    "baths": 4.5,
+    "sqft": 2891,
+    "yearBuilt": 1970,
+    "propertyType": "HOUSE",
+    "description": "A 5-bedroom house in Anaheim with a primary suite with a walk-in closet and in-unit laundry.",
+    "status": "PENDING",
+    "photos": [
+      "https://picsum.photos/seed/closepath-26-1/1200/800",
+      "https://picsum.photos/seed/closepath-26-2/1200/800",
+      "https://picsum.photos/seed/closepath-26-3/1200/800"
+    ],
+    "listedAt": "2026-10-05T17:00:00.000Z"
+  },
+  {
+    "address": "49493 Nader Drive",
+    "city": "Santa Monica",
+    "zip": "90401",
+    "price": 2430000,
+    "beds": 5,
+    "baths": 4,
+    "sqft": 2359,
+    "yearBuilt": 2019,
+    "propertyType": "HOUSE",
+    "description": "A 5-bedroom house in Santa Monica with hardwood floors throughout and an updated kitchen with quartz counters.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-27-1/1200/800",
+      "https://picsum.photos/seed/closepath-27-2/1200/800",
+      "https://picsum.photos/seed/closepath-27-3/1200/800",
+      "https://picsum.photos/seed/closepath-27-4/1200/800"
+    ],
+    "listedAt": "2026-09-19T17:00:00.000Z"
+  },
+  {
+    "address": "72513 6th Street",
+    "city": "Irvine",
+    "zip": "92602",
+    "price": 1010000,
+    "beds": 2,
+    "baths": 2,
+    "sqft": 1206,
+    "yearBuilt": 1937,
+    "propertyType": "CONDO",
+    "description": "A 2-bedroom condo in Irvine with solar panels that keep energy bills low and a two-car garage.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-28-1/1200/800",
+      "https://picsum.photos/seed/closepath-28-2/1200/800",
+      "https://picsum.photos/seed/closepath-28-3/1200/800",
+      "https://picsum.photos/seed/closepath-28-4/1200/800"
+    ],
+    "listedAt": "2026-10-18T17:00:00.000Z"
+  },
+  {
+    "address": "45356 Dickens Mission",
+    "city": "Long Beach",
+    "zip": "90802",
+    "price": 703000,
+    "beds": 3,
+    "baths": 3,
+    "sqft": 1195,
+    "yearBuilt": 1949,
+    "propertyType": "HOUSE",
+    "description": "A 3-bedroom house in Long Beach with a covered patio for outdoor dining and a private backyard with mature trees.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-29-1/1200/800",
+      "https://picsum.photos/seed/closepath-29-2/1200/800",
+      "https://picsum.photos/seed/closepath-29-3/1200/800",
+      "https://picsum.photos/seed/closepath-29-4/1200/800",
+      "https://picsum.photos/seed/closepath-29-5/1200/800"
+    ],
+    "listedAt": "2026-11-14T17:00:00.000Z"
+  },
+  {
+    "address": "3993 William Mews",
+    "city": "Pasadena",
+    "zip": "91101",
+    "price": 524000,
+    "beds": 1,
+    "baths": 1,
+    "sqft": 770,
+    "yearBuilt": 1926,
+    "propertyType": "CONDO",
+    "description": "A 1-bedroom condo in Pasadena with new dual-pane windows and hardwood floors throughout.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-30-1/1200/800",
+      "https://picsum.photos/seed/closepath-30-2/1200/800",
+      "https://picsum.photos/seed/closepath-30-3/1200/800"
+    ],
+    "listedAt": "2026-09-01T17:00:00.000Z"
+  },
+  {
+    "address": "282 Hickle Harbors",
+    "city": "Glendale",
+    "zip": "91203",
+    "price": 1866000,
+    "beds": 3,
+    "baths": 2.5,
+    "sqft": 2160,
+    "yearBuilt": 1964,
+    "propertyType": "TOWNHOUSE",
+    "description": "A 3-bedroom townhouse in Glendale with an updated kitchen with quartz counters and in-unit laundry.",
+    "status": "PENDING",
+    "photos": [
+      "https://picsum.photos/seed/closepath-31-1/1200/800",
+      "https://picsum.photos/seed/closepath-31-2/1200/800",
+      "https://picsum.photos/seed/closepath-31-3/1200/800",
+      "https://picsum.photos/seed/closepath-31-4/1200/800"
+    ],
+    "listedAt": "2026-08-17T17:00:00.000Z"
+  },
+  {
+    "address": "895 North Road",
+    "city": "Glendale",
+    "zip": "91203",
+    "price": 1455000,
+    "beds": 2,
+    "baths": 2,
+    "sqft": 2372,
+    "yearBuilt": 1971,
+    "propertyType": "HOUSE",
+    "description": "A 2-bedroom house in Glendale with a private backyard with mature trees and an updated kitchen with quartz counters.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-32-1/1200/800",
+      "https://picsum.photos/seed/closepath-32-2/1200/800",
+      "https://picsum.photos/seed/closepath-32-3/1200/800",
+      "https://picsum.photos/seed/closepath-32-4/1200/800",
+      "https://picsum.photos/seed/closepath-32-5/1200/800"
+    ],
+    "listedAt": "2026-09-29T17:00:00.000Z"
+  },
+  {
+    "address": "90087 Sharon Via",
+    "city": "Long Beach",
+    "zip": "90802",
+    "price": 1817000,
+    "beds": 7,
+    "baths": 6,
+    "sqft": 2525,
+    "yearBuilt": 2022,
+    "propertyType": "MULTI_FAMILY",
+    "description": "A 7-bedroom multi-family in Long Beach with solar panels that keep energy bills low and an open floor plan with lots of natural light.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-33-1/1200/800",
+      "https://picsum.photos/seed/closepath-33-2/1200/800",
+      "https://picsum.photos/seed/closepath-33-3/1200/800",
+      "https://picsum.photos/seed/closepath-33-4/1200/800"
+    ],
+    "listedAt": "2026-09-10T17:00:00.000Z"
+  },
+  {
+    "address": "12982 Jenkins Street",
+    "city": "Glendale",
+    "zip": "91203",
+    "price": 2492000,
+    "beds": 4,
+    "baths": 3,
+    "sqft": 3517,
+    "yearBuilt": 1939,
+    "propertyType": "HOUSE",
+    "description": "A 4-bedroom house in Glendale with a primary suite with a walk-in closet and a private backyard with mature trees.",
+    "status": "PENDING",
+    "photos": [
+      "https://picsum.photos/seed/closepath-34-1/1200/800",
+      "https://picsum.photos/seed/closepath-34-2/1200/800",
+      "https://picsum.photos/seed/closepath-34-3/1200/800",
+      "https://picsum.photos/seed/closepath-34-4/1200/800",
+      "https://picsum.photos/seed/closepath-34-5/1200/800"
+    ],
+    "listedAt": "2026-10-24T17:00:00.000Z"
+  },
+  {
+    "address": "638 The Square",
+    "city": "Pasadena",
+    "zip": "91101",
+    "price": 1212000,
+    "beds": 1,
+    "baths": 1,
+    "sqft": 1548,
+    "yearBuilt": 1999,
+    "propertyType": "CONDO",
+    "description": "A 1-bedroom condo in Pasadena with in-unit laundry and an updated kitchen with quartz counters.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-35-1/1200/800",
+      "https://picsum.photos/seed/closepath-35-2/1200/800",
+      "https://picsum.photos/seed/closepath-35-3/1200/800"
+    ],
+    "listedAt": "2026-09-28T17:00:00.000Z"
+  },
+  {
+    "address": "59299 Watery Lane",
+    "city": "Anaheim",
+    "zip": "92805",
+    "price": 1303000,
+    "beds": 3,
+    "baths": 2.5,
+    "sqft": 2518,
+    "yearBuilt": 1967,
+    "propertyType": "HOUSE",
+    "description": "A 3-bedroom house in Anaheim with a two-car garage and an open floor plan with lots of natural light.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-36-1/1200/800",
+      "https://picsum.photos/seed/closepath-36-2/1200/800",
+      "https://picsum.photos/seed/closepath-36-3/1200/800"
+    ],
+    "listedAt": "2026-10-13T17:00:00.000Z"
+  },
+  {
+    "address": "37060 Kraig Burgs",
+    "city": "Glendale",
+    "zip": "91203",
+    "price": 1246000,
+    "beds": 3,
+    "baths": 2,
+    "sqft": 1581,
+    "yearBuilt": 2004,
+    "propertyType": "CONDO",
+    "description": "A 3-bedroom condo in Glendale with new dual-pane windows and a primary suite with a walk-in closet.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-37-1/1200/800",
+      "https://picsum.photos/seed/closepath-37-2/1200/800",
+      "https://picsum.photos/seed/closepath-37-3/1200/800"
+    ],
+    "listedAt": "2026-08-24T17:00:00.000Z"
+  },
+  {
+    "address": "192 Bath Road",
+    "city": "Pasadena",
+    "zip": "91101",
+    "price": 1255000,
+    "beds": 2,
+    "baths": 1.5,
+    "sqft": 1705,
+    "yearBuilt": 1946,
+    "propertyType": "HOUSE",
+    "description": "A 2-bedroom house in Pasadena with a private backyard with mature trees and a covered patio for outdoor dining.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-38-1/1200/800",
+      "https://picsum.photos/seed/closepath-38-2/1200/800",
+      "https://picsum.photos/seed/closepath-38-3/1200/800"
+    ],
+    "listedAt": "2026-10-31T17:00:00.000Z"
+  },
+  {
+    "address": "79365 Mueller Bypass",
+    "city": "Irvine",
+    "zip": "92602",
+    "price": 2696000,
+    "beds": 3,
+    "baths": 3,
+    "sqft": 3294,
+    "yearBuilt": 1994,
+    "propertyType": "HOUSE",
+    "description": "A 3-bedroom house in Irvine with hardwood floors throughout and an open floor plan with lots of natural light.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-39-1/1200/800",
+      "https://picsum.photos/seed/closepath-39-2/1200/800",
+      "https://picsum.photos/seed/closepath-39-3/1200/800",
+      "https://picsum.photos/seed/closepath-39-4/1200/800"
+    ],
+    "listedAt": "2026-10-05T17:00:00.000Z"
+  },
+  {
+    "address": "867 Ronald Parks",
+    "city": "Long Beach",
+    "zip": "90802",
+    "price": 810000,
+    "beds": 3,
+    "baths": 2.5,
+    "sqft": 1387,
+    "yearBuilt": 1957,
+    "propertyType": "TOWNHOUSE",
+    "description": "A 3-bedroom townhouse in Long Beach with new dual-pane windows and a two-car garage.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-40-1/1200/800",
+      "https://picsum.photos/seed/closepath-40-2/1200/800",
+      "https://picsum.photos/seed/closepath-40-3/1200/800",
+      "https://picsum.photos/seed/closepath-40-4/1200/800"
+    ],
+    "listedAt": "2026-10-29T17:00:00.000Z"
+  },
+  {
+    "address": "661 Therese Ranch",
+    "city": "Long Beach",
+    "zip": "90802",
+    "price": 2027000,
+    "beds": 2,
+    "baths": 2,
+    "sqft": 2972,
+    "yearBuilt": 1976,
+    "propertyType": "HOUSE",
+    "description": "A 2-bedroom house in Long Beach with in-unit laundry and a two-car garage.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-41-1/1200/800",
+      "https://picsum.photos/seed/closepath-41-2/1200/800",
+      "https://picsum.photos/seed/closepath-41-3/1200/800",
+      "https://picsum.photos/seed/closepath-41-4/1200/800"
+    ],
+    "listedAt": "2026-09-08T17:00:00.000Z"
+  },
+  {
+    "address": "284 Johnston Radial",
+    "city": "Glendale",
+    "zip": "91203",
+    "price": 1625000,
+    "beds": 3,
+    "baths": 2.5,
+    "sqft": 2008,
+    "yearBuilt": 2001,
+    "propertyType": "TOWNHOUSE",
+    "description": "A 3-bedroom townhouse in Glendale with a private backyard with mature trees and hardwood floors throughout.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-42-1/1200/800",
+      "https://picsum.photos/seed/closepath-42-2/1200/800",
+      "https://picsum.photos/seed/closepath-42-3/1200/800",
+      "https://picsum.photos/seed/closepath-42-4/1200/800"
+    ],
+    "listedAt": "2026-08-27T17:00:00.000Z"
+  },
+  {
+    "address": "27201 Nickolas Roads",
+    "city": "Long Beach",
+    "zip": "90802",
+    "price": 669000,
+    "beds": 1,
+    "baths": 1,
+    "sqft": 953,
+    "yearBuilt": 1976,
+    "propertyType": "CONDO",
+    "description": "A 1-bedroom condo in Long Beach with a primary suite with a walk-in closet and an updated kitchen with quartz counters.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-43-1/1200/800",
+      "https://picsum.photos/seed/closepath-43-2/1200/800",
+      "https://picsum.photos/seed/closepath-43-3/1200/800",
+      "https://picsum.photos/seed/closepath-43-4/1200/800",
+      "https://picsum.photos/seed/closepath-43-5/1200/800"
+    ],
+    "listedAt": "2026-11-15T17:00:00.000Z"
+  },
+  {
+    "address": "1420 Modesta Circles",
+    "city": "Anaheim",
+    "zip": "92805",
+    "price": 572000,
+    "beds": 4,
+    "baths": 3.5,
+    "sqft": 1167,
+    "yearBuilt": 2008,
+    "propertyType": "TOWNHOUSE",
+    "description": "A 4-bedroom townhouse in Anaheim with a covered patio for outdoor dining and a two-car garage.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-44-1/1200/800",
+      "https://picsum.photos/seed/closepath-44-2/1200/800",
+      "https://picsum.photos/seed/closepath-44-3/1200/800",
+      "https://picsum.photos/seed/closepath-44-4/1200/800",
+      "https://picsum.photos/seed/closepath-44-5/1200/800"
+    ],
+    "listedAt": "2026-11-15T17:00:00.000Z"
+  },
+  {
+    "address": "5214 Kurtis Unions",
+    "city": "Glendale",
+    "zip": "91203",
+    "price": 904000,
+    "beds": 4,
+    "baths": 3.5,
+    "sqft": 1199,
+    "yearBuilt": 1987,
+    "propertyType": "TOWNHOUSE",
+    "description": "A 4-bedroom townhouse in Glendale with a primary suite with a walk-in closet and a private backyard with mature trees.",
+    "status": "SOLD",
+    "photos": [
+      "https://picsum.photos/seed/closepath-45-1/1200/800",
+      "https://picsum.photos/seed/closepath-45-2/1200/800",
+      "https://picsum.photos/seed/closepath-45-3/1200/800",
+      "https://picsum.photos/seed/closepath-45-4/1200/800",
+      "https://picsum.photos/seed/closepath-45-5/1200/800"
+    ],
+    "listedAt": "2026-11-07T17:00:00.000Z"
+  },
+  {
+    "address": "91809 Norfolk Road",
+    "city": "Glendale",
+    "zip": "91203",
+    "price": 823000,
+    "beds": 1,
+    "baths": 1,
+    "sqft": 1081,
+    "yearBuilt": 2015,
+    "propertyType": "CONDO",
+    "description": "A 1-bedroom condo in Glendale with a two-car garage and a private backyard with mature trees.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-46-1/1200/800",
+      "https://picsum.photos/seed/closepath-46-2/1200/800",
+      "https://picsum.photos/seed/closepath-46-3/1200/800",
+      "https://picsum.photos/seed/closepath-46-4/1200/800"
+    ],
+    "listedAt": "2026-11-03T17:00:00.000Z"
+  },
+  {
+    "address": "3541 Hilll Viaduct",
+    "city": "Burbank",
+    "zip": "91502",
+    "price": 918000,
+    "beds": 5,
+    "baths": 4,
+    "sqft": 1135,
+    "yearBuilt": 1964,
+    "propertyType": "HOUSE",
+    "description": "A 5-bedroom house in Burbank with an updated kitchen with quartz counters and a private backyard with mature trees.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-47-1/1200/800",
+      "https://picsum.photos/seed/closepath-47-2/1200/800",
+      "https://picsum.photos/seed/closepath-47-3/1200/800",
+      "https://picsum.photos/seed/closepath-47-4/1200/800"
+    ],
+    "listedAt": "2026-11-06T17:00:00.000Z"
+  },
+  {
+    "address": "3439 W Front Street",
+    "city": "Long Beach",
+    "zip": "90802",
+    "price": 590000,
+    "beds": 3,
+    "baths": 2.5,
+    "sqft": 983,
+    "yearBuilt": 2014,
+    "propertyType": "CONDO",
+    "description": "A 3-bedroom condo in Long Beach with a two-car garage and a primary suite with a walk-in closet.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-48-1/1200/800",
+      "https://picsum.photos/seed/closepath-48-2/1200/800",
+      "https://picsum.photos/seed/closepath-48-3/1200/800",
+      "https://picsum.photos/seed/closepath-48-4/1200/800",
+      "https://picsum.photos/seed/closepath-48-5/1200/800"
+    ],
+    "listedAt": "2026-11-13T17:00:00.000Z"
+  },
+  {
+    "address": "772 3rd Street",
+    "city": "Glendale",
+    "zip": "91203",
+    "price": 703000,
+    "beds": 1,
+    "baths": 1,
+    "sqft": 841,
+    "yearBuilt": 1966,
+    "propertyType": "CONDO",
+    "description": "A 1-bedroom condo in Glendale with hardwood floors throughout and new dual-pane windows.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-49-1/1200/800",
+      "https://picsum.photos/seed/closepath-49-2/1200/800",
+      "https://picsum.photos/seed/closepath-49-3/1200/800",
+      "https://picsum.photos/seed/closepath-49-4/1200/800"
+    ],
+    "listedAt": "2026-10-17T17:00:00.000Z"
+  },
+  {
+    "address": "935 Ritchie Mountain",
+    "city": "Anaheim",
+    "zip": "92805",
+    "price": 1296000,
+    "beds": 5,
+    "baths": 5,
+    "sqft": 2404,
+    "yearBuilt": 2004,
+    "propertyType": "HOUSE",
+    "description": "A 5-bedroom house in Anaheim with a two-car garage and an open floor plan with lots of natural light.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-50-1/1200/800",
+      "https://picsum.photos/seed/closepath-50-2/1200/800",
+      "https://picsum.photos/seed/closepath-50-3/1200/800"
+    ],
+    "listedAt": "2026-10-26T17:00:00.000Z"
+  },
+  {
+    "address": "473 Veterans Memorial Highway",
+    "city": "Long Beach",
+    "zip": "90802",
+    "price": 779000,
+    "beds": 2,
+    "baths": 1.5,
+    "sqft": 1290,
+    "yearBuilt": 1950,
+    "propertyType": "CONDO",
+    "description": "A 2-bedroom condo in Long Beach with a private backyard with mature trees and hardwood floors throughout.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-51-1/1200/800",
+      "https://picsum.photos/seed/closepath-51-2/1200/800",
+      "https://picsum.photos/seed/closepath-51-3/1200/800",
+      "https://picsum.photos/seed/closepath-51-4/1200/800"
+    ],
+    "listedAt": "2026-10-20T17:00:00.000Z"
+  },
+  {
+    "address": "16052 Roob Hills",
+    "city": "Pasadena",
+    "zip": "91101",
+    "price": 1349000,
+    "beds": 3,
+    "baths": 3,
+    "sqft": 1851,
+    "yearBuilt": 1942,
+    "propertyType": "TOWNHOUSE",
+    "description": "A 3-bedroom townhouse in Pasadena with new dual-pane windows and hardwood floors throughout.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-52-1/1200/800",
+      "https://picsum.photos/seed/closepath-52-2/1200/800",
+      "https://picsum.photos/seed/closepath-52-3/1200/800",
+      "https://picsum.photos/seed/closepath-52-4/1200/800",
+      "https://picsum.photos/seed/closepath-52-5/1200/800"
+    ],
+    "listedAt": "2026-09-30T17:00:00.000Z"
+  },
+  {
+    "address": "142 Clifford Groves",
+    "city": "Long Beach",
+    "zip": "90802",
+    "price": 977000,
+    "beds": 2,
+    "baths": 1.5,
+    "sqft": 1358,
+    "yearBuilt": 1974,
+    "propertyType": "CONDO",
+    "description": "A 2-bedroom condo in Long Beach with new dual-pane windows and a two-car garage.",
+    "status": "SOLD",
+    "photos": [
+      "https://picsum.photos/seed/closepath-53-1/1200/800",
+      "https://picsum.photos/seed/closepath-53-2/1200/800",
+      "https://picsum.photos/seed/closepath-53-3/1200/800",
+      "https://picsum.photos/seed/closepath-53-4/1200/800",
+      "https://picsum.photos/seed/closepath-53-5/1200/800"
+    ],
+    "listedAt": "2026-09-18T17:00:00.000Z"
+  },
+  {
+    "address": "781 Gaetano Track",
+    "city": "Pasadena",
+    "zip": "91101",
+    "price": 1733000,
+    "beds": 4,
+    "baths": 4,
+    "sqft": 2234,
+    "yearBuilt": 1995,
+    "propertyType": "HOUSE",
+    "description": "A 4-bedroom house in Pasadena with a two-car garage and a private backyard with mature trees.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-54-1/1200/800",
+      "https://picsum.photos/seed/closepath-54-2/1200/800",
+      "https://picsum.photos/seed/closepath-54-3/1200/800",
+      "https://picsum.photos/seed/closepath-54-4/1200/800",
+      "https://picsum.photos/seed/closepath-54-5/1200/800"
+    ],
+    "listedAt": "2026-11-06T17:00:00.000Z"
+  },
+  {
+    "address": "97121 Arlo Track",
+    "city": "Irvine",
+    "zip": "92602",
+    "price": 1223000,
+    "beds": 3,
+    "baths": 2,
+    "sqft": 1327,
+    "yearBuilt": 2005,
+    "propertyType": "CONDO",
+    "description": "A 3-bedroom condo in Irvine with a private backyard with mature trees and hardwood floors throughout.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-55-1/1200/800",
+      "https://picsum.photos/seed/closepath-55-2/1200/800",
+      "https://picsum.photos/seed/closepath-55-3/1200/800",
+      "https://picsum.photos/seed/closepath-55-4/1200/800",
+      "https://picsum.photos/seed/closepath-55-5/1200/800"
+    ],
+    "listedAt": "2026-09-24T17:00:00.000Z"
+  },
+  {
+    "address": "395 Arnold Ramp",
+    "city": "Torrance",
+    "zip": "90501",
+    "price": 2171000,
+    "beds": 3,
+    "baths": 3,
+    "sqft": 3289,
+    "yearBuilt": 1927,
+    "propertyType": "HOUSE",
+    "description": "A 3-bedroom house in Torrance with new dual-pane windows and an open floor plan with lots of natural light.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-56-1/1200/800",
+      "https://picsum.photos/seed/closepath-56-2/1200/800",
+      "https://picsum.photos/seed/closepath-56-3/1200/800",
+      "https://picsum.photos/seed/closepath-56-4/1200/800",
+      "https://picsum.photos/seed/closepath-56-5/1200/800"
+    ],
+    "listedAt": "2026-08-26T17:00:00.000Z"
+  },
+  {
+    "address": "3091 Smitham Landing",
+    "city": "Irvine",
+    "zip": "92602",
+    "price": 1745000,
+    "beds": 3,
+    "baths": 3,
+    "sqft": 2116,
+    "yearBuilt": 1986,
+    "propertyType": "HOUSE",
+    "description": "A 3-bedroom house in Irvine with a two-car garage and a primary suite with a walk-in closet.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-57-1/1200/800",
+      "https://picsum.photos/seed/closepath-57-2/1200/800",
+      "https://picsum.photos/seed/closepath-57-3/1200/800",
+      "https://picsum.photos/seed/closepath-57-4/1200/800",
+      "https://picsum.photos/seed/closepath-57-5/1200/800"
+    ],
+    "listedAt": "2026-09-14T17:00:00.000Z"
+  },
+  {
+    "address": "62425 S 8th Street",
+    "city": "Burbank",
+    "zip": "91502",
+    "price": 538000,
+    "beds": 2,
+    "baths": 1,
+    "sqft": 679,
+    "yearBuilt": 1981,
+    "propertyType": "CONDO",
+    "description": "A 2-bedroom condo in Burbank with a private backyard with mature trees and an open floor plan with lots of natural light.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-58-1/1200/800",
+      "https://picsum.photos/seed/closepath-58-2/1200/800",
+      "https://picsum.photos/seed/closepath-58-3/1200/800",
+      "https://picsum.photos/seed/closepath-58-4/1200/800"
+    ],
+    "listedAt": "2026-09-14T17:00:00.000Z"
+  },
+  {
+    "address": "27472 Rowan Close",
+    "city": "Glendale",
+    "zip": "91203",
+    "price": 719000,
+    "beds": 4,
+    "baths": 3,
+    "sqft": 1114,
+    "yearBuilt": 1978,
+    "propertyType": "TOWNHOUSE",
+    "description": "A 4-bedroom townhouse in Glendale with an open floor plan with lots of natural light and a two-car garage.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-59-1/1200/800",
+      "https://picsum.photos/seed/closepath-59-2/1200/800",
+      "https://picsum.photos/seed/closepath-59-3/1200/800"
+    ],
+    "listedAt": "2026-09-16T17:00:00.000Z"
+  },
+  {
+    "address": "6677 N Franklin Street",
+    "city": "Torrance",
+    "zip": "90501",
+    "price": 1520000,
+    "beds": 3,
+    "baths": 2.5,
+    "sqft": 2119,
+    "yearBuilt": 1956,
+    "propertyType": "HOUSE",
+    "description": "A 3-bedroom house in Torrance with in-unit laundry and a two-car garage.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-60-1/1200/800",
+      "https://picsum.photos/seed/closepath-60-2/1200/800",
+      "https://picsum.photos/seed/closepath-60-3/1200/800",
+      "https://picsum.photos/seed/closepath-60-4/1200/800",
+      "https://picsum.photos/seed/closepath-60-5/1200/800"
+    ],
+    "listedAt": "2026-10-06T17:00:00.000Z"
+  },
+  {
+    "address": "962 Conroy Mission",
+    "city": "Santa Monica",
+    "zip": "90401",
+    "price": 2360000,
+    "beds": 3,
+    "baths": 2,
+    "sqft": 1811,
+    "yearBuilt": 1987,
+    "propertyType": "HOUSE",
+    "description": "A 3-bedroom house in Santa Monica with in-unit laundry and hardwood floors throughout.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-61-1/1200/800",
+      "https://picsum.photos/seed/closepath-61-2/1200/800",
+      "https://picsum.photos/seed/closepath-61-3/1200/800"
+    ],
+    "listedAt": "2026-08-30T17:00:00.000Z"
+  },
+  {
+    "address": "443 S Central Avenue",
+    "city": "Torrance",
+    "zip": "90501",
+    "price": 911000,
+    "beds": 5,
+    "baths": 5,
+    "sqft": 1288,
+    "yearBuilt": 1936,
+    "propertyType": "HOUSE",
+    "description": "A 5-bedroom house in Torrance with in-unit laundry and a two-car garage.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-62-1/1200/800",
+      "https://picsum.photos/seed/closepath-62-2/1200/800",
+      "https://picsum.photos/seed/closepath-62-3/1200/800"
+    ],
+    "listedAt": "2026-11-15T17:00:00.000Z"
+  },
+  {
+    "address": "51604 Main Street N",
+    "city": "Anaheim",
+    "zip": "92805",
+    "price": 1220000,
+    "beds": 4,
+    "baths": 3.5,
+    "sqft": 1969,
+    "yearBuilt": 1991,
+    "propertyType": "HOUSE",
+    "description": "A 4-bedroom house in Anaheim with a private backyard with mature trees and new dual-pane windows.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-63-1/1200/800",
+      "https://picsum.photos/seed/closepath-63-2/1200/800",
+      "https://picsum.photos/seed/closepath-63-3/1200/800",
+      "https://picsum.photos/seed/closepath-63-4/1200/800"
+    ],
+    "listedAt": "2026-08-24T17:00:00.000Z"
+  },
+  {
+    "address": "6554 Brakus Turnpike",
+    "city": "Pasadena",
+    "zip": "91101",
+    "price": 2428000,
+    "beds": 3,
+    "baths": 3,
+    "sqft": 2990,
+    "yearBuilt": 1991,
+    "propertyType": "HOUSE",
+    "description": "A 3-bedroom house in Pasadena with a covered patio for outdoor dining and a two-car garage.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-64-1/1200/800",
+      "https://picsum.photos/seed/closepath-64-2/1200/800",
+      "https://picsum.photos/seed/closepath-64-3/1200/800"
+    ],
+    "listedAt": "2026-10-06T17:00:00.000Z"
+  },
+  {
+    "address": "663 Traci Gardens",
+    "city": "Glendale",
+    "zip": "91203",
+    "price": 2064000,
+    "beds": 3,
+    "baths": 2,
+    "sqft": 2992,
+    "yearBuilt": 1980,
+    "propertyType": "HOUSE",
+    "description": "A 3-bedroom house in Glendale with a primary suite with a walk-in closet and hardwood floors throughout.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-65-1/1200/800",
+      "https://picsum.photos/seed/closepath-65-2/1200/800",
+      "https://picsum.photos/seed/closepath-65-3/1200/800",
+      "https://picsum.photos/seed/closepath-65-4/1200/800",
+      "https://picsum.photos/seed/closepath-65-5/1200/800"
+    ],
+    "listedAt": "2026-09-09T17:00:00.000Z"
+  },
+  {
+    "address": "11298 N 9th Street",
+    "city": "Long Beach",
+    "zip": "90802",
+    "price": 1305000,
+    "beds": 4,
+    "baths": 4,
+    "sqft": 1991,
+    "yearBuilt": 2007,
+    "propertyType": "HOUSE",
+    "description": "A 4-bedroom house in Long Beach with new dual-pane windows and in-unit laundry.",
+    "status": "PENDING",
+    "photos": [
+      "https://picsum.photos/seed/closepath-66-1/1200/800",
+      "https://picsum.photos/seed/closepath-66-2/1200/800",
+      "https://picsum.photos/seed/closepath-66-3/1200/800"
+    ],
+    "listedAt": "2026-10-27T17:00:00.000Z"
+  },
+  {
+    "address": "16650 Anita Meadows",
+    "city": "Anaheim",
+    "zip": "92805",
+    "price": 969000,
+    "beds": 3,
+    "baths": 2,
+    "sqft": 1539,
+    "yearBuilt": 1996,
+    "propertyType": "HOUSE",
+    "description": "A 3-bedroom house in Anaheim with an open floor plan with lots of natural light and a private backyard with mature trees.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-67-1/1200/800",
+      "https://picsum.photos/seed/closepath-67-2/1200/800",
+      "https://picsum.photos/seed/closepath-67-3/1200/800",
+      "https://picsum.photos/seed/closepath-67-4/1200/800"
+    ],
+    "listedAt": "2026-08-17T17:00:00.000Z"
+  },
+  {
+    "address": "924 Valentina Mission",
+    "city": "Anaheim",
+    "zip": "92805",
+    "price": 1544000,
+    "beds": 4,
+    "baths": 3,
+    "sqft": 2781,
+    "yearBuilt": 2010,
+    "propertyType": "HOUSE",
+    "description": "A 4-bedroom house in Anaheim with a private backyard with mature trees and an open floor plan with lots of natural light.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-68-1/1200/800",
+      "https://picsum.photos/seed/closepath-68-2/1200/800",
+      "https://picsum.photos/seed/closepath-68-3/1200/800",
+      "https://picsum.photos/seed/closepath-68-4/1200/800"
+    ],
+    "listedAt": "2026-11-14T17:00:00.000Z"
+  },
+  {
+    "address": "4141 Riley Terrace",
+    "city": "Anaheim",
+    "zip": "92805",
+    "price": 870000,
+    "beds": 3,
+    "baths": 2,
+    "sqft": 1788,
+    "yearBuilt": 1934,
+    "propertyType": "TOWNHOUSE",
+    "description": "A 3-bedroom townhouse in Anaheim with a two-car garage and an open floor plan with lots of natural light.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-69-1/1200/800",
+      "https://picsum.photos/seed/closepath-69-2/1200/800",
+      "https://picsum.photos/seed/closepath-69-3/1200/800",
+      "https://picsum.photos/seed/closepath-69-4/1200/800",
+      "https://picsum.photos/seed/closepath-69-5/1200/800"
+    ],
+    "listedAt": "2026-09-29T17:00:00.000Z"
+  },
+  {
+    "address": "33814 Crona Circle",
+    "city": "Burbank",
+    "zip": "91502",
+    "price": 888000,
+    "beds": 2,
+    "baths": 1,
+    "sqft": 1277,
+    "yearBuilt": 1957,
+    "propertyType": "HOUSE",
+    "description": "A 2-bedroom house in Burbank with solar panels that keep energy bills low and a covered patio for outdoor dining.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-70-1/1200/800",
+      "https://picsum.photos/seed/closepath-70-2/1200/800",
+      "https://picsum.photos/seed/closepath-70-3/1200/800"
+    ],
+    "listedAt": "2026-09-10T17:00:00.000Z"
+  },
+  {
+    "address": "8732 Wilderman Tunnel",
+    "city": "Burbank",
+    "zip": "91502",
+    "price": 881000,
+    "beds": 4,
+    "baths": 4,
+    "sqft": 1256,
+    "yearBuilt": 2012,
+    "propertyType": "HOUSE",
+    "description": "A 4-bedroom house in Burbank with a two-car garage and in-unit laundry.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-71-1/1200/800",
+      "https://picsum.photos/seed/closepath-71-2/1200/800",
+      "https://picsum.photos/seed/closepath-71-3/1200/800"
+    ],
+    "listedAt": "2026-08-22T17:00:00.000Z"
+  },
+  {
+    "address": "947 Antone Ridges",
+    "city": "Anaheim",
+    "zip": "92805",
+    "price": 640000,
+    "beds": 4,
+    "baths": 3.5,
+    "sqft": 1155,
+    "yearBuilt": 1964,
+    "propertyType": "HOUSE",
+    "description": "A 4-bedroom house in Anaheim with a two-car garage and an updated kitchen with quartz counters.",
+    "status": "SOLD",
+    "photos": [
+      "https://picsum.photos/seed/closepath-72-1/1200/800",
+      "https://picsum.photos/seed/closepath-72-2/1200/800",
+      "https://picsum.photos/seed/closepath-72-3/1200/800",
+      "https://picsum.photos/seed/closepath-72-4/1200/800"
+    ],
+    "listedAt": "2026-08-30T17:00:00.000Z"
+  },
+  {
+    "address": "18326 S Monroe Street",
+    "city": "Long Beach",
+    "zip": "90802",
+    "price": 1970000,
+    "beds": 2,
+    "baths": 1.5,
+    "sqft": 3381,
+    "yearBuilt": 2001,
+    "propertyType": "HOUSE",
+    "description": "A 2-bedroom house in Long Beach with in-unit laundry and solar panels that keep energy bills low.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-73-1/1200/800",
+      "https://picsum.photos/seed/closepath-73-2/1200/800",
+      "https://picsum.photos/seed/closepath-73-3/1200/800"
+    ],
+    "listedAt": "2026-09-09T17:00:00.000Z"
+  },
+  {
+    "address": "8494 Murray Dale",
+    "city": "Anaheim",
+    "zip": "92805",
+    "price": 1849000,
+    "beds": 4,
+    "baths": 3,
+    "sqft": 3127,
+    "yearBuilt": 2022,
+    "propertyType": "HOUSE",
+    "description": "A 4-bedroom house in Anaheim with a private backyard with mature trees and an open floor plan with lots of natural light.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-74-1/1200/800",
+      "https://picsum.photos/seed/closepath-74-2/1200/800",
+      "https://picsum.photos/seed/closepath-74-3/1200/800"
+    ],
+    "listedAt": "2026-09-08T17:00:00.000Z"
+  },
+  {
+    "address": "15054 E Bridge Street",
+    "city": "Anaheim",
+    "zip": "92805",
+    "price": 1350000,
+    "beds": 3,
+    "baths": 2,
+    "sqft": 2264,
+    "yearBuilt": 1959,
+    "propertyType": "HOUSE",
+    "description": "A 3-bedroom house in Anaheim with new dual-pane windows and an updated kitchen with quartz counters.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-75-1/1200/800",
+      "https://picsum.photos/seed/closepath-75-2/1200/800",
+      "https://picsum.photos/seed/closepath-75-3/1200/800",
+      "https://picsum.photos/seed/closepath-75-4/1200/800"
+    ],
+    "listedAt": "2026-09-02T17:00:00.000Z"
+  },
+  {
+    "address": "141 Chapel Street",
+    "city": "Irvine",
+    "zip": "92602",
+    "price": 1518000,
+    "beds": 4,
+    "baths": 3.5,
+    "sqft": 2120,
+    "yearBuilt": 1929,
+    "propertyType": "HOUSE",
+    "description": "A 4-bedroom house in Irvine with a primary suite with a walk-in closet and a covered patio for outdoor dining.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-76-1/1200/800",
+      "https://picsum.photos/seed/closepath-76-2/1200/800",
+      "https://picsum.photos/seed/closepath-76-3/1200/800"
+    ],
+    "listedAt": "2026-10-22T17:00:00.000Z"
+  },
+  {
+    "address": "17516 Alphonso Pass",
+    "city": "Torrance",
+    "zip": "90501",
+    "price": 661000,
+    "beds": 3,
+    "baths": 2,
+    "sqft": 1143,
+    "yearBuilt": 1954,
+    "propertyType": "TOWNHOUSE",
+    "description": "A 3-bedroom townhouse in Torrance with solar panels that keep energy bills low and a covered patio for outdoor dining.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-77-1/1200/800",
+      "https://picsum.photos/seed/closepath-77-2/1200/800",
+      "https://picsum.photos/seed/closepath-77-3/1200/800"
+    ],
+    "listedAt": "2026-10-08T17:00:00.000Z"
+  },
+  {
+    "address": "25884 Cedar Close",
+    "city": "Glendale",
+    "zip": "91203",
+    "price": 1737000,
+    "beds": 4,
+    "baths": 4,
+    "sqft": 2125,
+    "yearBuilt": 1925,
+    "propertyType": "TOWNHOUSE",
+    "description": "A 4-bedroom townhouse in Glendale with a private backyard with mature trees and a two-car garage.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-78-1/1200/800",
+      "https://picsum.photos/seed/closepath-78-2/1200/800",
+      "https://picsum.photos/seed/closepath-78-3/1200/800",
+      "https://picsum.photos/seed/closepath-78-4/1200/800"
+    ],
+    "listedAt": "2026-10-25T17:00:00.000Z"
+  },
+  {
+    "address": "46823 Ryan Center",
+    "city": "Burbank",
+    "zip": "91502",
+    "price": 867000,
+    "beds": 3,
+    "baths": 2,
+    "sqft": 1155,
+    "yearBuilt": 1995,
+    "propertyType": "HOUSE",
+    "description": "A 3-bedroom house in Burbank with new dual-pane windows and a covered patio for outdoor dining.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-79-1/1200/800",
+      "https://picsum.photos/seed/closepath-79-2/1200/800",
+      "https://picsum.photos/seed/closepath-79-3/1200/800"
+    ],
+    "listedAt": "2026-09-22T17:00:00.000Z"
+  },
+  {
+    "address": "393 McGlynn Manors",
+    "city": "Burbank",
+    "zip": "91502",
+    "price": 871000,
+    "beds": 3,
+    "baths": 3,
+    "sqft": 1169,
+    "yearBuilt": 1959,
+    "propertyType": "CONDO",
+    "description": "A 3-bedroom condo in Burbank with new dual-pane windows and a private backyard with mature trees.",
+    "status": "ACTIVE",
+    "photos": [
+      "https://picsum.photos/seed/closepath-80-1/1200/800",
+      "https://picsum.photos/seed/closepath-80-2/1200/800",
+      "https://picsum.photos/seed/closepath-80-3/1200/800",
+      "https://picsum.photos/seed/closepath-80-4/1200/800"
+    ],
+    "listedAt": "2026-09-23T17:00:00.000Z"
+  }
+]

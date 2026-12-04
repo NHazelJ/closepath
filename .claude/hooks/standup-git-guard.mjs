@@ -29,7 +29,8 @@ if (!isCommit && !isPush) process.exit(0);
 const file = authorFile();
 if (!file) process.exit(0);
 
-const git = (args) => execFileSync("git", args, { cwd: PROJECT_DIR, encoding: "utf8" }).trim();
+const git = (args) =>
+  execFileSync("git", args, { cwd: PROJECT_DIR, encoding: "utf8" }).trim();
 const dirty = () => {
   try {
     return git(["status", "--porcelain", "--", file]) !== "";

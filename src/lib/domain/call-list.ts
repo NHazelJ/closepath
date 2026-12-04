@@ -55,7 +55,10 @@ const contactOrder = (at: Date | null) =>
 function compareCallOrder(a: CallListCandidate, b: CallListCandidate): number {
   return (
     ascending(b.score, a.score) ||
-    ascending(contactOrder(a.lastContactedAt), contactOrder(b.lastContactedAt)) ||
+    ascending(
+      contactOrder(a.lastContactedAt),
+      contactOrder(b.lastContactedAt),
+    ) ||
     ascending(a.createdAt.getTime(), b.createdAt.getTime()) ||
     ascending(a.id, b.id)
   );

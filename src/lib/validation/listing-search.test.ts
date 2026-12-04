@@ -64,7 +64,10 @@ describe("parseListingSearchParams valid input", () => {
   });
 
   it("F1-AC2 allows min price equal to max price", () => {
-    const { query, warnings } = parse({ minPrice: "500000", maxPrice: "500000" });
+    const { query, warnings } = parse({
+      minPrice: "500000",
+      maxPrice: "500000",
+    });
     expect(query.filters).toEqual({ minPrice: 500_000, maxPrice: 500_000 });
     expect(warnings).toEqual([]);
   });

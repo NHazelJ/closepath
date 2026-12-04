@@ -34,16 +34,20 @@ Write a draft with these parts:
 
 ```markdown
 ## Steps to reproduce
+
 1. ...
 2. ...
 
 ## Expected result
+
 ...
 
 ## Actual result
+
 ...
 
 ## Acceptance criterion
+
 - [ ] <one testable statement, e.g. "Given min price `abc`, /listings renders results and shows a message that the filter was ignored.">
 ```
 
