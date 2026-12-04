@@ -32,7 +32,7 @@ Read these when needed (not imported):
 | `npm run test:int` | Integration tests (`*.int.test.ts`) against `closepath_test`. Needs Docker and `DATABASE_URL` from `.env.test` or the shell; refuses a database whose name lacks `test` | ready |
 | `npm run test:coverage` | Unit and integration tests with the 70% coverage thresholds (needs the test database) | ready |
 | `npm run test:e2e` | Playwright | added with Playwright |
-| `npm run format` | Prettier | added with Prettier |
+| `npm run format` / `npm run format:check` | Prettier: rewrite files, or only report the ones that need formatting | ready |
 | `docker compose up -d` / `docker compose down` | Start or stop the local PostgreSQL 18 (`closepath_dev` and `closepath_test`). Docker Desktop must be running. `down -v` also deletes the data | ready |
 | `npm run db:migrate` / `npm run db:seed` | Create and apply migrations on `closepath_dev` / load the demo data into empty tables (`npx prisma migrate reset` wipes and reseeds) | ready |
 | `npm run db:test:migrate` | Apply migrations to `closepath_test` (any `db:test:*` script loads `.env.test`) | ready |

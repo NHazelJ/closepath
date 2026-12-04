@@ -40,4 +40,5 @@ npm run dev            # http://localhost:3000
 | `npm test` | Vitest, run once |
 | `npm run test:coverage` | Tests with the 70% coverage thresholds |
 | `npm run lint` | ESLint |
+| `npm run format` | Prettier, rewrites files in place (`npm run format:check` only reports) |
 | `npm run typecheck` | `next typegen && tsc --noEmit` |
