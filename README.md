@@ -9,6 +9,7 @@ A free front-office app for a small real estate brokerage. Homebuyers search lis
 **Sprint 1** (Nov 18 to Dec 4), tracked on the [project board](https://github.com/users/NHazelJ/projects/2).
 
 Built so far, test-first, as pure functions:
+
 - F1 listing search: `src/lib/domain/listing-search.ts`
 - F2 lead scoring and today's call list: `src/lib/domain/lead-scoring.ts`, `call-list.ts`
 
@@ -16,14 +17,14 @@ Pages, the database and sign-in come next.
 
 ## Docs
 
-| Doc | What's in it |
-|---|---|
-| [PRD](docs/PRD.md) | Roles, features F1 to F5, acceptance criteria, Definition of Done |
-| [Architecture](docs/architecture.md) | Stack, ADRs, data model, environments |
-| [Testing](docs/testing.md) | TDD loop, commit convention, test pyramid |
-| [Security](docs/security.md) | OWASP Top 10:2025, security gates, Claude Code permissions |
-| [Design](docs/design/README.md) | Wireframes for the dashboard, leads and listings |
-| [CLAUDE.md](CLAUDE.md) | How Claude Code works in this repo |
+| Doc                                  | What's in it                                                      |
+| ------------------------------------ | ----------------------------------------------------------------- |
+| [PRD](docs/PRD.md)                   | Roles, features F1 to F5, acceptance criteria, Definition of Done |
+| [Architecture](docs/architecture.md) | Stack, ADRs, data model, environments                             |
+| [Testing](docs/testing.md)           | TDD loop, commit convention, test pyramid                         |
+| [Security](docs/security.md)         | OWASP Top 10:2025, security gates, Claude Code permissions        |
+| [Design](docs/design/README.md)      | Wireframes for the dashboard, leads and listings                  |
+| [CLAUDE.md](CLAUDE.md)               | How Claude Code works in this repo                                |
 
 ## Getting started
 
@@ -35,10 +36,10 @@ docker compose up -d   # local PostgreSQL 18 (closepath_dev and closepath_test)
 npm run dev            # http://localhost:3000
 ```
 
-| Command | What it does |
-|---|---|
-| `npm test` | Vitest, run once |
-| `npm run test:coverage` | Tests with the 70% coverage thresholds |
-| `npm run lint` | ESLint |
-| `npm run format` | Prettier, rewrites files in place (`npm run format:check` only reports) |
-| `npm run typecheck` | `next typegen && tsc --noEmit` |
+| Command                 | What it does                                                            |
+| ----------------------- | ----------------------------------------------------------------------- |
+| `npm test`              | Vitest, run once                                                        |
+| `npm run test:coverage` | Tests with the 70% coverage thresholds                                  |
+| `npm run lint`          | ESLint                                                                  |
+| `npm run format`        | Prettier, rewrites files in place (`npm run format:check` only reports) |
+| `npm run typecheck`     | `next typegen && tsc --noEmit`                                          |

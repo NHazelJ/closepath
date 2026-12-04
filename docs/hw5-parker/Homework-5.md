@@ -17,10 +17,10 @@ We'll define a strict message format, two returns between each message block, an
 
     Sender:
     Sent at:
-    
+
     ```text
     Completed last session: x work completed last session
-    
+
     Plans for today's session: x plan based on github issue
 
     Blockers: No blockers, or description of blockers from selected blocked issue.
@@ -37,6 +37,7 @@ Review the hook, loop, and skill planning in @docs/hw5-parker/slack-mcp-document
 ```
 
 ## Standup-v1 runs
+
 I then ran standup dry runs, and verified that the loop was running as expected:
 
 ![Slack messages showing auto standup functionality](slack-dry-run.png)
@@ -62,7 +63,7 @@ Chat logs can be viewed here: [Standup v2 Runs](standup-v2-work.txt)
 
 I am someone who struggles with focus, and a big motivation in setting this workflow up was to create a primitive slack client that allows me to send, read, update standup, and communicate with my team without leaving my IDE. I tend to lose focus during context shifts, and switching between apps, and minimizing my IDE are a pain point for me. Even if I only lose a few minutes to messing around, that time stacks up, and tasks take me longer than they should. This setup lets me reference the chat and send messages without ever even encountering the pain point, and will save me a lot of time. Additionally, it saves the time used to cross reference between the standup message and the git issue, which also saves me another context switch when opening github. Outside of context switch minimization, mcp access allows us to share code snippets in chat quickly and easily, and if a constructive suggestion is given, it can be implemented by directly referencing the message.
 
-There are still some improvements to make here, and that's what I'd tackle next. First, I think spinning up a haiku agent on 20m polling loop is overkill, it'd be pretty simple to do this deterministically and without the token cost I could increase the polling rate. I also think now that I have both git and slack in the loop, being able to create issues from slack would be valuable as issues crop up during development. 
+There are still some improvements to make here, and that's what I'd tackle next. First, I think spinning up a haiku agent on 20m polling loop is overkill, it'd be pretty simple to do this deterministically and without the token cost I could increase the polling rate. I also think now that I have both git and slack in the loop, being able to create issues from slack would be valuable as issues crop up during development.
 
 Outside of the slack integration, there are some additional hooks I'll define, while I have them globally, I'll also create push protection alongside secret protection hooks. I also plan to define a skill that works as a bridge between pi and claude code; I'll use the local inkling 2 mini setup I have to manage secrets without providing them back to the caller, all that's needed here is a skill in pi, alongside a skill that allows claude to run pi and the model via mtplx.
 

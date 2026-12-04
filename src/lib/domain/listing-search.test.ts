@@ -87,7 +87,12 @@ describe("searchListings filters", () => {
       { price: 400_001 },
     ],
     ["min beds", { minBeds: 4 }, { beds: 5 }, { beds: 3 }],
-    ["min baths, allowing half baths", { minBaths: 2.5 }, { baths: 3.5 }, { baths: 2 }],
+    [
+      "min baths, allowing half baths",
+      { minBaths: 2.5 },
+      { baths: 3.5 },
+      { baths: 2 },
+    ],
     [
       "property type supplied by the data",
       { propertyType: "TRAILER" },
@@ -137,9 +142,18 @@ describe("searchListings filters", () => {
 describe("searchListings sorting", () => {
   // Read-only: no test changes these.
   const listings = [
-    makeListing("older", { price: 600_000, listedAt: new Date("2026-10-01T00:00:00Z") }),
-    makeListing("newer", { price: 300_000, listedAt: new Date("2026-11-10T00:00:00Z") }),
-    makeListing("middle", { price: 450_000, listedAt: new Date("2026-10-20T00:00:00Z") }),
+    makeListing("older", {
+      price: 600_000,
+      listedAt: new Date("2026-10-01T00:00:00Z"),
+    }),
+    makeListing("newer", {
+      price: 300_000,
+      listedAt: new Date("2026-11-10T00:00:00Z"),
+    }),
+    makeListing("middle", {
+      price: 450_000,
+      listedAt: new Date("2026-10-20T00:00:00Z"),
+    }),
   ];
 
   it.each<[ListingQuery["sort"], string, string[]]>([
@@ -167,7 +181,8 @@ describe("searchListings pagination", () => {
   const listings = Array.from({ length: 45 }, (_, i) =>
     makeListing(`page-item-${i + 1}`, { price: i + 1 }),
   );
-  const pageOf = (page: number) => search(listings, { sort: "price_asc", page });
+  const pageOf = (page: number) =>
+    search(listings, { sort: "price_asc", page });
   const prices = (page: number) => pageOf(page).items.map((l) => l.price);
 
   it("F1-AC1 returns 20 listings per page", () => {

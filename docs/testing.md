@@ -10,24 +10,24 @@
 
 ## Test pyramid
 
-| Level | Tool | What it covers | File pattern | Runs |
-|---|---|---|---|---|
-| Unit | Vitest | Pure domain rules in `src/lib/domain`, Zod schemas, small utils | `*.test.ts` next to the source | Every commit and PR |
-| Component | Vitest + Testing Library | Client components: forms, filters, error and empty states | `*.test.tsx` next to the component | Every PR |
-| Integration | Vitest + real Postgres | DAL functions and Server Actions: auth and role checks, Prisma queries, transactions (double-booking) | `*.int.test.ts` | Every PR (CI uses a Postgres service container) |
-| End-to-end | Playwright | Whole user flows in a real browser against `next build` + `next start` | `e2e/*.spec.ts` | Every PR |
-| Property-based | fast-check (inside Vitest) | Invariants that must hold for any input | `*.property.test.ts` | Every PR |
-| Mutation | Stryker | How well the unit tests catch bugs in `src/lib/domain` | `stryker.config.mjs` | Manually, and once per sprint |
+| Level          | Tool                       | What it covers                                                                                        | File pattern                       | Runs                                            |
+| -------------- | -------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------- | ----------------------------------------------- |
+| Unit           | Vitest                     | Pure domain rules in `src/lib/domain`, Zod schemas, small utils                                       | `*.test.ts` next to the source     | Every commit and PR                             |
+| Component      | Vitest + Testing Library   | Client components: forms, filters, error and empty states                                             | `*.test.tsx` next to the component | Every PR                                        |
+| Integration    | Vitest + real Postgres     | DAL functions and Server Actions: auth and role checks, Prisma queries, transactions (double-booking) | `*.int.test.ts`                    | Every PR (CI uses a Postgres service container) |
+| End-to-end     | Playwright                 | Whole user flows in a real browser against `next build` + `next start`                                | `e2e/*.spec.ts`                    | Every PR                                        |
+| Property-based | fast-check (inside Vitest) | Invariants that must hold for any input                                                               | `*.property.test.ts`               | Every PR                                        |
+| Mutation       | Stryker                    | How well the unit tests catch bugs in `src/lib/domain`                                                | `stryker.config.mjs`               | Manually, and once per sprint                   |
 
 ## The TDD loop and commit convention
 
 For each acceptance criterion:
 
-| Step | What you do | Commit message |
-|---|---|---|
-| **Red** | Write the smallest test for the next AC. Run it and watch it fail for the right reason. Commit the failing test. | `test(scoring): F2-AC5 add failing test for showing bonus (red)` |
-| **Green** | Write the minimum code that makes it pass. Do not touch the test. | `feat(scoring): F2-AC5 add showing bonus (green)` |
-| **Refactor** | Clean up names and duplication. All tests stay green. | `refactor(scoring): extract recency points helper` |
+| Step         | What you do                                                                                                      | Commit message                                                   |
+| ------------ | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| **Red**      | Write the smallest test for the next AC. Run it and watch it fail for the right reason. Commit the failing test. | `test(scoring): F2-AC5 add failing test for showing bonus (red)` |
+| **Green**    | Write the minimum code that makes it pass. Do not touch the test.                                                | `feat(scoring): F2-AC5 add showing bonus (green)`                |
+| **Refactor** | Clean up names and duplication. All tests stay green.                                                            | `refactor(scoring): extract recency points helper`               |
 
 Rules:
 
@@ -60,13 +60,13 @@ At least one is required for Project 3. We plan three:
 
 ## Property-based tests (fast-check)
 
-| Property | AC |
-|---|---|
+| Property                                                                                       | AC     |
+| ---------------------------------------------------------------------------------------------- | ------ |
 | Lead score is always an integer from 0 to 100, and the same input always gives the same output | F2-AC8 |
-| Adding a saved home or an inquiry never lowers the score | F2-AC5 |
-| Overlap is symmetric: `overlaps(a, b) === overlaps(b, a)`. Back-to-back slots never overlap. | F5-AC7 |
-| Offered slots never overlap a confirmed showing and are always inside business hours | F5-AC2 |
-| Round-robin: after any number of leads, active agents' counts differ by at most 1 | F4-AC4 |
+| Adding a saved home or an inquiry never lowers the score                                       | F2-AC5 |
+| Overlap is symmetric: `overlaps(a, b) === overlaps(b, a)`. Back-to-back slots never overlap.   | F5-AC7 |
+| Offered slots never overlap a confirmed showing and are always inside business hours           | F5-AC2 |
+| Round-robin: after any number of leads, active agents' counts differ by at most 1              | F4-AC4 |
 
 ## Mutation testing (Stryker)
 
@@ -78,10 +78,10 @@ At least one is required for Project 3. We plan three:
 
 These scripts are added to `package.json` as each tool is installed:
 
-| Command | Purpose |
-|---|---|
-| `npm test` | All Vitest tests, run once |
-| `npm run test:watch` | Vitest in watch mode while doing TDD |
+| Command                 | Purpose                                       |
+| ----------------------- | --------------------------------------------- |
+| `npm test`              | All Vitest tests, run once                    |
+| `npm run test:watch`    | Vitest in watch mode while doing TDD          |
 | `npm run test:coverage` | Tests with the coverage report and thresholds |
-| `npm run test:e2e` | Playwright end-to-end tests |
-| `npm run test:mutation` | Stryker mutation testing |
+| `npm run test:e2e`      | Playwright end-to-end tests                   |
+| `npm run test:mutation` | Stryker mutation testing                      |

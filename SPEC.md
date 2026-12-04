@@ -1,10 +1,10 @@
 # SPEC: F2 lead scoring and call list (F2-AC5 to F2-AC8)
 
-| | |
-|---|---|
-| **Issue** | #7, "F2 lead scoring and call list (F2-AC5 to F2-AC8)" |
-| **Branch** | `feat/7-lead-scoring` (from `origin/dev`), PR targets `dev` |
-| **Written** | Nov 19, 2026, from an AskUserQuestion interview with Najib (2 rounds, 8 questions) |
+|                 |                                                                                                                                                |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Issue**       | #7, "F2 lead scoring and call list (F2-AC5 to F2-AC8)"                                                                                         |
+| **Branch**      | `feat/7-lead-scoring` (from `origin/dev`), PR targets `dev`                                                                                    |
+| **Written**     | Nov 19, 2026, from an AskUserQuestion interview with Najib (2 rounds, 8 questions)                                                             |
 | **Course step** | HW4 Part 2: this file is committed before any implementation commit. Then `/clear`, and Explore, Plan, Implement, Commit from this spec alone. |
 
 ## 1. Goal
@@ -28,14 +28,14 @@ ClosePath is a Next.js 16 app for one small real estate brokerage. Its time zone
 
 - **F2-AC5:** score from 0 to 100:
 
-  | Signal | Points |
-  |---|---|
-  | Most recent buyer activity (inquiry, saved home, showing request) is 1 day old or less / 7 days or less / 30 days or less / older | 30 / 20 / 10 / 0 |
-  | Has requested a showing that was not cancelled | +25 |
-  | Saved homes | +5 each, up to +15 |
-  | "Request info" submissions | +10 each, up to +20 |
-  | Gave a phone number | +10 |
-  | Status is `CLOSED` or `LOST` | Score is 0 |
+  | Signal                                                                                                                            | Points              |
+  | --------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+  | Most recent buyer activity (inquiry, saved home, showing request) is 1 day old or less / 7 days or less / 30 days or less / older | 30 / 20 / 10 / 0    |
+  | Has requested a showing that was not cancelled                                                                                    | +25                 |
+  | Saved homes                                                                                                                       | +5 each, up to +15  |
+  | "Request info" submissions                                                                                                        | +10 each, up to +20 |
+  | Gave a phone number                                                                                                               | +10                 |
+  | Status is `CLOSED` or `LOST`                                                                                                      | Score is 0          |
 
 - **F2-AC6:** bands are Hot (70 to 100), Warm (40 to 69) and Cold (0 to 39).
 - **F2-AC7:** today's call list shows up to 10 open leads that have not been contacted today, ordered by score (highest first); ties go to the lead contacted longest ago, and never-contacted leads come first.
@@ -45,16 +45,16 @@ ClosePath is a Next.js 16 app for one small real estate brokerage. Its time zone
 
 These fill the gaps the PRD leaves open. They are binding for this feature.
 
-| # | Question | Decision | Why |
-|---|---|---|---|
-| D1 | How are the recency windows measured? | **Elapsed time.** Age = `now - latest activity` in milliseconds. 1 day = 24 hours, 7 days = 168 hours, 30 days = 720 hours. Boundaries are inclusive (exactly 7 days old earns 20). | No daylight-saving bugs, and scores don't jump at midnight. |
-| D2 | What does "contacted today" mean? | **Same calendar date in `America/Los_Angeles`.** A call at 11:30pm yesterday (LA time) does not hide the lead this morning. | Matches the agent's workday. A rolling 24 hours would hide a lead called at 4pm yesterday until 4pm today. |
-| D3 | Which showing requests earn +25? | **Any request whose status is not `CANCELLED`:** `REQUESTED`, `CONFIRMED` or `DECLINED`. Awarded once, however many requests there are. | The literal PRD text. A decline is the agent's choice (for example, a conflict), and the buyer still wants to see the home. |
-| D4 | Does a cancelled request count as recent activity? | **Yes.** Every showing request, cancelled or not, counts as buyer activity on its request date. Only the +25 is withheld. | The request still shows the buyer was active then. |
-| D5 | What shape is the scoring input? | **Raw event lists** (`inquiries`, `savedHomes`, `showingRequests`), not pre-counted numbers. Plain types, not Prisma models. | All the counting, caps and recency logic sits in the domain code, where it gets unit, property and mutation tests. |
-| D6 | Is the score stored? | **No. It is computed when it's read.** There is no `score` column. | Recency decays as time passes, so a stored score goes stale between events. Computing on read makes F2-AC8 hold by construction. |
-| D7 | What sets `lastContactedAt`? | **Only agent actions:** a logged call, or the agent changing the status to `CONTACTED` (F2-AC4). The F3 auto-reply and follow-up emails **never** set it. | F3-AC1 auto-replies to every new lead at once. If emails counted, every new website lead would drop off today's call list the moment it arrived, and E2E flow 1 in `docs/testing.md` ("the agent sees the new lead at the top of the call list") would fail. |
-| D8 | Tie-break after score and `lastContactedAt`? | **`createdAt` ascending** (the lead who has waited longest), **then `id` ascending** (plain string comparison, not locale-aware). | A total, deterministic order, like the `id` tie-break in `src/lib/domain/listing-search.ts`. |
+| #   | Question                                           | Decision                                                                                                                                                                            | Why                                                                                                                                                                                                                                                          |
+| --- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| D1  | How are the recency windows measured?              | **Elapsed time.** Age = `now - latest activity` in milliseconds. 1 day = 24 hours, 7 days = 168 hours, 30 days = 720 hours. Boundaries are inclusive (exactly 7 days old earns 20). | No daylight-saving bugs, and scores don't jump at midnight.                                                                                                                                                                                                  |
+| D2  | What does "contacted today" mean?                  | **Same calendar date in `America/Los_Angeles`.** A call at 11:30pm yesterday (LA time) does not hide the lead this morning.                                                         | Matches the agent's workday. A rolling 24 hours would hide a lead called at 4pm yesterday until 4pm today.                                                                                                                                                   |
+| D3  | Which showing requests earn +25?                   | **Any request whose status is not `CANCELLED`:** `REQUESTED`, `CONFIRMED` or `DECLINED`. Awarded once, however many requests there are.                                             | The literal PRD text. A decline is the agent's choice (for example, a conflict), and the buyer still wants to see the home.                                                                                                                                  |
+| D4  | Does a cancelled request count as recent activity? | **Yes.** Every showing request, cancelled or not, counts as buyer activity on its request date. Only the +25 is withheld.                                                           | The request still shows the buyer was active then.                                                                                                                                                                                                           |
+| D5  | What shape is the scoring input?                   | **Raw event lists** (`inquiries`, `savedHomes`, `showingRequests`), not pre-counted numbers. Plain types, not Prisma models.                                                        | All the counting, caps and recency logic sits in the domain code, where it gets unit, property and mutation tests.                                                                                                                                           |
+| D6  | Is the score stored?                               | **No. It is computed when it's read.** There is no `score` column.                                                                                                                  | Recency decays as time passes, so a stored score goes stale between events. Computing on read makes F2-AC8 hold by construction.                                                                                                                             |
+| D7  | What sets `lastContactedAt`?                       | **Only agent actions:** a logged call, or the agent changing the status to `CONTACTED` (F2-AC4). The F3 auto-reply and follow-up emails **never** set it.                           | F3-AC1 auto-replies to every new lead at once. If emails counted, every new website lead would drop off today's call list the moment it arrived, and E2E flow 1 in `docs/testing.md` ("the agent sees the new lead at the top of the call list") would fail. |
+| D8  | Tie-break after score and `lastContactedAt`?       | **`createdAt` ascending** (the lead who has waited longest), **then `id` ascending** (plain string comparison, not locale-aware).                                                   | A total, deterministic order, like the `id` tie-break in `src/lib/domain/listing-search.ts`.                                                                                                                                                                 |
 
 Smaller rules decided while writing the spec:
 
@@ -67,15 +67,15 @@ Smaller rules decided while writing the spec:
 
 ## 4. Files
 
-| File | What it holds |
-|---|---|
-| `src/lib/domain/lead-scoring.ts` | Types, `scoreLead()`, `scoreBand()` (F2-AC5, F2-AC6, F2-AC8) |
-| `src/lib/domain/lead-scoring.test.ts` | Example tests for F2-AC5, F2-AC6 and the clock-independence test for F2-AC8 |
+| File                                           | What it holds                                                                             |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `src/lib/domain/lead-scoring.ts`               | Types, `scoreLead()`, `scoreBand()` (F2-AC5, F2-AC6, F2-AC8)                              |
+| `src/lib/domain/lead-scoring.test.ts`          | Example tests for F2-AC5, F2-AC6 and the clock-independence test for F2-AC8               |
 | `src/lib/domain/lead-scoring.property.test.ts` | fast-check property tests for F2-AC8 (and "more activity never lowers the score", F2-AC5) |
-| `src/lib/domain/call-list.ts` | `isContactedToday()`, `buildCallList()` (F2-AC7) |
-| `src/lib/domain/call-list.test.ts` | Example tests for F2-AC7 |
-| `src/lib/domain/call-list.scenario.test.ts` | The end-to-end scenario in section 11 (F2-AC5 to F2-AC7 together) |
-| `package.json`, `package-lock.json` | `fast-check@4` as a dev dependency (section 9, step 2) |
+| `src/lib/domain/call-list.ts`                  | `isContactedToday()`, `buildCallList()` (F2-AC7)                                          |
+| `src/lib/domain/call-list.test.ts`             | Example tests for F2-AC7                                                                  |
+| `src/lib/domain/call-list.scenario.test.ts`    | The end-to-end scenario in section 11 (F2-AC5 to F2-AC7 together)                         |
+| `package.json`, `package-lock.json`            | `fast-check@4` as a dev dependency (section 9, step 2)                                    |
 
 No other files change, apart from docs and session logs.
 
@@ -147,7 +147,10 @@ export type CallListCandidate = {
 };
 
 /** True when lastContactedAt falls on now's calendar date in LA, or later. */
-export function isContactedToday(lastContactedAt: Date | null, now: Date): boolean;
+export function isContactedToday(
+  lastContactedAt: Date | null,
+  now: Date,
+): boolean;
 
 /**
  * Today's call list: at most CALL_LIST_SIZE open leads not contacted today, in
@@ -228,14 +231,14 @@ Use Vitest (`describe`, `it`, `it.each`) and a fixture factory per file, like `m
 - Recency boundaries, table-driven. Use a lone `CANCELLED` showing request, which adds recency but no other points, so the score is the recency points alone:
 
   | Age of the request | Expected |
-  |---|---|
-  | 0 | 30 |
-  | exactly 1 day | 30 |
-  | 1 day + 1 ms | 20 |
-  | exactly 7 days | 20 |
-  | 7 days + 1 ms | 10 |
-  | exactly 30 days | 10 |
-  | 30 days + 1 ms | 0 |
+  | ------------------ | -------- |
+  | 0                  | 30       |
+  | exactly 1 day      | 30       |
+  | 1 day + 1 ms       | 20       |
+  | exactly 7 days     | 20       |
+  | 7 days + 1 ms      | 10       |
+  | exactly 30 days    | 10       |
+  | 30 days + 1 ms     | 0        |
 
 - The latest of all three activity kinds is used (an old inquiry plus a saved home from 2 hours ago gives 30 recency points).
 - Activity after `now` earns 30 recency points.
@@ -279,18 +282,18 @@ Arbitraries: `status` from `LEAD_STATUSES`; `phone` from `fc.option(fc.string(),
 3. **`/clear`**, then Explore (Glob, Grep, Read), then Plan in Plan mode (take a screenshot), then implement.
 4. **TDD commits.** Each red commit must fail because the behavior is missing, through a stub that throws `new Error("not implemented")`, never because of an import or syntax error. Never edit a test during a green step.
 
-   | # | Commit |
-   |---|---|
-   | 1 | `test(scoring): F2-AC6 add failing tests for score bands (red)`, with `lead-scoring.ts` holding the types and throwing stubs |
-   | 2 | `feat(scoring): F2-AC6 map scores to Hot, Warm and Cold bands (green)` |
-   | 3 | `test(scoring): F2-AC5 add failing tests for the score rules (red)` |
-   | 4 | `test(scoring): F2-AC8 add failing property tests for range and determinism (red)`. These tests must be committed **before** `scoreLead` is implemented. A property test written after the green step can never show a red step. |
-   | 5 | `feat(scoring): F2-AC5 F2-AC8 score leads from recency, showings, saves, inquiries and phone (green)` |
-   | 6 | `refactor(scoring): ...` (for example, extract `recencyPoints` and `cappedPoints`) |
-   | 7 | `test(call-list): F2-AC7 add failing tests for today's call list (red)`, with a throwing stub in `call-list.ts` |
-   | 8 | `feat(call-list): F2-AC7 build today's call list (green)` |
-   | 9 | `refactor(call-list): ...` if needed |
-   | 10 | `test(call-list): F2-AC5 to F2-AC7 add the end-to-end scenario (section 11)`. This test checks that the modules work together, so it is expected to pass on its first run. Step 5 of section 11 proves it can fail. |
+   | #   | Commit                                                                                                                                                                                                                           |
+   | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | 1   | `test(scoring): F2-AC6 add failing tests for score bands (red)`, with `lead-scoring.ts` holding the types and throwing stubs                                                                                                     |
+   | 2   | `feat(scoring): F2-AC6 map scores to Hot, Warm and Cold bands (green)`                                                                                                                                                           |
+   | 3   | `test(scoring): F2-AC5 add failing tests for the score rules (red)`                                                                                                                                                              |
+   | 4   | `test(scoring): F2-AC8 add failing property tests for range and determinism (red)`. These tests must be committed **before** `scoreLead` is implemented. A property test written after the green step can never show a red step. |
+   | 5   | `feat(scoring): F2-AC5 F2-AC8 score leads from recency, showings, saves, inquiries and phone (green)`                                                                                                                            |
+   | 6   | `refactor(scoring): ...` (for example, extract `recencyPoints` and `cappedPoints`)                                                                                                                                               |
+   | 7   | `test(call-list): F2-AC7 add failing tests for today's call list (red)`, with a throwing stub in `call-list.ts`                                                                                                                  |
+   | 8   | `feat(call-list): F2-AC7 build today's call list (green)`                                                                                                                                                                        |
+   | 9   | `refactor(call-list): ...` if needed                                                                                                                                                                                             |
+   | 10  | `test(call-list): F2-AC5 to F2-AC7 add the end-to-end scenario (section 11)`. This test checks that the modules work together, so it is expected to pass on its first run. Step 5 of section 11 proves it can fail.              |
 
 5. Every commit ends with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Don't push or open the PR without asking.
 
@@ -313,34 +316,34 @@ There is no UI yet, so the proof is a scenario test that runs `scoreLead`, `scor
 
 Ages are measured back from `NOW` ("3d" means `ago(3 * DAY)`). `createdAt` equals the oldest inquiry.
 
-| id | status | phone | inquiries | saved homes | showing requests | lastContactedAt | Score | Band |
-|---|---|---|---|---|---|---|---|---|
-| lead-01 | NEW | 555-0101 | 2h, 26h, 3d | 3h, 5h, 1d, 2d | REQUESTED, 1h | null | 100 | HOT |
-| lead-02 | CONTACTED | null | exactly 7d | none | none | 1d | 30 | COLD |
-| lead-03 | SHOWING | `"   "` | 10d | none | DECLINED, 2d | 2d | 55 | WARM |
-| lead-04 | NEW | 555-0104 | 10d | none | CANCELLED, 4h | null | 50 | WARM |
-| lead-05 | CONTACTED | 555-0105 | 3d | none | none | `2026-11-19T07:30:00Z` (11:30pm yesterday in LA) | 40 | WARM |
-| lead-06 | NEW | 555-0106 | 3d | none | none | null | 40 | WARM |
-| lead-07 | CONTACTED | 555-0107 | 2d | 2d | none | `2026-11-19T08:30:00Z` (12:30am today in LA) | 45 | WARM |
-| lead-08 | CLOSED | 555-0108 | 1h | none | CONFIRMED, 1h | null | 0 | COLD |
-| lead-09 | UNDER_CONTRACT | 555-0109 | exactly 1d | none | CONFIRMED, 5d | null | 75 | HOT |
-| lead-10 | NEW | null | 31d | none | none | null | 10 | COLD |
-| lead-11 | CONTACTED | 555-0111 | exactly 30d | none | none | 3d | 30 | COLD |
-| lead-12 | NEW | null | 40d | none | none | null | 10 | COLD |
+| id      | status         | phone    | inquiries   | saved homes    | showing requests | lastContactedAt                                  | Score | Band |
+| ------- | -------------- | -------- | ----------- | -------------- | ---------------- | ------------------------------------------------ | ----- | ---- |
+| lead-01 | NEW            | 555-0101 | 2h, 26h, 3d | 3h, 5h, 1d, 2d | REQUESTED, 1h    | null                                             | 100   | HOT  |
+| lead-02 | CONTACTED      | null     | exactly 7d  | none           | none             | 1d                                               | 30    | COLD |
+| lead-03 | SHOWING        | `"   "`  | 10d         | none           | DECLINED, 2d     | 2d                                               | 55    | WARM |
+| lead-04 | NEW            | 555-0104 | 10d         | none           | CANCELLED, 4h    | null                                             | 50    | WARM |
+| lead-05 | CONTACTED      | 555-0105 | 3d          | none           | none             | `2026-11-19T07:30:00Z` (11:30pm yesterday in LA) | 40    | WARM |
+| lead-06 | NEW            | 555-0106 | 3d          | none           | none             | null                                             | 40    | WARM |
+| lead-07 | CONTACTED      | 555-0107 | 2d          | 2d             | none             | `2026-11-19T08:30:00Z` (12:30am today in LA)     | 45    | WARM |
+| lead-08 | CLOSED         | 555-0108 | 1h          | none           | CONFIRMED, 1h    | null                                             | 0     | COLD |
+| lead-09 | UNDER_CONTRACT | 555-0109 | exactly 1d  | none           | CONFIRMED, 5d    | null                                             | 75    | HOT  |
+| lead-10 | NEW            | null     | 31d         | none           | none             | null                                             | 10    | COLD |
+| lead-11 | CONTACTED      | 555-0111 | exactly 30d | none           | none             | 3d                                               | 30    | COLD |
+| lead-12 | NEW            | null     | 40d         | none           | none             | null                                             | 10    | COLD |
 
 The test asserts every lead's score and band (the last two columns). It then asserts that `buildCallList` returns exactly these ids, in this order:
 
-| # | id | Score | Band | Why it is here |
-|---|---|---|---|---|
-| 1 | lead-01 | 100 | HOT | Every signal at its cap (4 saves give 15, 3 inquiries give 20) |
-| 2 | lead-03 | 55 | WARM | A declined showing still gives +25; a blank phone gives 0 |
-| 3 | lead-04 | 50 | WARM | A cancelled showing gives no +25 but still sets recency (4h, so 30 points) |
-| 4 | lead-06 | 40 | WARM | Ties with lead-05; never contacted comes first |
-| 5 | lead-05 | 40 | WARM | Last contact was yesterday in LA, though it's the same date in UTC |
-| 6 | lead-11 | 30 | COLD | Ties with lead-02; contacted 3 days ago comes before 1 day ago |
-| 7 | lead-02 | 30 | COLD | Exactly 7 days old still earns 20 |
-| 8 | lead-12 | 10 | COLD | Ties with lead-10; created 40 days ago comes before 31 |
-| 9 | lead-10 | 10 | COLD | Older than 30 days, so 0 recency points |
+| #   | id      | Score | Band | Why it is here                                                             |
+| --- | ------- | ----- | ---- | -------------------------------------------------------------------------- |
+| 1   | lead-01 | 100   | HOT  | Every signal at its cap (4 saves give 15, 3 inquiries give 20)             |
+| 2   | lead-03 | 55    | WARM | A declined showing still gives +25; a blank phone gives 0                  |
+| 3   | lead-04 | 50    | WARM | A cancelled showing gives no +25 but still sets recency (4h, so 30 points) |
+| 4   | lead-06 | 40    | WARM | Ties with lead-05; never contacted comes first                             |
+| 5   | lead-05 | 40    | WARM | Last contact was yesterday in LA, though it's the same date in UTC         |
+| 6   | lead-11 | 30    | COLD | Ties with lead-02; contacted 3 days ago comes before 1 day ago             |
+| 7   | lead-02 | 30    | COLD | Exactly 7 days old still earns 20                                          |
+| 8   | lead-12 | 10    | COLD | Ties with lead-10; created 40 days ago comes before 31                     |
+| 9   | lead-10 | 10    | COLD | Older than 30 days, so 0 recency points                                    |
 
 Left off: **lead-07** (contacted today in LA), **lead-08** (`CLOSED`, score 0) and **lead-09** (`UNDER_CONTRACT`, scored 75 but not open). Orders 4, 6 and 8 go against `id` order, so they prove the tie-break rules and not just the `id` fallback.
 

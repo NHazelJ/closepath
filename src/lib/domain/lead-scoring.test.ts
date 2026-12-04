@@ -140,19 +140,27 @@ describe("scoreLead signals", () => {
     [1, 5],
     [3, 15],
     [4, 15],
-  ])("F2-AC5 scores %i saved home(s) as %i points (capped at 15)", (count, points) => {
-    const savedHomes = Array.from({ length: count }, () => ({ savedAt: OLD }));
-    expect(scoreOf({ savedHomes })).toBe(points);
-  });
+  ])(
+    "F2-AC5 scores %i saved home(s) as %i points (capped at 15)",
+    (count, points) => {
+      const savedHomes = Array.from({ length: count }, () => ({
+        savedAt: OLD,
+      }));
+      expect(scoreOf({ savedHomes })).toBe(points);
+    },
+  );
 
   it.each<[number, number]>([
     [1, 10],
     [2, 20],
     [3, 20],
-  ])("F2-AC5 scores %i inquiry(ies) as %i points (capped at 20)", (count, points) => {
-    const inquiries = Array.from({ length: count }, () => ({ at: OLD }));
-    expect(scoreOf({ inquiries })).toBe(points);
-  });
+  ])(
+    "F2-AC5 scores %i inquiry(ies) as %i points (capped at 20)",
+    (count, points) => {
+      const inquiries = Array.from({ length: count }, () => ({ at: OLD }));
+      expect(scoreOf({ inquiries })).toBe(points);
+    },
+  );
 
   it.each<[number, string, string | null]>([
     [10, "a phone number", "555-0100"],

@@ -22,17 +22,17 @@ Read these when needed (not imported):
 
 ## Commands
 
-| Command | What it does | Status |
-|---|---|---|
-| `npm run dev` | Dev server at http://localhost:3000 (Turbopack) | ready |
-| `npm run build` | Production build | ready |
-| `npm run lint` | ESLint (flat config, `next/core-web-vitals` + TypeScript) | ready |
-| `npm run typecheck` | `next typegen && tsc --noEmit` (generates route types such as `LayoutProps` first, so it works on a fresh clone) | ready |
-| `npm test` / `npm run test:watch` / `npm run test:coverage` | Vitest (`vitest.config.ts`, 70% coverage thresholds) | ready |
-| `npm run test:e2e` | Playwright | added with Playwright |
-| `npm run format` / `npm run format:check` | Prettier: rewrite files, or only report the ones that need formatting | ready |
-| `docker compose up -d` / `docker compose down` | Start or stop the local PostgreSQL 18 (`closepath_dev` and `closepath_test`). Docker Desktop must be running. `down -v` also deletes the data | ready |
-| `npx prisma migrate dev` / `npm run db:seed` | Database migrations and demo data | added with Prisma |
+| Command                                                     | What it does                                                                                                                                  | Status                |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| `npm run dev`                                               | Dev server at http://localhost:3000 (Turbopack)                                                                                               | ready                 |
+| `npm run build`                                             | Production build                                                                                                                              | ready                 |
+| `npm run lint`                                              | ESLint (flat config, `next/core-web-vitals` + TypeScript)                                                                                     | ready                 |
+| `npm run typecheck`                                         | `next typegen && tsc --noEmit` (generates route types such as `LayoutProps` first, so it works on a fresh clone)                              | ready                 |
+| `npm test` / `npm run test:watch` / `npm run test:coverage` | Vitest (`vitest.config.ts`, 70% coverage thresholds)                                                                                          | ready                 |
+| `npm run test:e2e`                                          | Playwright                                                                                                                                    | added with Playwright |
+| `npm run format` / `npm run format:check`                   | Prettier: rewrite files, or only report the ones that need formatting                                                                         | ready                 |
+| `docker compose up -d` / `docker compose down`              | Start or stop the local PostgreSQL 18 (`closepath_dev` and `closepath_test`). Docker Desktop must be running. `down -v` also deletes the data | ready                 |
+| `npx prisma migrate dev` / `npm run db:seed`                | Database migrations and demo data                                                                                                             | added with Prisma     |
 
 Do not run a command marked "added with ..." until it exists in `package.json`.
 

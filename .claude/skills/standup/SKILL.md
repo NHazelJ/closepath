@@ -11,19 +11,20 @@ Arguments: `$ARGUMENTS`
 
 Pick the mode from the arguments, then follow only that mode's section:
 
-| Arguments | Mode |
-|---|---|
-| empty | **Start a session**: steps 1 to 8 below. One per work session. |
-| `-u` | **Update**: the [-u section](#mode--u-update-the-standup-for-the-current-issue). |
-| `-c <text>` | **Addendum**: the [-c section](#mode--c-text-send-an-addendum). |
-| `-r` | **Read**: the [-r section](#mode--r-sync-the-standup-file-from-slack-now). |
-| anything else | Reply with the four usages above and stop. |
+| Arguments     | Mode                                                                             |
+| ------------- | -------------------------------------------------------------------------------- |
+| empty         | **Start a session**: steps 1 to 8 below. One per work session.                   |
+| `-u`          | **Update**: the [-u section](#mode--u-update-the-standup-for-the-current-issue). |
+| `-c <text>`   | **Addendum**: the [-c section](#mode--c-text-send-an-addendum).                  |
+| `-r`          | **Read**: the [-r section](#mode--r-sync-the-standup-file-from-slack-now).       |
+| anything else | Reply with the four usages above and stop.                                       |
 
-**Shell rules for this repo.** `gh` only works when the command *starts* with `gh` (the sandbox excludes `gh *`, and `gh` needs its config). So run every `gh` call as its own command: no `cd`, no `&&`, no pipes, no output redirects. Filter with `--json` and `--jq` instead.
+**Shell rules for this repo.** `gh` only works when the command _starts_ with `gh` (the sandbox excludes `gh *`, and `gh` needs its config). So run every `gh` call as its own command: no `cd`, no `&&`, no pipes, no output redirects. Filter with `--json` and `--jq` instead.
 
 **Slack rules (all modes).** Read the channel ID from `.claude/channel-id.md`. Only read from and send to that channel. `slack-guard.mjs` blocks any other channel: if it blocks a call, report it and stop; don't try another channel or tool. Every send replies with the message link.
 
 **Reading standups from Slack (used by the start and update modes).**
+
 - Who am I: `mcp__slack__slack_read_user_profile` with no `user_id`; note the user ID (`U...`).
 - The channel: `mcp__slack__slack_read_channel` with the channel ID and `limit` 100. Each message starts with a header like `=== Message from <name> (<user ID>) at <time> ===`.
 - A **standup** is a message containing `Completed last session:`. Anything else (an addendum from `-c`, a chat message) is not a standup, but read addenda posted after a standup as part of it.
@@ -57,7 +58,7 @@ If the partner has no standup in the channel yet, say so in one line and continu
    - its body says it depends on, is blocked by, needs, or comes after `#N`, and `#N` is still open (closed or merged means not a blocker);
    - its body names another piece of work in words ("the database issue", "after sign-in") that matches the title of a still-open issue;
    - it has a `blocked` label.
-   Record the reason with each blocked issue, for example "needs #10 Database schema and seed data (open)".
+     Record the reason with each blocked issue, for example "needs #10 Database schema and seed data (open)".
 5. Cross-check against the partner's standup from step 2:
    - **Taken:** the issue the partner is working on. Mark it "taken by <partner> (standup <date>)" and list it last, so both partners don't grab the same unassigned issue.
    - **Waiting on the partner:** a blocked issue whose blocker is the partner's issue. Add "<partner> is on #N now" to the reason.
