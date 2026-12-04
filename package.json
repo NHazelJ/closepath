@@ -9,6 +9,7 @@
     "lint": "eslint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "hooks:install": "git config core.hooksPath .githooks",
     "typecheck": "next typegen && tsc --noEmit",
     "postinstall": "prisma generate",
     "test": "vitest run --project unit",

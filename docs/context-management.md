@@ -11,17 +11,17 @@ Claude Code's context window holds the conversation, every file it reads, and `C
 
 ## Commands and when we use them
 
-| Command | When we use it | Example |
-|---|---|---|
-| `/context` | Before a big step, to see how full the window is and what fills it | Before planning a feature |
-| `/clear` | When switching to an unrelated task. The conversation empties and `CLAUDE.md` loads again | After the F1 PR merges, before starting F2 |
-| `/compact <focus>` | Same task, but the session is long. Claude replaces the history with a summary that keeps what the focus names | `/compact keep the F5 plan, which ACs are green, and the next failing test` |
-| `claude --continue` | To reopen the most recent session in this folder (the next day, or after a restart) | Pick up a TDD loop after a break |
-| `claude --resume` | To pick a specific older session from a list | Go back to the F1 planning session |
-| `/rename` | To name a session after its issue, so the `--resume` list is easy to scan | `/rename F2 lead scoring #12` |
-| `/export` | To save a session as evidence | `docs/session-logs/NN-topic.txt` |
-| Sub-agents | For work that reads many files. Only the sub-agent's summary comes back to the main session | A security review of a PR, or "find every DAL function without a role check" |
-| Plan mode | To agree on a plan before code. The approved plan is a compact summary the rest of the session works from | Explore, then Plan, then Implement, then Commit |
+| Command             | When we use it                                                                                                 | Example                                                                      |
+| ------------------- | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `/context`          | Before a big step, to see how full the window is and what fills it                                             | Before planning a feature                                                    |
+| `/clear`            | When switching to an unrelated task. The conversation empties and `CLAUDE.md` loads again                      | After the F1 PR merges, before starting F2                                   |
+| `/compact <focus>`  | Same task, but the session is long. Claude replaces the history with a summary that keeps what the focus names | `/compact keep the F5 plan, which ACs are green, and the next failing test`  |
+| `claude --continue` | To reopen the most recent session in this folder (the next day, or after a restart)                            | Pick up a TDD loop after a break                                             |
+| `claude --resume`   | To pick a specific older session from a list                                                                   | Go back to the F1 planning session                                           |
+| `/rename`           | To name a session after its issue, so the `--resume` list is easy to scan                                      | `/rename F2 lead scoring #12`                                                |
+| `/export`           | To save a session as evidence                                                                                  | `docs/session-logs/NN-topic.txt`                                             |
+| Sub-agents          | For work that reads many files. Only the sub-agent's summary comes back to the main session                    | A security review of a PR, or "find every DAL function without a role check" |
+| Plan mode           | To agree on a plan before code. The approved plan is a compact summary the rest of the session works from      | Explore, then Plan, then Implement, then Commit                              |
 
 ## Our rules
 
@@ -44,13 +44,13 @@ Claude Code's context window holds the conversation, every file it reads, and `C
 
 ## Evidence (HW4 Part 1)
 
-| What | Screenshot |
-|---|---|
-| `/init` creating the first `CLAUDE.md` | [proposed](screenshots/hw4-init-proposed.png), [done](screenshots/hw4-init-done.png) |
-| `/export` saving the `/init` session (now [`session-logs/01-init.txt`](session-logs/01-init.txt)) | [export](screenshots/hw4-context-export.png) |
+| What                                                                                                                                                      | Screenshot                                                                                        |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `/init` creating the first `CLAUDE.md`                                                                                                                    | [proposed](screenshots/hw4-init-proposed.png), [done](screenshots/hw4-init-done.png)              |
+| `/export` saving the `/init` session (now [`session-logs/01-init.txt`](session-logs/01-init.txt))                                                         | [export](screenshots/hw4-context-export.png)                                                      |
 | `/context` showing what fills the window. Before the import fix, memory files listed only `CLAUDE.md` (4.4k tokens); after it, all 6 files (18.7k tokens) | [before](screenshots/hw4-context-usage.png), [after](screenshots/hw4-context-usage-after-fix.png) |
-| `/compact` with a focus | [compact](screenshots/hw4-context-compact.png) |
-| `claude --continue` reopening the last session | [continue](screenshots/hw4-context-continue.png) |
-| `/clear` before a new task | [clear](screenshots/hw4-context-clear.png) |
+| `/compact` with a focus                                                                                                                                   | [compact](screenshots/hw4-context-compact.png)                                                    |
+| `claude --continue` reopening the last session                                                                                                            | [continue](screenshots/hw4-context-continue.png)                                                  |
+| `/clear` before a new task                                                                                                                                | [clear](screenshots/hw4-context-clear.png)                                                        |
 
 Email addresses are blacked out in every screenshot.

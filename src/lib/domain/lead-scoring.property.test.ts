@@ -45,9 +45,9 @@ describe("scoreLead properties", () => {
         const before = structuredClone(lead);
         const first = scoreLead(lead, now);
         expect(scoreLead(lead, now)).toBe(first);
-        expect(
-          scoreLead(structuredClone(lead), new Date(now.getTime())),
-        ).toBe(first);
+        expect(scoreLead(structuredClone(lead), new Date(now.getTime()))).toBe(
+          first,
+        );
         expect(lead).toEqual(before);
       }),
     );

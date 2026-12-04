@@ -41,8 +41,12 @@ function scenarioLead(
   phone: string | null,
   activity: Activity,
 ): ScenarioLead {
-  const { inquiries, savedHomes = [], showing, lastContactedAt = null } =
-    activity;
+  const {
+    inquiries,
+    savedHomes = [],
+    showing,
+    lastContactedAt = null,
+  } = activity;
   return {
     id,
     status,

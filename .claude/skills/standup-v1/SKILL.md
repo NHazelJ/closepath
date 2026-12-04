@@ -8,7 +8,7 @@ allowed-tools: Bash(gh issue list *), Bash(gh issue view *), Bash(gh pr list *),
 
 One standup per work session. Follow the steps in order. Do not skip the review in step 7: nothing goes to Slack until the user picks "Send".
 
-**Shell rules for this repo.** `gh` only works when the command *starts* with `gh` (the sandbox excludes `gh *`, and `gh` needs its config). So run every `gh` call as its own command: no `cd`, no `&&`, no pipes. Filter with `--json` and `--jq` instead.
+**Shell rules for this repo.** `gh` only works when the command _starts_ with `gh` (the sandbox excludes `gh *`, and `gh` needs its config). So run every `gh` call as its own command: no `cd`, no `&&`, no pipes. Filter with `--json` and `--jq` instead.
 
 ## 1. Who and which sprint
 
@@ -24,7 +24,7 @@ One standup per work session. Follow the steps in order. Do not skip the review 
    - its body says it depends on, is blocked by, needs, or comes after `#N`, and `#N` is still open (closed or merged means not a blocker);
    - its body names another piece of work in words ("the database issue", "after sign-in") that matches the title of a still-open issue;
    - it has a `blocked` label.
-   Record the reason with each blocked issue, for example "needs #10 Database schema and seed data (open)".
+     Record the reason with each blocked issue, for example "needs #10 Database schema and seed data (open)".
 5. Show both groups, then ask with AskUserQuestion which issue to work on. List unblocked issues first. A blocked issue can still be picked; its reason becomes the Blockers line.
 
 ## 3. What was completed last session
@@ -68,6 +68,7 @@ Blockers: <"No blockers." or the reason recorded in step 2>
 Show the exact message in a code block, then ask with AskUserQuestion: **Send** (recommended), **Edit** (the user says what to change; redraft and ask again), or **Cancel** (stop without posting).
 
 On **Send**:
+
 - Read the channel ID from `.claude/channel-id.md`.
 - Call `mcp__slack__slack_send_message` with that `channel_id` and the message, exactly as approved.
 - `slack-guard.mjs` blocks any other channel. If it blocks the send, report it and stop; don't try another channel or tool.

@@ -16,11 +16,21 @@
 // a commit). The /standup-v1 skill relies on those two instead of syncing itself.
 
 import { spawnSync, execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync, appendFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+  appendFileSync,
+} from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const PROJECT_DIR = process.env.CLAUDE_PROJECT_DIR || join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const PROJECT_DIR =
+  process.env.CLAUDE_PROJECT_DIR ||
+  join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const STATE_DIR = join(PROJECT_DIR, ".claude", "standup-loop");
 const LOG = join(STATE_DIR, "sync.log");
 const LAST_SYNC = join(STATE_DIR, "last-sync");
@@ -36,7 +46,10 @@ function log(msg) {
 
 function git(args) {
   try {
-    return execFileSync("git", args, { cwd: PROJECT_DIR, encoding: "utf8" }).trim();
+    return execFileSync("git", args, {
+      cwd: PROJECT_DIR,
+      encoding: "utf8",
+    }).trim();
   } catch {
     return "";
   }
@@ -45,13 +58,17 @@ function git(args) {
 // Which partner's file? Decided by the local git identity.
 export function authorFile() {
   const who = `${git(["config", "user.name"])} ${git(["config", "user.email"])}`;
-  if (/pem2k|parker|mckillop/i.test(who)) return "docs/standups/parker-standup.md";
+  if (/pem2k|parker|mckillop/i.test(who))
+    return "docs/standups/parker-standup.md";
   if (/nhazelj|najib/i.test(who)) return "docs/standups/najib-standup.md";
   return null;
 }
 
 function channelId() {
-  const raw = readFileSync(join(PROJECT_DIR, ".claude", "channel-id.md"), "utf8");
+  const raw = readFileSync(
+    join(PROJECT_DIR, ".claude", "channel-id.md"),
+    "utf8",
+  );
   const m = raw.match(/\b[CGD][A-Z0-9]{8,}\b/);
   if (!m) throw new Error(".claude/channel-id.md has no channel ID");
   return m[0];
@@ -78,8 +95,10 @@ function acquireLock() {
       } catch {
         // not a readable file (e.g. a directory left by an older version)
       }
-      const tooOld = Date.now() - statSync(LOCK).mtimeMs > CLAUDE_TIMEOUT_MS + 30_000;
-      if (tooOld || !owner || !pidAlive(owner)) rmSync(LOCK, { recursive: true, force: true });
+      const tooOld =
+        Date.now() - statSync(LOCK).mtimeMs > CLAUDE_TIMEOUT_MS + 30_000;
+      if (tooOld || !owner || !pidAlive(owner))
+        rmSync(LOCK, { recursive: true, force: true });
     }
     writeFileSync(LOCK, String(process.pid), { flag: "wx" });
     return true;
@@ -95,12 +114,18 @@ function runHaiku(channel) {
     `2) mcp__slack__slack_read_channel with channel_id ${channel}, limit 100, response_format detailed. ` +
     "Then reply with the single word DONE.";
   const args = [
-    "-p", prompt,
-    "--model", "haiku",
-    "--output-format", "stream-json",
+    "-p",
+    prompt,
+    "--model",
+    "haiku",
+    "--output-format",
+    "stream-json",
     "--verbose",
-    "--tools", "",
-    "--allowedTools", "mcp__slack__slack_read_user_profile", "mcp__slack__slack_read_channel",
+    "--tools",
+    "",
+    "--allowedTools",
+    "mcp__slack__slack_read_user_profile",
+    "mcp__slack__slack_read_channel",
     "--no-session-persistence",
   ];
   const res = spawnSync("claude", args, {
@@ -133,10 +158,17 @@ function toolResults(stream) {
       if (part.type === "tool_use") names.set(part.id, part.name);
       if (part.type === "tool_result") {
         const text = Array.isArray(part.content)
-          ? part.content.filter((c) => c.type === "text").map((c) => c.text).join("\n")
+          ? part.content
+              .filter((c) => c.type === "text")
+              .map((c) => c.text)
+              .join("\n")
           : String(part.content ?? "");
-        const name = (names.get(part.tool_use_id) ?? "").replace(/^mcp__slack__/, "");
-        if (part.is_error) throw new Error(`${name} failed: ${text.slice(0, 300)}`);
+        const name = (names.get(part.tool_use_id) ?? "").replace(
+          /^mcp__slack__/,
+          "",
+        );
+        if (part.is_error)
+          throw new Error(`${name} failed: ${text.slice(0, 300)}`);
         results[name] = text;
       }
     }
@@ -145,7 +177,9 @@ function toolResults(stream) {
 }
 
 function currentUserId(profileText) {
-  const labelled = profileText.match(/(?:user[ _]?id|"id")\W{0,4}(U[A-Z0-9]{6,})/i);
+  const labelled = profileText.match(
+    /(?:user[ _]?id|"id")\W{0,4}(U[A-Z0-9]{6,})/i,
+  );
   const any = profileText.match(/\bU[A-Z0-9]{8,}\b/);
   const id = labelled?.[1] ?? any?.[0];
   if (!id) throw new Error("could not find the signed-in Slack user ID");
@@ -161,13 +195,19 @@ export function parseMessages(channelText) {
   } catch {
     // already plain text
   }
-  const header = /^=== Message from (.+?)(?: <[^>]*>)? \(([UBW][A-Z0-9]+)\) at (.+?) ===\s*$/;
+  const header =
+    /^=== Message from (.+?)(?: <[^>]*>)? \(([UBW][A-Z0-9]+)\) at (.+?) ===\s*$/;
   const messages = [];
   let cur = null;
   for (const line of body.split("\n")) {
     const h = line.match(header);
     if (h) {
-      cur = { sender: h[1].trim(), userId: h[2], sentAt: h[3].trim(), lines: [] };
+      cur = {
+        sender: h[1].trim(),
+        userId: h[2],
+        sentAt: h[3].trim(),
+        lines: [],
+      };
       messages.push(cur);
       continue;
     }
@@ -187,12 +227,17 @@ export function parseMessages(channelText) {
 // My standups, plus my addenda: any other message of mine posted after my first
 // standup (a chat message before any standup is not an addendum).
 export function selectMine(messages, me) {
-  const own = messages.filter((m) => m.userId === me).sort((a, b) => a.sentAt.localeCompare(b.sentAt));
+  const own = messages
+    .filter((m) => m.userId === me)
+    .sort((a, b) => a.sentAt.localeCompare(b.sentAt));
   const first = own.find((m) => STANDUP_MARKER.test(m.text));
   if (!first) return [];
   return own
     .filter((m) => m.text && m.sentAt.localeCompare(first.sentAt) >= 0)
-    .map((m) => ({ ...m, type: STANDUP_MARKER.test(m.text) ? "standup" : "addendum" }));
+    .map((m) => ({
+      ...m,
+      type: STANDUP_MARKER.test(m.text) ? "standup" : "addendum",
+    }));
 }
 
 // The strict block format from docs/hw5-parker/slack-mcp-documentation.md.
@@ -205,10 +250,16 @@ export function formatBlock({ sender, sentAt, text, type }) {
 
 export function parseFile(content) {
   const blocks = [];
-  const re = /Sender: (.*)\nSent at: (.*)\n(?:Type: (.*)\n)?\n```text\n([\s\S]*?)\n```/g;
+  const re =
+    /Sender: (.*)\nSent at: (.*)\n(?:Type: (.*)\n)?\n```text\n([\s\S]*?)\n```/g;
   let m;
   while ((m = re.exec(content))) {
-    blocks.push({ sender: m[1], sentAt: m[2], type: m[3] === "addendum" ? "addendum" : "standup", text: m[4] });
+    blocks.push({
+      sender: m[1],
+      sentAt: m[2],
+      type: m[3] === "addendum" ? "addendum" : "standup",
+      text: m[4],
+    });
   }
   return blocks;
 }
@@ -216,11 +267,17 @@ export function parseFile(content) {
 export function mergeBlocks(existing, incoming) {
   const bySentAt = new Map();
   for (const b of [...existing, ...incoming]) bySentAt.set(b.sentAt, b);
-  return [...bySentAt.values()].sort((a, b) => a.sentAt.localeCompare(b.sentAt));
+  return [...bySentAt.values()].sort((a, b) =>
+    a.sentAt.localeCompare(b.sentAt),
+  );
 }
 
 export function sync({ ifOlderThanSec = 0 } = {}) {
-  if (ifOlderThanSec > 0 && existsSync(LAST_SYNC) && (Date.now() - statSync(LAST_SYNC).mtimeMs) / 1000 < ifOlderThanSec) {
+  if (
+    ifOlderThanSec > 0 &&
+    existsSync(LAST_SYNC) &&
+    (Date.now() - statSync(LAST_SYNC).mtimeMs) / 1000 < ifOlderThanSec
+  ) {
     return { status: "fresh" };
   }
   const rel = authorFile();
@@ -232,7 +289,9 @@ export function sync({ ifOlderThanSec = 0 } = {}) {
   try {
     const results = toolResults(runHaiku(channelId()));
     if (!results.slack_read_channel || !results.slack_read_user_profile) {
-      throw new Error(`headless session did not return both reads (got: ${Object.keys(results).join(", ") || "none"})`);
+      throw new Error(
+        `headless session did not return both reads (got: ${Object.keys(results).join(", ") || "none"})`,
+      );
     }
     const me = currentUserId(results.slack_read_user_profile);
     const mine = selectMine(parseMessages(results.slack_read_channel), me);
@@ -249,7 +308,12 @@ export function sync({ ifOlderThanSec = 0 } = {}) {
       `ok: ${rel}, ${inSlack} standup(s) and ${mine.length - inSlack} addend(a) in Slack, ` +
         `${standups} standup(s) and ${addenda} addend(a) in file${after !== before ? ", updated" : ""}`,
     );
-    return { status: after !== before ? "updated" : "unchanged", file: rel, standups, addenda };
+    return {
+      status: after !== before ? "updated" : "unchanged",
+      file: rel,
+      standups,
+      addenda,
+    };
   } catch (err) {
     log(`error: ${err.message}`);
     return { status: "error", error: err.message };
@@ -260,7 +324,9 @@ export function sync({ ifOlderThanSec = 0 } = {}) {
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const flag = process.argv.find((a) => a.startsWith("--if-older-than="));
-  const result = sync({ ifOlderThanSec: flag ? Number(flag.split("=")[1]) : 0 });
+  const result = sync({
+    ifOlderThanSec: flag ? Number(flag.split("=")[1]) : 0,
+  });
   console.log(JSON.stringify(result));
   process.exit(result.status === "error" ? 1 : 0);
 }
