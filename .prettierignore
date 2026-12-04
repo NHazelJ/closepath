@@ -1,0 +1,7 @@
+package-lock.json
+coverage
+reports
+# Records kept as written: exported Claude Code sessions, and standups that the
+# sync loop (.claude/hooks/standup-sync.mjs) rewrites.
+docs/session-logs
+docs/standups

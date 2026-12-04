@@ -34,7 +34,11 @@ const idsOf = (leads: readonly CallListCandidate[]) =>
 describe("isContactedToday", () => {
   it.each<[boolean, string, Date | null]>([
     [false, "that never happened (null)", null],
-    [false, "at 11:59:59.999pm yesterday in LA", new Date("2026-11-19T07:59:59.999Z")],
+    [
+      false,
+      "at 11:59:59.999pm yesterday in LA",
+      new Date("2026-11-19T07:59:59.999Z"),
+    ],
     [true, "at midnight today in LA", new Date("2026-11-19T08:00:00.000Z")],
     [true, "earlier this morning", ago(2 * HOUR)],
     [true, "later than now on the same LA date", later(HOUR)],
@@ -158,8 +162,14 @@ describe("buildCallList size", () => {
 
 describe("buildCallList purity", () => {
   it("F2-AC7 never reorders the input and returns the same objects with extra fields", () => {
-    const low = { ...makeCandidate("low", { score: 10 }), name: "Riley Example" };
-    const high = { ...makeCandidate("high", { score: 90 }), name: "Jordan Sample" };
+    const low = {
+      ...makeCandidate("low", { score: 10 }),
+      name: "Riley Example",
+    };
+    const high = {
+      ...makeCandidate("high", { score: 90 }),
+      name: "Jordan Sample",
+    };
     const leads = [low, high];
     const result = buildCallList(leads, NOW);
     expect(leads).toEqual([low, high]);

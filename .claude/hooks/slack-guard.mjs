@@ -23,7 +23,10 @@ const SEND_TOOLS = new Set([
   "slack_schedule_message",
 ]);
 const READ_TOOLS = new Set(["slack_read_channel", "slack_read_thread"]);
-const CHANNEL_SCOPED_OTHER = new Set(["slack_add_reaction", "slack_get_reactions"]);
+const CHANNEL_SCOPED_OTHER = new Set([
+  "slack_add_reaction",
+  "slack_get_reactions",
+]);
 const PASS_THROUGH = new Set([
   "slack_search_channels",
   "slack_search_users",
@@ -45,7 +48,10 @@ function decide(decision, reason) {
 }
 
 function readAllowedChannel(projectDir) {
-  const raw = readFileSync(join(projectDir, ".claude", "channel-id.md"), "utf8");
+  const raw = readFileSync(
+    join(projectDir, ".claude", "channel-id.md"),
+    "utf8",
+  );
   const match = raw.match(/\b[CGD][A-Z0-9]{8,}\b/);
   return match ? match[0] : null;
 }
@@ -54,7 +60,10 @@ let input;
 try {
   input = JSON.parse(readFileSync(0, "utf8"));
 } catch {
-  decide("deny", "slack-guard: could not parse the hook input, so the Slack call is blocked.");
+  decide(
+    "deny",
+    "slack-guard: could not parse the hook input, so the Slack call is blocked.",
+  );
 }
 
 const toolName = String(input.tool_name ?? "");
@@ -81,12 +90,25 @@ const channel = String(toolInput.channel_id ?? toolInput.channel ?? "");
 
 if (SEND_TOOLS.has(tool) || CHANNEL_SCOPED_OTHER.has(tool)) {
   if (channel === allowed) process.exit(0); // normal permission flow decides
-  decide("deny", `slack-guard: ${tool} is only allowed in the standup channel (${allowed}), not "${channel || "(none)"}".`);
+  decide(
+    "deny",
+    `slack-guard: ${tool} is only allowed in the standup channel (${allowed}), not "${channel || "(none)"}".`,
+  );
 }
 
 if (READ_TOOLS.has(tool)) {
-  if (channel === allowed) decide("allow", "slack-guard: reading the standup channel is pre-approved.");
-  decide("deny", `slack-guard: reading is only allowed in the standup channel (${allowed}), not "${channel || "(none)"}".`);
+  if (channel === allowed)
+    decide(
+      "allow",
+      "slack-guard: reading the standup channel is pre-approved.",
+    );
+  decide(
+    "deny",
+    `slack-guard: reading is only allowed in the standup channel (${allowed}), not "${channel || "(none)"}".`,
+  );
 }
 
-decide("deny", `slack-guard: ${tool} could reach channels other than #standup, so it is blocked in this repo.`);
+decide(
+  "deny",
+  `slack-guard: ${tool} could reach channels other than #standup, so it is blocked in this repo.`,
+);
