@@ -1,12 +1,12 @@
 import "server-only";
 
 import type { Role } from "@/lib/domain/access";
+import { auth } from "@/server/better-auth";
+import { db } from "@/server/db";
 
 /**
  * #11 integration-test helpers for auth. They go through the real Better Auth instance,
  * so passwords are hashed and sessions are real rows.
- *
- * SHARED INTERFACE (orchestrator). Implemented by the backend worktree (#11).
  */
 
 export type TestUserInput = {
@@ -21,8 +21,14 @@ export type TestUserInput = {
 export async function createTestUser(
   input: TestUserInput,
 ): Promise<{ id: string }> {
-  void input;
-  throw new Error("Not implemented (#11)");
+  const { name, email, password, role = "HOMEBUYER" } = input;
+  const { user } = await auth.api.signUpEmail({
+    body: { name, email, password },
+  });
+  if (role !== "HOMEBUYER") {
+    await db.user.update({ where: { id: user.id }, data: { role } });
+  }
+  return { id: user.id };
 }
 
 /**
@@ -33,9 +39,17 @@ export async function signInHeaders(
   email: string,
   password: string,
 ): Promise<Headers> {
-  void email;
-  void password;
-  throw new Error("Not implemented (#11)");
+  const { headers } = await auth.api.signInEmail({
+    body: { email, password },
+    returnHeaders: true,
+  });
+  // "name=value; Path=/; HttpOnly ..." → "name=value"
+  const cookie = headers
+    .getSetCookie()
+    .map((setCookie) => setCookie.split(";")[0])
+    .join("; ");
+  if (cookie === "") throw new Error("Sign-in returned no session cookie.");
+  return new Headers({ cookie });
 }
 
 /**
@@ -48,8 +62,13 @@ export async function callAuthEndpoint(
   body: unknown,
   ip?: string,
 ): Promise<Response> {
-  void path;
-  void body;
-  void ip;
-  throw new Error("Not implemented (#11)");
+  const baseURL = auth.options.baseURL ?? "http://localhost:3000";
+  const headers = new Headers({ "content-type": "application/json" });
+  if (ip !== undefined) headers.set("x-forwarded-for", ip);
+  const request = new Request(`${baseURL}/api/auth${path}`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+  });
+  return auth.handler(request);
 }
