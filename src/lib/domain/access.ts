@@ -23,7 +23,7 @@ export function decideAccess(
   user: AccessSubject | null,
   allowed: readonly Role[],
 ): AccessDecision {
-  void user;
-  void allowed;
-  throw new Error("Not implemented (#11)");
+  if (user === null) return "unauthenticated";
+  const knownRole = ROLES.includes(user.role);
+  return knownRole && allowed.includes(user.role) ? "allow" : "forbidden";
 }
