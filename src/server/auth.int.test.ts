@@ -8,21 +8,70 @@ import {
   vi,
 } from "vitest";
 
+import type { Role } from "@/lib/auth-rules";
 import {
   assertRole,
+  auth,
   ForbiddenError,
   getUserFromHeaders,
   UnauthenticatedError,
 } from "@/server/auth";
 import { db } from "@/server/db";
-import {
-  callAuthEndpoint,
-  createTestUser,
-  signInHeaders,
-} from "@/server/test-utils/auth";
 import { resetTables } from "@/server/test-utils/reset-db";
 
 const PASSWORD = "correct-horse-battery";
+
+/** Signs up through Better Auth (hashed password), then sets the role as the seed does. */
+async function createTestUser(input: {
+  name: string;
+  email: string;
+  password: string;
+  role?: Role;
+}): Promise<{ id: string }> {
+  const { user } = await auth.api.signUpEmail({
+    body: { name: input.name, email: input.email, password: input.password },
+  });
+  if (input.role !== undefined && input.role !== "HOMEBUYER") {
+    await db.user.update({
+      where: { id: user.id },
+      data: { role: input.role },
+    });
+  }
+  return { id: user.id };
+}
+
+/** Signs in and returns request headers carrying the session cookie. */
+async function signInHeaders(
+  email: string,
+  password: string,
+): Promise<Headers> {
+  const { headers } = await auth.api.signInEmail({
+    body: { email, password },
+    returnHeaders: true,
+  });
+  const cookie = headers
+    .getSetCookie()
+    .map((setCookie) => setCookie.split(";")[0])
+    .join("; ");
+  return new Headers({ cookie });
+}
+
+/** A real HTTP request through Better Auth's handler, so the rate limit and hooks run. */
+async function callAuthEndpoint(
+  path: string,
+  body: unknown,
+  ip?: string,
+): Promise<Response> {
+  const headers = new Headers({ "content-type": "application/json" });
+  if (ip !== undefined) headers.set("x-forwarded-for", ip);
+  return auth.handler(
+    new Request(`${auth.options.baseURL}/api/auth${path}`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(body),
+    }),
+  );
+}
 
 describe("#11 sign-in, sessions and roles (integration)", () => {
   let warn: ReturnType<typeof vi.spyOn>;

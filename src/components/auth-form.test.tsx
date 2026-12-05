@@ -1,10 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import {
-  AuthFormView,
-  type AuthFormViewProps,
-} from "@/components/auth/auth-form-view";
+import { AuthFormView, type AuthFormViewProps } from "@/components/auth-form";
 
 function render(overrides: Partial<AuthFormViewProps> = {}): string {
   return renderToStaticMarkup(
@@ -44,7 +41,6 @@ describe("AuthFormView (#11)", () => {
     const html = render({
       mode: "sign-up",
       state: {
-        ok: false,
         error: "Check the highlighted fields.",
         fieldErrors: { password: ["Use at least 8 characters."] },
       },
@@ -57,7 +53,7 @@ describe("AuthFormView (#11)", () => {
 
   it("#11 shows a form error in an alert, as plain text", () => {
     const html = render({
-      state: { ok: false, error: "<script>alert(1)</script>" },
+      state: { error: "<script>alert(1)</script>" },
     });
     expect(html).toContain('role="alert"');
     // React itself appends a form-replay <script> for function actions, so check
@@ -69,7 +65,6 @@ describe("AuthFormView (#11)", () => {
   it("#11 refills the email but never the password", () => {
     const html = render({
       state: {
-        ok: false,
         error: "Wrong email or password.",
         values: { email: "buyer@example.test" },
       },

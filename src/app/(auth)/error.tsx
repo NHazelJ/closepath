@@ -17,20 +17,22 @@ export default function AuthError({
   retry: () => void;
 }) {
   return (
-    <Card className="w-full max-w-sm" role="alert">
-      <CardHeader>
-        <CardTitle>
-          <h1 className="text-xl font-semibold">Something went wrong</h1>
-        </CardTitle>
-        <CardDescription>
-          We couldn&apos;t load this page. Please try again.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <Button type="button" onClick={() => retry()}>
-          Try again
-        </Button>
-      </CardContent>
-    </Card>
+    <main className="flex flex-1 items-center justify-center px-4 py-12">
+      <Card className="w-full max-w-sm" role="alert">
+        <CardHeader>
+          <CardTitle>
+            <h1 className="text-xl font-semibold">Something went wrong</h1>
+          </CardTitle>
+          <CardDescription>
+            We couldn&apos;t load this page. Please try again.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button type="button" onClick={() => retry()}>
+            Try again
+          </Button>
+        </CardContent>
+      </Card>
+    </main>
   );
 }
