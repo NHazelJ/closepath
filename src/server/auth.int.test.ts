@@ -114,6 +114,19 @@ describe("#11 sign-in, sessions and roles (integration)", () => {
     expect(plain?.role).toBe("HOMEBUYER");
   });
 
+  it("#11 the server rejects a sign-up that fails the Zod schema, even when sent straight to /api/auth", async () => {
+    const response = await callAuthEndpoint("/sign-up/email", {
+      name: "   ",
+      email: "blank-name@example.test",
+      password: PASSWORD,
+    });
+
+    expect(response.status).toBe(400);
+    expect(
+      await db.user.findUnique({ where: { email: "blank-name@example.test" } }),
+    ).toBeNull();
+  });
+
   it("#11 the session cookie is httpOnly and SameSite=Lax", async () => {
     await createTestUser({
       name: "Test Buyer",
