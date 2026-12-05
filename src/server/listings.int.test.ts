@@ -1,0 +1,114 @@
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { db } from "@/server/db";
+import { findListings } from "@/server/listings";
+import { resetTables } from "@/server/test-utils/reset-db";
+
+// cacheTag and cacheLife only work inside a Next.js render; here they do nothing.
+vi.mock("next/cache", () => ({ cacheTag: () => {}, cacheLife: () => {} }));
+
+type ListingInput = Partial<{
+  address: string;
+  city: string;
+  price: number;
+  beds: number;
+  baths: number;
+  sqft: number;
+  propertyType: string;
+  status: "ACTIVE" | "PENDING" | "SOLD";
+  photos: string[];
+  listedAt: Date;
+}>;
+
+async function createAgent() {
+  const user = await db.user.create({
+    data: { name: "Avery Agent", email: "avery@example.test", role: "AGENT" },
+  });
+  return db.agentProfile.create({
+    data: { userId: user.id, phone: "555-0100" },
+  });
+}
+
+async function createListing(agentId: string, input: ListingInput = {}) {
+  return db.listing.create({
+    data: {
+      address: "1 Example St",
+      city: "Pasadena",
+      zip: "91101",
+      price: 500_000,
+      beds: 3,
+      baths: 2,
+      sqft: 1_500,
+      yearBuilt: 2000,
+      propertyType: "HOUSE",
+      description: "A fictional test home.",
+      status: "ACTIVE",
+      photos: ["https://picsum.photos/seed/test-1/1200/800"],
+      listedAt: new Date("2026-11-01T17:00:00Z"),
+      ...input,
+      agentId,
+    },
+  });
+}
+
+describe("findListings (DAL)", () => {
+  beforeEach(async () => {
+    await resetTables(db, "all");
+  });
+
+  afterAll(async () => {
+    await resetTables(db, "all");
+    await db.$disconnect();
+  });
+
+  it("F1-AC1 returns only active listings, with the fields the card shows", async () => {
+    const agent = await createAgent();
+    const active = await createListing(agent.id, {
+      address: "8489 Somerset Road",
+      price: 884_000,
+      beds: 3,
+      baths: 2.5,
+      sqft: 1_221,
+      photos: [
+        "https://picsum.photos/seed/a-1/1200/800",
+        "https://picsum.photos/seed/a-2/1200/800",
+      ],
+    });
+    await createListing(agent.id, { status: "PENDING" });
+    await createListing(agent.id, { status: "SOLD" });
+
+    const { result } = await findListings({});
+
+    expect(result.total).toBe(1);
+    expect(result.items).toEqual([
+      {
+        id: active.id,
+        address: "8489 Somerset Road",
+        city: "Pasadena",
+        price: 884_000,
+        beds: 3,
+        baths: 2.5,
+        sqft: 1_221,
+        propertyType: "HOUSE",
+        status: "ACTIVE",
+        photoUrl: "https://picsum.photos/seed/a-1/1200/800",
+        listedAt: new Date("2026-11-01T17:00:00Z"),
+      },
+    ]);
+  });
+
+  it("F1-AC1 pages results 20 at a time", async () => {
+    const agent = await createAgent();
+    for (let i = 0; i < 25; i++) {
+      await createListing(agent.id, { address: `${i + 1} Paging Ave` });
+    }
+
+    const first = await findListings({});
+    const second = await findListings({ page: "2" });
+
+    expect(first.result.items).toHaveLength(20);
+    expect(first.result.pageCount).toBe(2);
+    expect(second.result.items).toHaveLength(5);
+    expect(second.result.page).toBe(2);
+  });
+});
