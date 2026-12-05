@@ -63,7 +63,7 @@ describe("ListingDetailView", () => {
 
   it("F1-AC6 has a Request info form with labeled name, email, phone and message", () => {
     expect(html).toMatch(/<h2[^>]*>Request info<\/h2>/);
-    for (const label of ["Name", "Email", "Phone \(optional\)", "Message"]) {
+    for (const label of ["Name", "Email", "Phone \\(optional\\)", "Message"]) {
       expect(labelledControl(label), label).toBeDefined();
     }
   });
