@@ -147,4 +147,27 @@ describe("findListings (DAL)", () => {
 
     expect(propertyTypes).toEqual(["CONDO", "TOWNHOUSE"]);
   });
+
+  it("F1-AC5 ignores invalid params with warnings and still returns results", async () => {
+    const agent = await createAgent();
+    await createListing(agent.id, { city: "Irvine", price: 600_000 });
+
+    const { result, query, warnings } = await findListings({
+      city: "Irvine",
+      minPrice: "900000",
+      maxPrice: "100000",
+      minBeds: "abc",
+      minBaths: "-1",
+      sort: "cheapest",
+      page: "0",
+    });
+
+    expect(query).toEqual({
+      filters: { city: "Irvine" },
+      sort: "newest",
+      page: 1,
+    });
+    expect(warnings).toHaveLength(5);
+    expect(result.total).toBe(1);
+  });
 });
