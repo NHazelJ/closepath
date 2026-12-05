@@ -1,10 +1,18 @@
 import "server-only";
 
-import type {
-  ListingQuery,
-  ListingSearchResult,
+import { cacheLife, cacheTag } from "next/cache";
+
+import { db } from "@/server/db";
+import {
+  type ListingQuery,
+  type ListingSearchResult,
+  type ListingSummary,
+  searchListings,
 } from "@/lib/domain/listing-search";
-import type { RawSearchParams } from "@/lib/validation/listing-search";
+import {
+  parseListingSearchParams,
+  type RawSearchParams,
+} from "@/lib/validation/listing-search";
 
 export type FindListingsResult = {
   result: ListingSearchResult;
@@ -13,22 +21,54 @@ export type FindListingsResult = {
   propertyTypes: string[];
 };
 
-/** Stub (red): F1-AC1 search over active listings. */
+/**
+ * Every active listing, reduced to the card fields. Public data, so it is shared
+ * in the "listings" cache (ADR-11). The demo set is small (about 80 homes), so the
+ * pure search in src/lib/domain filters, sorts and pages it in memory.
+ */
+async function getActiveListingSummaries(): Promise<ListingSummary[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("listings");
+
+  const rows = await db.listing.findMany({
+    where: { status: "ACTIVE" },
+    select: {
+      id: true,
+      address: true,
+      city: true,
+      price: true,
+      beds: true,
+      baths: true,
+      sqft: true,
+      propertyType: true,
+      status: true,
+      photos: true,
+      listedAt: true,
+    },
+  });
+  return rows.map(({ photos, ...row }) => ({
+    ...row,
+    photoUrl: photos[0] ?? "",
+  }));
+}
+
+/**
+ * Public listing search (F1-AC1 to F1-AC5): parses the URL params, then filters,
+ * sorts and pages the active listings. Invalid params come back as warnings.
+ */
 export async function findListings(
   raw: RawSearchParams,
 ): Promise<FindListingsResult> {
-  void raw;
+  const listings = await getActiveListingSummaries();
+  const propertyTypes = [
+    ...new Set(listings.map((l) => l.propertyType)),
+  ].sort();
+  const { query, warnings } = parseListingSearchParams(raw, { propertyTypes });
   return {
-    result: {
-      items: [],
-      total: 0,
-      page: 1,
-      pageCount: 0,
-      pageSize: 20,
-      isEmpty: true,
-    },
-    query: { filters: {}, sort: "newest", page: 1 },
-    warnings: [],
-    propertyTypes: [],
+    result: searchListings(listings, query),
+    query,
+    warnings,
+    propertyTypes,
   };
 }
