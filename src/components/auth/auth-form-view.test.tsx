@@ -60,7 +60,10 @@ describe("AuthFormView (#11)", () => {
       state: { ok: false, error: "<script>alert(1)</script>" },
     });
     expect(html).toContain('role="alert"');
-    expect(html).not.toContain("<script>");
+    // React itself appends a form-replay <script> for function actions, so check
+    // that the error text was escaped rather than that no <script> exists at all.
+    expect(html).not.toContain("<script>alert");
+    expect(html).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
   });
 
   it("#11 refills the email but never the password", () => {
