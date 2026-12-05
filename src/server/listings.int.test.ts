@@ -1,7 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { db } from "@/server/db";
-import { findListings } from "@/server/listings";
+import { findListings, getListingDetail } from "@/server/listings";
 import { resetTables } from "@/server/test-utils/reset-db";
 
 // cacheTag and cacheLife only work inside a Next.js render; here they do nothing.
@@ -51,16 +51,16 @@ async function createListing(agentId: string, input: ListingInput = {}) {
   });
 }
 
+beforeEach(async () => {
+  await resetTables(db, "all");
+});
+
+afterAll(async () => {
+  await resetTables(db, "all");
+  await db.$disconnect();
+});
+
 describe("findListings (DAL)", () => {
-  beforeEach(async () => {
-    await resetTables(db, "all");
-  });
-
-  afterAll(async () => {
-    await resetTables(db, "all");
-    await db.$disconnect();
-  });
-
   it("F1-AC1 returns only active listings, with the fields the card shows", async () => {
     const agent = await createAgent();
     const active = await createListing(agent.id, {
@@ -169,5 +169,57 @@ describe("findListings (DAL)", () => {
     });
     expect(warnings).toHaveLength(5);
     expect(result.total).toBe(1);
+  });
+});
+
+describe("getListingDetail (DAL)", () => {
+  it("F1-AC6 returns every listing field, the photos in order and the listing agent", async () => {
+    const agent = await createAgent();
+    const listing = await createListing(agent.id, {
+      address: "8489 Somerset Road",
+      price: 884_000,
+      baths: 2.5,
+      photos: [
+        "https://picsum.photos/seed/d-1/1200/800",
+        "https://picsum.photos/seed/d-2/1200/800",
+        "https://picsum.photos/seed/d-3/1200/800",
+      ],
+    });
+
+    const detail = await getListingDetail(listing.id);
+
+    expect(detail).toEqual({
+      id: listing.id,
+      address: "8489 Somerset Road",
+      city: "Pasadena",
+      zip: "91101",
+      price: 884_000,
+      beds: 3,
+      baths: 2.5,
+      sqft: 1_500,
+      yearBuilt: 2000,
+      propertyType: "HOUSE",
+      description: "A fictional test home.",
+      status: "ACTIVE",
+      photos: [
+        "https://picsum.photos/seed/d-1/1200/800",
+        "https://picsum.photos/seed/d-2/1200/800",
+        "https://picsum.photos/seed/d-3/1200/800",
+      ],
+      listedAt: new Date("2026-11-01T17:00:00Z"),
+      agent: { name: "Avery Agent", phone: "555-0100" },
+    });
+  });
+
+  it("F1-AC6 still shows a pending or sold listing, with its status", async () => {
+    const agent = await createAgent();
+    const listing = await createListing(agent.id, { status: "SOLD" });
+
+    expect((await getListingDetail(listing.id))?.status).toBe("SOLD");
+  });
+
+  it("F1-AC6 returns null for an id that does not exist", async () => {
+    expect(await getListingDetail("no-such-listing")).toBeNull();
+    expect(await getListingDetail("x".repeat(500))).toBeNull();
   });
 });

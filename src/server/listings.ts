@@ -72,3 +72,29 @@ export async function findListings(
     propertyTypes,
   };
 }
+
+export type ListingDetail = {
+  id: string;
+  address: string;
+  city: string;
+  zip: string;
+  price: number;
+  beds: number;
+  baths: number;
+  sqft: number;
+  yearBuilt: number;
+  propertyType: string;
+  description: string;
+  status: ListingSummary["status"];
+  photos: string[];
+  listedAt: Date;
+  agent: { name: string; phone: string };
+};
+
+/** Stub (red): F1-AC6 one listing with its agent. */
+export async function getListingDetail(
+  id: string,
+): Promise<ListingDetail | null> {
+  void id;
+  return null;
+}
