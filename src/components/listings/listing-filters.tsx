@@ -1,4 +1,8 @@
-import type { ListingQuery } from "@/lib/domain/listing-search";
+import {
+  type ListingQuery,
+  SORT_OPTIONS,
+  type SortOption,
+} from "@/lib/domain/listing-search";
 import { formatPropertyType } from "@/lib/utils/format";
 
 type ListingFiltersProps = {
@@ -6,12 +10,18 @@ type ListingFiltersProps = {
   propertyTypes: readonly string[];
 };
 
+const SORT_LABELS: Record<SortOption, string> = {
+  newest: "Newest",
+  price_asc: "Price (low to high)",
+  price_desc: "Price (high to low)",
+};
+
 const FIELD = "flex flex-col gap-1 text-sm";
 const CONTROL =
   "rounded-md border border-zinc-300 px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-zinc-900";
 
 /**
- * F1-AC2: the search filters. A plain GET form, so submitting puts every filter
+ * F1-AC2 and F1-AC3: the search filters and sort order. A plain GET form, so submitting puts every filter
  * in the URL (shareable, bookmarkable) and it works without JavaScript.
  */
 export function ListingFilters({ query, propertyTypes }: ListingFiltersProps) {
@@ -75,6 +85,22 @@ export function ListingFilters({ query, propertyTypes }: ListingFiltersProps) {
           {propertyTypes.map((type) => (
             <option key={type} value={type}>
               {formatPropertyType(type)}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className={FIELD}>
+        <label htmlFor="filter-sort">Sort by</label>
+        {/* Newest is the first option, so the browser selects it by default. */}
+        <select
+          id="filter-sort"
+          name="sort"
+          defaultValue={query.sort === "newest" ? undefined : query.sort}
+          className={CONTROL}
+        >
+          {SORT_OPTIONS.map((sort) => (
+            <option key={sort} value={sort}>
+              {SORT_LABELS[sort]}
             </option>
           ))}
         </select>
