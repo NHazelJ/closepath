@@ -1,3 +1,7 @@
+import Link from "next/link";
+
+import { Button, buttonVariants } from "@/components/ui/button";
+import type { Role } from "@/lib/domain/access";
 import type { CurrentUser } from "@/server/auth";
 
 /**
@@ -20,7 +24,49 @@ export type UserNavProps = {
   signOut: () => void | Promise<void>;
 };
 
-export function UserNav(props: UserNavProps) {
-  void props;
-  return null;
+const ROLE_LABEL: Record<Role, string> = {
+  HOMEBUYER: "Homebuyer",
+  AGENT: "Agent",
+  BROKER: "Broker",
+};
+
+const ROLE_HOME: Record<Role, { href: string; label: string }> = {
+  HOMEBUYER: { href: "/saved", label: "Saved homes" },
+  AGENT: { href: "/agent/leads", label: "My leads" },
+  BROKER: { href: "/broker", label: "Dashboard" },
+};
+
+export function UserNav({ user, signOut }: UserNavProps) {
+  if (user === null) {
+    return (
+      <div className="flex items-center gap-2">
+        <Link href="/sign-in" className={buttonVariants({ variant: "ghost" })}>
+          Sign in
+        </Link>
+        <Link href="/sign-up" className={buttonVariants()}>
+          Sign up
+        </Link>
+      </div>
+    );
+  }
+
+  const home = ROLE_HOME[user.role];
+  return (
+    <div className="flex items-center gap-3">
+      <Link href={home.href} className={buttonVariants({ variant: "ghost" })}>
+        {home.label}
+      </Link>
+      <p className="flex max-w-40 flex-col text-right leading-tight">
+        <span className="truncate text-sm font-medium">{user.name}</span>
+        <span className="text-xs text-muted-foreground">
+          {ROLE_LABEL[user.role]}
+        </span>
+      </p>
+      <form action={signOut}>
+        <Button type="submit" variant="outline">
+          Sign out
+        </Button>
+      </form>
+    </div>
+  );
 }
