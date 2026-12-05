@@ -2,12 +2,13 @@ import "server-only";
 
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
-import { createAuthMiddleware, isAPIError } from "better-auth/api";
+import { APIError, createAuthMiddleware, isAPIError } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 
 import {
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
+  signUpSchema,
 } from "@/lib/validation/auth";
 import { db } from "@/server/db";
 import {
@@ -16,8 +17,10 @@ import {
 } from "@/server/security-log";
 
 /**
- * #11 the Better Auth instance (ADR-3). Backend-internal: pages and actions use
- * src/server/auth.ts (getCurrentUser, requireRole) and src/server/actions/auth.ts.
+ * #11 the Better Auth instance (ADR-3). Server-internal: pages and the DAL use
+ * src/server/auth.ts (getCurrentUser, requireRole). The browser signs in and up
+ * through src/lib/auth-client.ts, which posts to /api/auth, the only path Better Auth
+ * rate-limits.
  */
 
 const baseURL = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
@@ -65,7 +68,8 @@ export const auth = betterAuth({
     },
   },
   advanced: {
-    // Vercel sets x-forwarded-for to the client's address.
+    // The client IP for the rate limit. Clients can spoof this header unless the
+    // proxy overwrites it: confirm Vercel's behavior before deploying (#12).
     ipAddress: { ipAddressHeaders: ["x-forwarded-for"] },
     // __Secure- cookies with the Secure flag in production or behind HTTPS.
     useSecureCookies:
@@ -73,6 +77,16 @@ export const auth = betterAuth({
     defaultCookieAttributes: { httpOnly: true, sameSite: "lax" },
   },
   hooks: {
+    // Server-side Zod check of sign-up (A05), on top of Better Auth's own checks:
+    // it also enforces the name rules (trimmed, 1 to NAME_MAX_LENGTH characters).
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== "/sign-up/email") return;
+      if (!signUpSchema.safeParse(ctx.body).success) {
+        throw new APIError("BAD_REQUEST", {
+          message: "Invalid sign-up details.",
+        });
+      }
+    }),
     // Runs for both auth.handler requests and auth.api calls.
     after: createAuthMiddleware(async (ctx) => {
       const type =
@@ -86,6 +100,6 @@ export const auth = betterAuth({
       });
     }),
   },
-  // nextCookies must stay last, so Server Actions can set the session cookie.
+  // nextCookies must stay last, so signOutAction can clear the session cookie.
   plugins: [nextCookies()],
 });

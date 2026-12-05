@@ -54,6 +54,7 @@ Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4 + shadcn/ui
 - **Server Components by default.** Add `"use client"` only to the small interactive pieces, as low in the tree as possible.
 - **All data access goes through the DAL in `src/server/`** (marked `import "server-only"`). It checks session, role and ownership. Pages, components and actions never import Prisma directly.
 - **Mutations are Server Actions in `src/server/actions/`,** always in this order: validate with Zod, authorize, mutate, then update the cache (`updateTag`, `revalidateTag` or `refresh`). Return `{ ok: true, data }` or `{ ok: false, error }`; don't throw raw errors at the UI.
+  - **Exception: sign-in and sign-up** use Better Auth's client (`src/lib/auth-client.ts`), which posts to `/api/auth`. Better Auth only rate-limits requests to that handler, never server-side `auth.api` calls (ADR-3). Sign-out stays a Server Action.
 - **Business rules are pure functions in `src/lib/domain/`:** no Prisma, no `fetch`, no `Date.now()`. Pass `now` in. This is where TDD happens.
 - **`src/proxy.ts`** (not `middleware.ts`, which was renamed in Next.js 16) only does optimistic redirects. Real authorization lives in the DAL.
 - **Cache Components are on.**
@@ -191,3 +192,4 @@ Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4 + shadcn/ui
   - **MCP servers** (`.mcp.json`): Slack (HTTP, OAuth) and GitHub (stdio, token from the `GITHUB_PERSONAL_ACCESS_TOKEN` env var).
   - **Agents:** none yet. The security-reviewer agent has its own issue.
 - **v3.1** (Dec 5): the `Stop` hook lets the turn end when the latest commit is a red commit (`... (red)`), so the TDD red step (docs/testing.md) no longer forces Claude to write the green code early (#11).
+- **v3.2** (Dec 5): sign-in and sign-up go through Better Auth's client instead of Server Actions, so the rate limit applies (#11). Added as an exception under the Server Actions rule.

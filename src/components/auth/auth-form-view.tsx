@@ -16,8 +16,8 @@ import type { AuthField, AuthFormState } from "@/lib/validation/auth";
 
 /**
  * #11 presentational sign-in / sign-up form. No hooks and no data access, so it renders
- * the same on the server and in tests. SignInForm / SignUpForm wrap it with
- * useActionState(signInAction | signUpAction).
+ * the same on the server and in tests. AuthForm (auth-form.tsx) wraps it with
+ * useActionState and Better Auth's client.
  *
  * SHARED INTERFACE (orchestrator). Implemented by the frontend worktree (#11).
  *

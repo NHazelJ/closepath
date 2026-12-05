@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { AuthFormSkeleton } from "@/components/auth/auth-form-skeleton";
-import { SignInForm } from "@/components/auth/sign-in-form";
+import { AuthForm } from "@/components/auth/auth-form";
 import { REDIRECT_PARAM, safeRedirectPath } from "@/lib/auth/routes";
 import { getCurrentUser } from "@/server/auth";
 
@@ -25,5 +25,5 @@ async function SignInContent({
   if ((await getCurrentUser()) !== null) {
     redirect(redirectTo);
   }
-  return <SignInForm redirectTo={redirectTo} />;
+  return <AuthForm mode="sign-in" redirectTo={redirectTo} />;
 }
