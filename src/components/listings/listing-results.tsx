@@ -14,8 +14,9 @@ type ListingResultsProps = {
   query: ListingQuery;
 };
 
-/** F1-AC1: one page of listing cards, with the count and pagination. */
+/** F1-AC1: one page of listing cards, with the count and pagination (F1-AC4 when empty). */
 export function ListingResults({ result, query }: ListingResultsProps) {
+  if (result.isEmpty) return <NoResults />;
   return (
     <section aria-labelledby="results-heading" className="flex flex-col gap-6">
       <h2 id="results-heading" className="text-sm text-zinc-600">
@@ -29,6 +30,29 @@ export function ListingResults({ result, query }: ListingResultsProps) {
         ))}
       </ul>
       <Pagination result={result} query={query} />
+    </section>
+  );
+}
+
+/** F1-AC4: nothing matched the filters. */
+function NoResults() {
+  return (
+    <section
+      aria-labelledby="no-results-heading"
+      className="flex flex-col items-start gap-3 rounded-lg border border-dashed border-zinc-300 p-8"
+    >
+      <h2 id="no-results-heading" className="text-lg font-semibold">
+        No homes match your search.
+      </h2>
+      <p className="text-sm text-zinc-600">
+        Try a wider price range or fewer filters.
+      </p>
+      <Link
+        href="/listings"
+        className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
+      >
+        Clear filters
+      </Link>
     </section>
   );
 }
