@@ -78,4 +78,24 @@ describe("ListingResults", () => {
     expect(html).not.toMatch(/<a[^>]*>Previous/);
     expect(html).not.toMatch(/<a[^>]*>Next/);
   });
+
+  it("F1-AC4 says nothing matched and offers Clear filters", () => {
+    const empty = result({ items: [], total: 0, pageCount: 0, isEmpty: true });
+    const html = render(empty, {
+      filters: { city: "Nowhere", minBeds: 9 },
+      sort: "price_asc",
+      page: 1,
+    });
+
+    expect(html).toContain("No homes match your search.");
+    expect(html).toMatch(/<a[^>]*href="\/listings"[^>]*>Clear filters<\/a>/);
+    expect(html).not.toContain("<ul");
+  });
+
+  it("F1-AC4 shows no empty message when there are results", () => {
+    const html = render(result());
+
+    expect(html).not.toContain("No homes match your search.");
+    expect(html).not.toContain("Clear filters");
+  });
 });
