@@ -48,4 +48,16 @@ describe("listingsHref", () => {
       "/listings",
     );
   });
+
+  it("F1-AC3 keeps a non-default sort order in the URL", () => {
+    const query: ListingQuery = {
+      filters: { city: "Irvine" },
+      sort: "price_asc",
+      page: 1,
+    };
+
+    expect(listingsHref(query, 2)).toBe(
+      "/listings?city=Irvine&sort=price_asc&page=2",
+    );
+  });
 });

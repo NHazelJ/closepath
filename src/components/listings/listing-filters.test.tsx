@@ -77,4 +77,27 @@ describe("ListingFilters", () => {
     expect(html).toMatch(/name="minBaths"[^>]*value="1.5"/);
     expect(html).toMatch(/<option value="CONDO" selected="">Condo<\/option>/);
   });
+
+  it("F1-AC3 has a labeled sort field with newest and both price orders", () => {
+    const html = render(EMPTY);
+    const id = labelledControl(html, "Sort by");
+
+    expect(id).toBeDefined();
+    expect(html).toMatch(new RegExp(`<select[^>]*id="${id}"[^>]*name="sort"`));
+    expect(html).toContain('<option value="newest">Newest</option>');
+    expect(html).toContain(
+      '<option value="price_asc">Price (low to high)</option>',
+    );
+    expect(html).toContain(
+      '<option value="price_desc">Price (high to low)</option>',
+    );
+  });
+
+  it("F1-AC3 selects the current sort order", () => {
+    const html = render({ ...EMPTY, sort: "price_desc" });
+
+    expect(html).toMatch(
+      /<option value="price_desc" selected="">Price \(high to low\)<\/option>/,
+    );
+  });
 });
