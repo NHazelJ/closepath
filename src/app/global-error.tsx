@@ -1,6 +1,13 @@
 "use client";
 
-/** Stub (red): #12 root-layout error boundary. */
+import "./globals.css";
+
+import { ErrorMessage } from "@/components/error-message";
+
+/**
+ * Error boundary for the root layout itself (A10). It replaces the layout, so
+ * it renders its own html and body.
+ */
 export default function GlobalError({
   error,
   retry,
@@ -8,7 +15,12 @@ export default function GlobalError({
   error: unknown;
   retry: () => void;
 }) {
-  void error;
-  void retry;
-  return null;
+  return (
+    <html lang="en" className="h-full antialiased">
+      <body className="flex min-h-full flex-col">
+        <title>Something went wrong | ClosePath</title>
+        <ErrorMessage error={error} retry={retry} />
+      </body>
+    </html>
+  );
 }

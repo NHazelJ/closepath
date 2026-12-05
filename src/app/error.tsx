@@ -1,6 +1,8 @@
 "use client";
 
-/** Stub (red): #12 app-wide error boundary. */
+import { ErrorMessage } from "@/components/error-message";
+
+/** App-wide error boundary (A10). Never shows the raw error. */
 export default function AppError({
   error,
   retry,
@@ -8,7 +10,5 @@ export default function AppError({
   error: unknown;
   retry: () => void;
 }) {
-  void error;
-  void retry;
-  return null;
+  return <ErrorMessage error={error} retry={retry} />;
 }
