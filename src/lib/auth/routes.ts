@@ -1,8 +1,6 @@
 /**
  * #11 auth routes: which pages need a signed-in user, and where sign-in sends people.
- * Pure, so proxy.ts, Server Actions and pages share one definition.
- *
- * SHARED INTERFACE (orchestrator). Implemented by the backend worktree (#11).
+ * Pure, so proxy.ts, the pages and the forms share one definition.
  */
 
 export const SIGN_IN_PATH = "/sign-in";

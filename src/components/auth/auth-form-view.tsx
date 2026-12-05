@@ -19,8 +19,6 @@ import type { AuthField, AuthFormState } from "@/lib/validation/auth";
  * the same on the server and in tests. AuthForm (auth-form.tsx) wraps it with
  * useActionState and Better Auth's client.
  *
- * SHARED INTERFACE (orchestrator). Implemented by the frontend worktree (#11).
- *
  * Required behavior (see auth-form-view.test.tsx):
  * - <form action={formAction} noValidate>, built from shadcn Card, Label, Input, Button.
  * - Fields with <label htmlFor> → <input id>:

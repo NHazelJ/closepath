@@ -8,8 +8,6 @@ import type { CurrentUser } from "@/server/auth";
  * #11 the header's account area. Presentational: the site header loads the user with
  * getCurrentUser() inside <Suspense> (ADR-11) and passes it in.
  *
- * SHARED INTERFACE (orchestrator). Implemented by the frontend worktree (#11).
- *
  * Required behavior (see user-nav.test.tsx):
  * - user === null: links "Sign in" (href "/sign-in") and "Sign up" (href "/sign-up").
  * - signed in: the user's name, a role label ("Homebuyer" / "Agent" / "Broker"), and a

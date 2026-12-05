@@ -4,16 +4,12 @@ import { headers } from "next/headers";
 import { cache } from "react";
 
 import { decideAccess, type Role, ROLES } from "@/lib/domain/access";
-import { auth } from "@/server/better-auth";
-import { logSecurityEvent } from "@/server/security-log";
+import { auth, logSecurityEvent } from "@/server/better-auth";
 
 /**
  * #11 Data Access Layer auth (ADR-4). Every page, action and DAL function that needs
  * the signed-in user goes through here. It fails closed: any error reading the session
  * means "no user".
- *
- * SHARED INTERFACE (orchestrator). Implemented by the backend worktree (#11), on top of
- * the Better Auth instance in src/server/better-auth.ts (backend-internal).
  */
 
 /** Only the fields the UI needs (CLAUDE.md: never pass full records to the client). */

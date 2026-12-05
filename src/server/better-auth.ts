@@ -11,10 +11,6 @@ import {
   signUpSchema,
 } from "@/lib/validation/auth";
 import { db } from "@/server/db";
-import {
-  type SecurityEventType,
-  logSecurityEvent,
-} from "@/server/security-log";
 
 /**
  * #11 the Better Auth instance (ADR-3). Server-internal: pages and the DAL use
@@ -22,6 +18,37 @@ import {
  * through src/lib/auth-client.ts, which posts to /api/auth, the only path Better Auth
  * rate-limits.
  */
+
+// Security event log (A09): one JSON line per event via console.warn, so events show
+// up in Vercel's logs. Never log passwords, tokens or cookies.
+
+export type SecurityEventType =
+  | "auth.sign_in_failed"
+  | "auth.sign_up_failed"
+  | "auth.access_denied"
+  | "auth.session_error";
+
+export type SecurityEvent = {
+  type: SecurityEventType;
+  /** The email that was tried (sign-in/sign-up failures). */
+  email?: string;
+  userId?: string;
+  role?: string;
+  /** What was being accessed, e.g. "requireRole(BROKER)" or a path. */
+  resource?: string;
+  /** A short, non-secret reason, e.g. "INVALID_EMAIL_OR_PASSWORD". */
+  reason?: string;
+};
+
+/**
+ * Emits `console.warn(JSON.stringify({ level: "warn", at: <ISO time>, ...event }))`.
+ * One call, one line.
+ */
+export function logSecurityEvent(event: SecurityEvent): void {
+  console.warn(
+    JSON.stringify({ level: "warn", at: new Date().toISOString(), ...event }),
+  );
+}
 
 const baseURL = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
 

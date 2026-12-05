@@ -1,8 +1,6 @@
 /**
  * #11 role-based access decision. Pure: the DAL (src/server/auth.ts) loads the user,
  * then asks this function whether the user may continue. It fails closed.
- *
- * SHARED INTERFACE (orchestrator). Implemented by the backend worktree (#11).
  */
 
 /** Mirrors the Prisma `Role` enum without importing Prisma (ADR-5). */

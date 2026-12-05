@@ -1,14 +1,13 @@
 /**
- * #11 Zod schemas for the sign-in and sign-up forms. The Server Actions parse FormData
- * with these on the server (A05); the forms may reuse them on the client.
- *
- * SHARED INTERFACE (orchestrator). Implemented by the frontend worktree (#11):
- * replace each `z.custom(() => false)` placeholder with the real schema, keeping
- * the exported names and inferred types.
+ * #11 Zod schemas for the sign-in and sign-up forms. The forms run them for inline
+ * errors, and Better Auth's before-hook runs signUpSchema again on the server (A05).
  */
 import { z } from "zod";
 
-import type { ActionResult } from "@/lib/action-result";
+/** A form result: `fieldErrors` carries inline errors keyed by field name. */
+type FormResult<K extends string> =
+  | { ok: true; data: null }
+  | { ok: false; error: string; fieldErrors?: Partial<Record<K, string[]>> };
 
 /** Better Auth's defaults; the sign-up schema enforces the same bounds. */
 export const PASSWORD_MIN_LENGTH = 8;
@@ -72,7 +71,7 @@ export const signUpSchema: z.ZodType<SignUpInput, unknown> = z.object({
  * On success the action redirects, so `{ ok: true }` is rarely seen by the form.
  */
 export type AuthFormState =
-  | (ActionResult<null, AuthField> & {
+  | (FormResult<AuthField> & {
       values?: { name?: string; email?: string };
     })
   | null;
