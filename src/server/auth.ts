@@ -1,6 +1,11 @@
 import "server-only";
 
-import type { Role } from "@/lib/domain/access";
+import { headers } from "next/headers";
+import { cache } from "react";
+
+import { decideAccess, type Role, ROLES } from "@/lib/domain/access";
+import { auth } from "@/server/better-auth";
+import { logSecurityEvent } from "@/server/security-log";
 
 /**
  * #11 Data Access Layer auth (ADR-4). Every page, action and DAL function that needs
@@ -43,14 +48,36 @@ export class ForbiddenError extends Error {
 export async function getUserFromHeaders(
   requestHeaders: Headers,
 ): Promise<CurrentUser | null> {
-  void requestHeaders;
-  throw new Error("Not implemented (#11)");
+  try {
+    const session = await auth.api.getSession({ headers: requestHeaders });
+    if (session === null) return null;
+    const { id, name, email, role } = session.user;
+    if (!isRole(role)) {
+      logSecurityEvent({
+        type: "auth.session_error",
+        userId: id,
+        reason: "UNKNOWN_ROLE",
+      });
+      return null;
+    }
+    return { id, name, email, role };
+  } catch (error) {
+    logSecurityEvent({
+      type: "auth.session_error",
+      reason: error instanceof Error ? error.name : "UNKNOWN",
+    });
+    return null;
+  }
+}
+
+function isRole(value: unknown): value is Role {
+  return ROLES.some((role) => role === value);
 }
 
 /** getUserFromHeaders(await headers()), deduplicated per request with React cache(). */
-export async function getCurrentUser(): Promise<CurrentUser | null> {
-  throw new Error("Not implemented (#11)");
-}
+export const getCurrentUser: () => Promise<CurrentUser | null> = cache(
+  async () => getUserFromHeaders(await headers()),
+);
 
 /**
  * Returns `user` when decideAccess() allows it; otherwise logs the denial
@@ -60,15 +87,23 @@ export function assertRole(
   user: CurrentUser | null,
   allowed: readonly Role[],
 ): CurrentUser {
-  void user;
-  void allowed;
-  throw new Error("Not implemented (#11)");
+  const decision = decideAccess(user, allowed);
+  if (decision === "allow" && user !== null) return user;
+  logSecurityEvent({
+    type: "auth.access_denied",
+    userId: user?.id,
+    role: user?.role,
+    resource: `requireRole(${allowed.join(",")})`,
+    reason: decision,
+  });
+  throw decision === "unauthenticated"
+    ? new UnauthenticatedError()
+    : new ForbiddenError();
 }
 
 /** assertRole(await getCurrentUser(), allowed). Use at the top of DAL functions and actions. */
 export async function requireRole(
   ...allowed: readonly Role[]
 ): Promise<CurrentUser> {
-  void allowed;
-  throw new Error("Not implemented (#11)");
+  return assertRole(await getCurrentUser(), allowed);
 }
