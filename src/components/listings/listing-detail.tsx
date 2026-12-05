@@ -5,7 +5,7 @@ import {
   formatDate,
   formatNumber,
   formatPrice,
-  formatPropertyType,
+  formatCodeLabel,
   pluralize,
 } from "@/lib/utils/format";
 import type { ListingDetail } from "@/server/listings";
@@ -18,8 +18,8 @@ export function ListingDetailView({ listing }: { listing: ListingDetail }) {
         <PhotoGallery address={listing.address} photos={listing.photos} />
         <header className="flex flex-col gap-1">
           <p className="text-sm font-medium text-zinc-600">
-            {formatPropertyType(listing.status)} ·{" "}
-            {formatPropertyType(listing.propertyType)}
+            {formatCodeLabel(listing.status)} ·{" "}
+            {formatCodeLabel(listing.propertyType)}
           </p>
           <h1 className="text-3xl font-semibold tracking-tight">
             {listing.address}

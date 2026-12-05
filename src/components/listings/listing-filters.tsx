@@ -3,7 +3,7 @@ import {
   SORT_OPTIONS,
   type SortOption,
 } from "@/lib/domain/listing-search";
-import { formatPropertyType } from "@/lib/utils/format";
+import { formatCodeLabel } from "@/lib/utils/format";
 
 type ListingFiltersProps = {
   query: ListingQuery;
@@ -84,7 +84,7 @@ export function ListingFilters({ query, propertyTypes }: ListingFiltersProps) {
           <option value="">Any</option>
           {propertyTypes.map((type) => (
             <option key={type} value={type}>
-              {formatPropertyType(type)}
+              {formatCodeLabel(type)}
             </option>
           ))}
         </select>
