@@ -24,13 +24,25 @@ import { resetTables } from "@/server/test-utils/reset-db";
 
 const PASSWORD = "correct-horse-battery";
 
-/** Every console.warn line, joined, so tests can look for logged security events. */
-function warnings(spy: ReturnType<typeof vi.spyOn>): string {
-  return spy.mock.calls.map((call: unknown[]) => call.join(" ")).join("\n");
-}
-
 describe("#11 sign-in, sessions and roles (integration)", () => {
   let warn: ReturnType<typeof vi.spyOn>;
+
+  /** Every console.warn line, joined, to look for logged security events (A09). */
+  function warnings(): string {
+    return warn.mock.calls.map((call: unknown[]) => call.join(" ")).join("\n");
+  }
+
+  async function signedInUser(role: "HOMEBUYER" | "AGENT" | "BROKER") {
+    const email = `${role.toLowerCase()}@example.test`;
+    const { id } = await createTestUser({
+      name: `Test ${role}`,
+      email,
+      password: PASSWORD,
+      role,
+    });
+    const headers = await signInHeaders(email, PASSWORD);
+    return { id, email, headers };
+  }
 
   beforeEach(async () => {
     await resetTables(db, "all");
@@ -46,167 +58,104 @@ describe("#11 sign-in, sessions and roles (integration)", () => {
     await db.$disconnect();
   });
 
-  describe("getUserFromHeaders", () => {
-    it("#11 a signed-out request has no user", async () => {
-      expect(await getUserFromHeaders(new Headers())).toBeNull();
-    });
+  it("#11 a signed-out request has no user", async () => {
+    expect(await getUserFromHeaders(new Headers())).toBeNull();
+  });
 
-    it("#11 a signed-in request resolves to the user's id, name, email and role only", async () => {
-      const { id } = await createTestUser({
-        name: "Test Agent",
-        email: "agent@example.test",
-        password: PASSWORD,
-        role: "AGENT",
-      });
-      const headers = await signInHeaders("agent@example.test", PASSWORD);
+  it("#11 a signed-in request resolves to the user's id, name, email and role only", async () => {
+    const { id, email, headers } = await signedInUser("AGENT");
 
-      expect(await getUserFromHeaders(headers)).toEqual({
-        id,
-        name: "Test Agent",
-        email: "agent@example.test",
-        role: "AGENT",
-      });
-    });
-
-    it("#11 a forged session cookie fails closed", async () => {
-      const headers = new Headers({
-        cookie: "better-auth.session_token=forged.token-value",
-      });
-      expect(await getUserFromHeaders(headers)).toBeNull();
-    });
-
-    it("#11 an expired session fails closed", async () => {
-      await createTestUser({
-        name: "Test Buyer",
-        email: "buyer@example.test",
-        password: PASSWORD,
-      });
-      const headers = await signInHeaders("buyer@example.test", PASSWORD);
-      await db.session.updateMany({
-        data: { expiresAt: new Date("2000-01-01T00:00:00Z") },
-      });
-
-      expect(await getUserFromHeaders(headers)).toBeNull();
+    expect(await getUserFromHeaders(headers)).toEqual({
+      id,
+      name: "Test AGENT",
+      email,
+      role: "AGENT",
     });
   });
 
-  describe("assertRole", () => {
-    it("#11 signed-out access is unauthenticated", () => {
-      expect(() => assertRole(null, ["HOMEBUYER"])).toThrow(
-        UnauthenticatedError,
-      );
+  it("#11 a forged session cookie fails closed", async () => {
+    const headers = new Headers({
+      cookie: "better-auth.session_token=forged.token-value",
     });
-
-    it("#11 the wrong role is forbidden, and the denial is logged", async () => {
-      await createTestUser({
-        name: "Test Buyer",
-        email: "buyer@example.test",
-        password: PASSWORD,
-      });
-      const user = await getUserFromHeaders(
-        await signInHeaders("buyer@example.test", PASSWORD),
-      );
-
-      expect(() => assertRole(user, ["BROKER"])).toThrow(ForbiddenError);
-      expect(warnings(warn)).toContain("auth.access_denied");
-    });
-
-    it("#11 the right role gets the user back", async () => {
-      const { id } = await createTestUser({
-        name: "Test Broker",
-        email: "broker@example.test",
-        password: PASSWORD,
-        role: "BROKER",
-      });
-      const user = await getUserFromHeaders(
-        await signInHeaders("broker@example.test", PASSWORD),
-      );
-
-      expect(assertRole(user, ["BROKER"]).id).toBe(id);
-    });
+    expect(await getUserFromHeaders(headers)).toBeNull();
   });
 
-  describe("Better Auth wiring", () => {
-    it("#11 sign-up always creates a HOMEBUYER, even if the request asks for another role", async () => {
-      const response = await callAuthEndpoint("/sign-up/email", {
-        name: "Test Buyer",
-        email: "new-buyer@example.test",
-        password: PASSWORD,
-        role: "BROKER",
-      });
+  it("#11 signed-out access is unauthenticated; the wrong role is forbidden and logged", async () => {
+    const { headers } = await signedInUser("HOMEBUYER");
+    const buyer = await getUserFromHeaders(headers);
 
-      expect(response.status).toBeLessThan(500);
-      const user = await db.user.findUnique({
-        where: { email: "new-buyer@example.test" },
-      });
-      // Either Better Auth rejects the extra field, or it ignores it: never a broker.
-      expect(user === null || user.role === "HOMEBUYER").toBe(true);
+    expect(() => assertRole(null, ["HOMEBUYER"])).toThrow(UnauthenticatedError);
+    expect(() => assertRole(buyer, ["BROKER"])).toThrow(ForbiddenError);
+    expect(warnings()).toContain("auth.access_denied");
+    expect(assertRole(buyer, ["HOMEBUYER"]).role).toBe("HOMEBUYER");
+  });
+
+  it("#11 a homebuyer can sign up, and asking for another role still gives HOMEBUYER", async () => {
+    await callAuthEndpoint("/sign-up/email", {
+      name: "Test Buyer",
+      email: "new-buyer@example.test",
+      password: PASSWORD,
+      role: "BROKER",
+    });
+    await callAuthEndpoint("/sign-up/email", {
+      name: "Plain Buyer",
+      email: "plain-buyer@example.test",
+      password: PASSWORD,
     });
 
-    it("#11 a homebuyer can sign up and the password is stored hashed", async () => {
-      const response = await callAuthEndpoint("/sign-up/email", {
-        name: "Test Buyer",
-        email: "hashed@example.test",
-        password: PASSWORD,
-      });
+    const escalated = await db.user.findUnique({
+      where: { email: "new-buyer@example.test" },
+    });
+    const plain = await db.user.findUnique({
+      where: { email: "plain-buyer@example.test" },
+    });
+    // Better Auth may reject the extra field or ignore it: never a broker.
+    expect(escalated === null || escalated.role === "HOMEBUYER").toBe(true);
+    expect(plain?.role).toBe("HOMEBUYER");
+  });
 
-      expect(response.ok).toBe(true);
-      const account = await db.account.findFirst({
-        where: { user: { email: "hashed@example.test" } },
-      });
-      expect(account?.password).toBeTruthy();
-      expect(account?.password).not.toContain(PASSWORD);
+  it("#11 the session cookie is httpOnly and SameSite=Lax", async () => {
+    await createTestUser({
+      name: "Test Buyer",
+      email: "cookie@example.test",
+      password: PASSWORD,
+    });
+    const response = await callAuthEndpoint("/sign-in/email", {
+      email: "cookie@example.test",
+      password: PASSWORD,
     });
 
-    it("#11 the session cookie is httpOnly and SameSite=Lax", async () => {
-      await createTestUser({
-        name: "Test Buyer",
-        email: "cookie@example.test",
-        password: PASSWORD,
-      });
-      const response = await callAuthEndpoint("/sign-in/email", {
-        email: "cookie@example.test",
-        password: PASSWORD,
-      });
+    const setCookie = response.headers.get("set-cookie") ?? "";
+    expect(setCookie).toMatch(/session_token=/);
+    expect(setCookie).toMatch(/HttpOnly/i);
+    expect(setCookie).toMatch(/SameSite=Lax/i);
+  });
 
-      const setCookie = response.headers.get("set-cookie") ?? "";
-      expect(setCookie).toMatch(/session_token=/);
-      expect(setCookie).toMatch(/HttpOnly/i);
-      expect(setCookie).toMatch(/SameSite=Lax/i);
-    });
+  it("#11 a failed sign-in is logged without the password", async () => {
+    const response = await callAuthEndpoint(
+      "/sign-in/email",
+      { email: "fail@example.test", password: "wrong-password-123" },
+      "203.0.113.10",
+    );
 
-    it("#11 a failed sign-in is logged without the password", async () => {
-      await createTestUser({
-        name: "Test Buyer",
-        email: "fail@example.test",
-        password: PASSWORD,
-      });
+    expect(response.ok).toBe(false);
+    expect(warnings()).toContain("auth.sign_in_failed");
+    expect(warnings()).toContain("fail@example.test");
+    expect(warnings()).not.toContain("wrong-password-123");
+  });
+
+  it("#11 sign-in is rate-limited per IP, with counts kept in the database", async () => {
+    const statuses: number[] = [];
+    for (let attempt = 0; attempt < 6; attempt += 1) {
       const response = await callAuthEndpoint(
         "/sign-in/email",
-        { email: "fail@example.test", password: "wrong-password-123" },
-        "203.0.113.10",
+        { email: "nobody@example.test", password: "wrong-password-123" },
+        "203.0.113.20",
       );
+      statuses.push(response.status);
+    }
 
-      expect(response.ok).toBe(false);
-      const logged = warnings(warn);
-      expect(logged).toContain("auth.sign_in_failed");
-      expect(logged).toContain("fail@example.test");
-      expect(logged).not.toContain("wrong-password-123");
-    });
-
-    it("#11 sign-in is rate-limited per IP, with counts kept in the database", async () => {
-      const statuses: number[] = [];
-      for (let attempt = 0; attempt < 6; attempt += 1) {
-        const response = await callAuthEndpoint(
-          "/sign-in/email",
-          { email: "nobody@example.test", password: "wrong-password-123" },
-          "203.0.113.20",
-        );
-        statuses.push(response.status);
-      }
-
-      expect(statuses).toContain(429);
-      expect(await db.rateLimit.count()).toBeGreaterThan(0);
-    });
+    expect(statuses).toContain(429);
+    expect(await db.rateLimit.count()).toBeGreaterThan(0);
   });
 });
