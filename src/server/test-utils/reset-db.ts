@@ -22,6 +22,7 @@ const TABLES_CHILD_FIRST = [
   "session",
   "account",
   "verification",
+  "rateLimit",
   "user",
 ] as const satisfies readonly (keyof PrismaClient)[];
 
