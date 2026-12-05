@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { Role } from "@/lib/domain/access";
+import { postToAuthHandler } from "@/server/auth-request";
 import { auth } from "@/server/better-auth";
 import { db } from "@/server/db";
 
@@ -62,13 +63,5 @@ export async function callAuthEndpoint(
   body: unknown,
   ip?: string,
 ): Promise<Response> {
-  const baseURL = auth.options.baseURL ?? "http://localhost:3000";
-  const headers = new Headers({ "content-type": "application/json" });
-  if (ip !== undefined) headers.set("x-forwarded-for", ip);
-  const request = new Request(`${baseURL}/api/auth${path}`, {
-    method: "POST",
-    headers,
-    body: JSON.stringify(body),
-  });
-  return auth.handler(request);
+  return postToAuthHandler(path, body, { forwardedFor: ip });
 }
