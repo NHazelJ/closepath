@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 import { ListingFilters } from "@/components/listings/listing-filters";
 import { ListingResults } from "@/components/listings/listing-results";
+import { SearchWarnings } from "@/components/listings/search-warnings";
 import { ListingsSkeleton } from "@/components/listings/listings-skeleton";
 import { findListings } from "@/server/listings";
 
@@ -24,12 +25,13 @@ export default function ListingsPage({ searchParams }: PageProps<"/listings">) {
 async function ListingSearch({
   searchParams,
 }: Pick<PageProps<"/listings">, "searchParams">) {
-  const { result, query, propertyTypes } = await findListings(
+  const { result, query, warnings, propertyTypes } = await findListings(
     await searchParams,
   );
   return (
     <>
       <ListingFilters query={query} propertyTypes={propertyTypes} />
+      <SearchWarnings warnings={warnings} />
       <ListingResults result={result} query={query} />
     </>
   );
