@@ -60,6 +60,8 @@ Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4 + shadcn/ui
   - Public listing data may use `"use cache"` + `cacheTag`.
   - User-specific data is read inside `<Suspense>` and never put in a shared cache.
   - Request APIs (`cookies()`, `headers()`, `params`, `searchParams`) are async: `await` them.
+- **Security headers live in `src/lib/security-headers.ts`** (applied in `next.config.ts`). The CSP is static, not nonce-based, so PPR keeps working (ADR-14). A new external script, style, font or frame host must be added there, with a test.
+- **Deploys:** Vercel builds with `prisma migrate deploy && next build` (`vercel.json`, ADR-13). A migration ships with the PR that needs it, and its preview deploy runs it first.
 - **Email only goes through the email adapter,** which writes to the outbox and optionally sends via Resend. Never call Resend directly from features.
 
 ## Coding conventions
@@ -190,3 +192,4 @@ Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4 + shadcn/ui
   - **Skills** (`.claude/skills/`): `/standup` (v1 kept as `/standup-v1`) and `/report-bug` (v1 kept as `/report-bug-v1`).
   - **MCP servers** (`.mcp.json`): Slack (HTTP, OAuth) and GitHub (stdio, token from the `GITHUB_PERSONAL_ACCESS_TOKEN` env var).
   - **Agents:** none yet. The security-reviewer agent has its own issue.
+- **v3.1** (Dec 5): deploy setup and security headers (#12). Added the rules for `src/lib/security-headers.ts` (static CSP, ADR-14) and for deploys (`vercel.json` migrates, then builds, ADR-13).

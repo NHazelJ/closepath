@@ -96,6 +96,15 @@ flowchart LR
 - **Without Docker:** a partner can point `.env.test` at a Neon branch named `test` instead. The code doesn't change.
 - This narrows ADR-2: Neon is now for preview and production.
 
+**ADR-13: Deploy with the Vercel Git integration; migrations run in the build (Dec 5, #12).**
+
+- The Vercel project is linked to the GitHub repo. Every PR gets a preview deploy, and `main` is the production branch. No deploy token lives in GitHub secrets.
+- `vercel.json` installs with `npm ci` and builds with `prisma migrate deploy && next build`. Each deploy migrates the database in its own environment's `DATABASE_URL` (Neon `preview` for previews, Neon `main` for production) before building. A failed migration fails the deploy, so the app never runs against an old schema.
+- **Why not a GitHub Actions deploy:** it would need Vercel tokens as secrets and more workflow code, for no gain on the Hobby plan.
+- **Trade-off:** all previews share the Neon `preview` branch, so a PR with a new migration changes the schema the other previews see. With two people and few migrations, that is acceptable.
+
+**ADR-14: A static Content-Security-Policy, not a nonce-based one (Dec 5, #12).** Nonces need a fresh value on every request, which forces dynamic rendering and turns off Partial Prerendering (ADR-11). So the CSP is a fixed header that allows `'unsafe-inline'` scripts and styles. Details and the reasoning are in [security.md](security.md#security-headers).
+
 ## Data model
 
 The schema is `prisma/schema.prisma` (first migration: #10). The table below summarizes it.
@@ -174,8 +183,8 @@ compose.yaml                # local PostgreSQL 18 (ADR-12)
 | ----------- | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | Local       | `npm run dev`                        | Docker PostgreSQL, database `closepath_dev` (`docker compose up -d`)                                                   | `.env.local` (never committed)                                          |
 | Test/CI     | Vitest, Playwright                   | Locally: `closepath_test` in the same Docker container. CI: a `postgres:18-alpine` service container in GitHub Actions | `.env.test` locally (never committed); values set in the workflow in CI |
-| Preview     | Vercel preview per PR                | Neon `preview` branch                                                                                                  | Vercel env vars                                                         |
-| Production  | `closepath.vercel.app` (from `main`) | Neon `main` branch                                                                                                     | Vercel env vars                                                         |
+| Preview     | Vercel preview per PR                | Neon `preview` branch                                                                                                  | Vercel env vars (Preview scope); migrated by the build (ADR-13)         |
+| Production  | `closepath.vercel.app` (from `main`) | Neon `main` branch                                                                                                     | Vercel env vars (Production scope); migrated by the build (ADR-13)      |
 
 Environment variables (`.env.example` lists them with placeholder values):
 
@@ -183,3 +192,7 @@ Environment variables (`.env.example` lists them with placeholder values):
 - `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`
 - `CRON_SECRET`
 - `RESEND_API_KEY` (optional)
+
+In Vercel, each variable is set separately for the Preview and Production scopes, so previews never touch the production database. `BETTER_AUTH_URL` is the production URL in Production; how preview URLs are trusted is settled with sign-in (#11). `BETTER_AUTH_SECRET` and `CRON_SECRET` are random values of at least 32 bytes, different in each scope.
+
+**Open question for the first deploy:** `prisma migrate deploy` reads the same `DATABASE_URL` as the app. Neon's pooled URL may not support migrations (Prisma takes an advisory lock). If the first preview build fails there, either set `DATABASE_URL` to Neon's direct URL (simplest, fine at demo traffic), or have `prisma.config.ts` read a separate `DIRECT_URL` for the CLI (coordinate with Parker, who owns the Prisma setup).

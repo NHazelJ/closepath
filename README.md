@@ -26,6 +26,10 @@ Pages, the database and sign-in come next.
 | [Design](docs/design/README.md)      | Wireframes for the dashboard, leads and listings                  |
 | [CLAUDE.md](CLAUDE.md)               | How Claude Code works in this repo                                |
 
+## Deployment
+
+Vercel deploys from GitHub (ADR-13 in [architecture.md](docs/architecture.md)): every PR gets a preview, and `main` is production at `closepath.vercel.app`. The build runs `prisma migrate deploy && next build` (`vercel.json`), against Neon's `preview` branch for previews and `main` for production. Secrets live only in Vercel env vars.
+
 ## Getting started
 
 Needs Node 24, plus Docker Desktop for the local database.
