@@ -30,6 +30,7 @@ export type SecurityEvent = {
  * One call, one line.
  */
 export function logSecurityEvent(event: SecurityEvent): void {
-  void event;
-  throw new Error("Not implemented (#11)");
+  console.warn(
+    JSON.stringify({ level: "warn", at: new Date().toISOString(), ...event }),
+  );
 }
