@@ -22,3 +22,13 @@ export function formatPropertyType(type: string) {
   const words = type.toLowerCase().replaceAll("_", "-");
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
+
+const DATE = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/Los_Angeles",
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+});
+
+/** A calendar date in the brokerage time zone, such as Nov 1, 2026. */
+export const formatDate = (date: Date) => DATE.format(date);

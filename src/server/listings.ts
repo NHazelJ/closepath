@@ -91,10 +91,43 @@ export type ListingDetail = {
   agent: { name: string; phone: string };
 };
 
-/** Stub (red): F1-AC6 one listing with its agent. */
+// Longer than any id Prisma generates: skip the query for junk ids.
+const MAX_ID_LENGTH = 64;
+
+/**
+ * One listing with its photos and listing agent, for /listings/[id] (F1-AC6).
+ * Any status is shown (a pending or sold home can still be shared). Public data,
+ * cached under "listings". Selects only the agent's name and work phone.
+ */
 export async function getListingDetail(
   id: string,
 ): Promise<ListingDetail | null> {
-  void id;
-  return null;
+  "use cache";
+  cacheLife("hours");
+  cacheTag("listings");
+
+  if (id.length === 0 || id.length > MAX_ID_LENGTH) return null;
+  const row = await db.listing.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      address: true,
+      city: true,
+      zip: true,
+      price: true,
+      beds: true,
+      baths: true,
+      sqft: true,
+      yearBuilt: true,
+      propertyType: true,
+      description: true,
+      status: true,
+      photos: true,
+      listedAt: true,
+      agent: { select: { phone: true, user: { select: { name: true } } } },
+    },
+  });
+  if (row === null) return null;
+  const { agent, ...listing } = row;
+  return { ...listing, agent: { name: agent.user.name, phone: agent.phone } };
 }
