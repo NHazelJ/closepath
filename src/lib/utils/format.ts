@@ -16,3 +16,9 @@ export const formatNumber = (value: number) => NUMBER.format(value);
 export function pluralize(count: number, singular: string, plural: string) {
   return `${count} ${count === 1 ? singular : plural}`;
 }
+
+/** A data-driven property type for display, such as MULTI_FAMILY → Multi-family. */
+export function formatPropertyType(type: string) {
+  const words = type.toLowerCase().replaceAll("_", "-");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}

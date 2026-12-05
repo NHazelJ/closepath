@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { ListingFilters } from "@/components/listings/listing-filters";
 import { ListingResults } from "@/components/listings/listing-results";
 import { ListingsSkeleton } from "@/components/listings/listings-skeleton";
 import { findListings } from "@/server/listings";
@@ -23,6 +24,13 @@ export default function ListingsPage({ searchParams }: PageProps<"/listings">) {
 async function ListingSearch({
   searchParams,
 }: Pick<PageProps<"/listings">, "searchParams">) {
-  const { result, query } = await findListings(await searchParams);
-  return <ListingResults result={result} query={query} />;
+  const { result, query, propertyTypes } = await findListings(
+    await searchParams,
+  );
+  return (
+    <>
+      <ListingFilters query={query} propertyTypes={propertyTypes} />
+      <ListingResults result={result} query={query} />
+    </>
+  );
 }
