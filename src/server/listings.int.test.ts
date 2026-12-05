@@ -111,4 +111,40 @@ describe("findListings (DAL)", () => {
     expect(second.result.items).toHaveLength(5);
     expect(second.result.page).toBe(2);
   });
+
+  it("F1-AC2 combines the filters from the URL params", async () => {
+    const agent = await createAgent();
+    const match = await createListing(agent.id, {
+      city: "Irvine",
+      beds: 4,
+      propertyType: "CONDO",
+    });
+    await createListing(agent.id, { city: "Irvine", beds: 2 });
+    await createListing(agent.id, { city: "Pasadena", beds: 4 });
+
+    const { result, query } = await findListings({
+      city: "irvine",
+      minBeds: "3",
+      type: "CONDO",
+    });
+
+    expect(query.filters).toEqual({
+      city: "irvine",
+      minBeds: 3,
+      propertyType: "CONDO",
+    });
+    expect(result.items.map((l) => l.id)).toEqual([match.id]);
+  });
+
+  it("F1-AC2 offers the property types found in active listings", async () => {
+    const agent = await createAgent();
+    await createListing(agent.id, { propertyType: "TOWNHOUSE" });
+    await createListing(agent.id, { propertyType: "CONDO" });
+    await createListing(agent.id, { propertyType: "CONDO" });
+    await createListing(agent.id, { propertyType: "LOFT", status: "SOLD" });
+
+    const { propertyTypes } = await findListings({});
+
+    expect(propertyTypes).toEqual(["CONDO", "TOWNHOUSE"]);
+  });
 });
