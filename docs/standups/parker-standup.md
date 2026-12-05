@@ -99,3 +99,14 @@ Plans for today's session: Continue #39: no acceptance criteria are left uncheck
 
 Blockers: No blockers.
 ```
+
+Sender: Parker McKillop
+Sent at: 2026-12-05 10:52:03 PST
+
+```text
+Completed last session: Merged Najib's PR #35 (Stop hook, #32) and PR #36 (home page, #29) into dev after the #39 review fix, so #29 and #32 are closed and the database (#10) and CI review are all on dev.
+
+Plans for today's session: Build #11 sign-in and roles with Better Auth: I define the shared interfaces (Zod schemas, getCurrentUser/requireRole, action signatures, protected routes) and commit the red tests, then two subagents work in parallel, each in its own git worktree and branch: one builds the backend (Better Auth config, DB-backed rate limit, proxy.ts, seeded demo passwords, auth logging) and the other the frontend (shadcn sign-in/sign-up pages). I merge both worktree branches back for the PR, so the split shows in its history.
+
+Blockers: No blockers. Najib, #11 is the last thing blocking #12, #13 and #15; I'll post when it's on dev.
+```

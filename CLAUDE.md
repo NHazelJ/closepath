@@ -186,7 +186,8 @@ Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4 + shadcn/ui
     - `PreToolUse` `slack-guard.mjs`: Slack MCP calls may only reach the #standup channel.
     - `PreToolUse` `standup-git-guard.mjs`: syncs your standup file before a commit and blocks a push while it has uncommitted changes.
     - `SessionStart` / `SessionEnd` `standup-loop.mjs`: starts and stops the 20-minute standup sync.
-    - `Stop` `stop-tests.mjs`: runs `npm test` when Claude ends a turn. Failing tests block the stop and send Claude the output; it skips when `stop_hook_active` is set, so it never loops.
+    - `Stop` `stop-tests.mjs`: runs `npm test` when Claude ends a turn. Failing tests block the stop and send Claude the output; it skips when `stop_hook_active` is set, so it never loops, and when the latest commit is a TDD red commit (subject ends in `(red)`), whose tests are meant to fail.
   - **Skills** (`.claude/skills/`): `/standup` (v1 kept as `/standup-v1`) and `/report-bug` (v1 kept as `/report-bug-v1`).
   - **MCP servers** (`.mcp.json`): Slack (HTTP, OAuth) and GitHub (stdio, token from the `GITHUB_PERSONAL_ACCESS_TOKEN` env var).
   - **Agents:** none yet. The security-reviewer agent has its own issue.
+- **v3.1** (Dec 5): the `Stop` hook lets the turn end when the latest commit is a red commit (`... (red)`), so the TDD red step (docs/testing.md) no longer forces Claude to write the green code early (#11).
