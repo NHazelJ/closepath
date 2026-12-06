@@ -41,7 +41,7 @@ type SecurityEvent = {
   reason?: string;
 };
 
-function logSecurityEvent(event: SecurityEvent): void {
+export function logSecurityEvent(event: SecurityEvent): void {
   console.warn(
     JSON.stringify({ level: "warn", at: new Date().toISOString(), ...event }),
   );
