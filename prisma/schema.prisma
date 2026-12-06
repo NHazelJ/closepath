@@ -142,6 +142,18 @@ model Verification {
   @@map("verification")
 }
 
+// Better Auth's rate-limit counters (#11). Stored in the database, not memory,
+// so the sign-in limit holds across Vercel serverless instances (A07).
+// `lastRequest` is epoch milliseconds.
+model RateLimit {
+  id          String @id @default(cuid())
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+
+  @@map("rateLimit")
+}
+
 // ---------------------------------------------------------------------------
 // Brokerage
 // ---------------------------------------------------------------------------
