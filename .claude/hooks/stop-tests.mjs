@@ -4,6 +4,8 @@
 //   - Tests pass: exit 0 with no output, so the turn ends normally.
 //   - Tests fail: print {"decision":"block","reason":...} with the end of the
 //     test output, so Claude keeps working and fixes the code first.
+//   - The latest commit is a TDD red commit (subject ends in "(red)"): skip
+//     the run, because its tests are meant to fail until the green commit.
 //   - stop_hook_active is true: Claude is already continuing because of this
 //     hook, so let it stop. This is what stops the hook from looping forever.
 //   - The hook input can't be read: let the turn end (a broken hook must not
@@ -27,6 +29,14 @@ try {
 if (input.stop_hook_active === true) process.exit(0);
 
 const projectDir = process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd();
+
+// TDD red step (docs/testing.md): when the latest commit is a red commit
+// (subject ends in "(red)"), its failing tests are expected, so let the turn end.
+const head = spawnSync("git", ["log", "-1", "--format=%s"], {
+  cwd: projectDir,
+  encoding: "utf8",
+});
+if (head.status === 0 && /\(red\)\s*$/.test(head.stdout)) process.exit(0);
 
 const result = spawnSync("npm test", {
   cwd: projectDir,
