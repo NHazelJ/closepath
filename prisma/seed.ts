@@ -5,11 +5,13 @@
  *   npm run db:seed           seed closepath_dev (expects empty tables)
  *   npx prisma migrate reset  wipe closepath_dev, re-run migrations, then seed
  *
- * Users have no passwords yet: #11 (Better Auth) adds password accounts and the demo
+ * Every seeded user (broker, agents, homebuyers) can sign in with email and
+ * DEMO_PASSWORD (#11). It is a test-only password, listed in the README with the demo
  * sign-ins. Dates are relative to `now`, so the demo always looks recent.
  */
 import { faker } from "@faker-js/faker";
 import { PrismaPg } from "@prisma/adapter-pg";
+import { hashPassword } from "better-auth/crypto";
 
 import {
   type ActivityType,
@@ -20,6 +22,9 @@ import {
 import { loadSeedListings } from "./seed/listings";
 
 export const FAKER_SEED = 6983;
+
+/** The one password for every demo account (#11). Test-only: never use it for real data. */
+export const DEMO_PASSWORD = "closepath-demo";
 
 export const SEED_COUNTS = {
   agents: 5,
@@ -101,16 +106,19 @@ function demoPhone(): string {
 
 export async function seed(db: PrismaClient, now: Date = new Date()) {
   faker.seed(FAKER_SEED);
+  const userIds: string[] = [];
 
   // Broker and agents use predictable emails so #11 can list them as demo sign-ins.
-  await db.user.create({
+  const broker = await db.user.create({
     data: {
       name: faker.person.fullName(),
       email: `broker@${DEMO_EMAIL_DOMAIN}`,
       role: "BROKER",
       emailVerified: true,
     },
+    select: { id: true },
   });
+  userIds.push(broker.id);
 
   const agents = [];
   for (let i = 1; i <= SEED_COUNTS.agents; i++) {
@@ -128,9 +136,13 @@ export async function seed(db: PrismaClient, now: Date = new Date()) {
           },
         },
       },
-      select: { agentProfile: { select: { id: true, active: true } } },
+      select: {
+        id: true,
+        agentProfile: { select: { id: true, active: true } },
+      },
     });
     if (user.agentProfile === null) throw new Error("Agent profile missing.");
+    userIds.push(user.id);
     agents.push(user.agentProfile);
   }
   const activeAgents = agents.filter((agent) => agent.active);
@@ -149,6 +161,8 @@ export async function seed(db: PrismaClient, now: Date = new Date()) {
       }),
     );
   }
+  userIds.push(...buyers.map((buyer) => buyer.id));
+  await createDemoPasswords(db, userIds);
 
   // Listings go round-robin to active agents only.
   const listings = [];
@@ -269,6 +283,23 @@ export async function seed(db: PrismaClient, now: Date = new Date()) {
       data: { name: plan.name, steps: { create: plan.steps } },
     });
   }
+}
+
+/**
+ * An email+password account for each user, in Better Auth's shape: provider
+ * "credential", accountId = the user's id, and a Better Auth (scrypt) hash.
+ * One hash is shared, because hashing is deliberately slow and the password is the same.
+ */
+async function createDemoPasswords(db: PrismaClient, userIds: string[]) {
+  const password = await hashPassword(DEMO_PASSWORD);
+  await db.account.createMany({
+    data: userIds.map((userId) => ({
+      userId,
+      accountId: userId,
+      providerId: "credential",
+      password,
+    })),
+  });
 }
 
 /** A linked buyer saves two homes and requests one showing, so their lead scores higher. */

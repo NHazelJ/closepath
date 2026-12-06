@@ -54,6 +54,7 @@ Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4 + shadcn/ui
 - **Server Components by default.** Add `"use client"` only to the small interactive pieces, as low in the tree as possible.
 - **All data access goes through the DAL in `src/server/`** (marked `import "server-only"`). It checks session, role and ownership. Pages, components and actions never import Prisma directly.
 - **Mutations are Server Actions in `src/server/actions/`,** always in this order: validate with Zod, authorize, mutate, then update the cache (`updateTag`, `revalidateTag` or `refresh`). Return `{ ok: true, data }` or `{ ok: false, error }`; don't throw raw errors at the UI.
+  - **Exception: sign-in and sign-up** use Better Auth's client (`src/lib/auth-client.ts`), which posts to `/api/auth`. Better Auth only rate-limits requests to that handler, never server-side `auth.api` calls (ADR-3). Sign-out stays a Server Action.
 - **Business rules are pure functions in `src/lib/domain/`:** no Prisma, no `fetch`, no `Date.now()`. Pass `now` in. This is where TDD happens.
 - **`src/proxy.ts`** (not `middleware.ts`, which was renamed in Next.js 16) only does optimistic redirects. Real authorization lives in the DAL.
 - **Cache Components are on.**
@@ -188,8 +189,10 @@ Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4 + shadcn/ui
     - `PreToolUse` `slack-guard.mjs`: Slack MCP calls may only reach the #standup channel.
     - `PreToolUse` `standup-git-guard.mjs`: syncs your standup file before a commit and blocks a push while it has uncommitted changes.
     - `SessionStart` / `SessionEnd` `standup-loop.mjs`: starts and stops the 20-minute standup sync.
-    - `Stop` `stop-tests.mjs`: runs `npm test` when Claude ends a turn. Failing tests block the stop and send Claude the output; it skips when `stop_hook_active` is set, so it never loops.
+    - `Stop` `stop-tests.mjs`: runs `npm test` when Claude ends a turn. Failing tests block the stop and send Claude the output; it skips when `stop_hook_active` is set, so it never loops, and when the latest commit is a TDD red commit (subject ends in `(red)`), whose tests are meant to fail.
   - **Skills** (`.claude/skills/`): `/standup` (v1 kept as `/standup-v1`) and `/report-bug` (v1 kept as `/report-bug-v1`).
   - **MCP servers** (`.mcp.json`): Slack (HTTP, OAuth) and GitHub (stdio, token from the `GITHUB_PERSONAL_ACCESS_TOKEN` env var).
   - **Agents:** none yet. The security-reviewer agent has its own issue.
-- **v3.1** (Dec 5): deploy setup and security headers (#12). Added the rules for `src/lib/security-headers.ts` (static CSP, ADR-14) and for deploys (`vercel.json` migrates, then builds, ADR-13).
+- **v3.1** (Dec 5): the `Stop` hook lets the turn end when the latest commit is a red commit (`... (red)`), so the TDD red step (docs/testing.md) no longer forces Claude to write the green code early (#11).
+- **v3.2** (Dec 5): sign-in and sign-up go through Better Auth's client instead of Server Actions, so the rate limit applies (#11). Added as an exception under the Server Actions rule.
+- **v3.3** (Dec 5): deploy setup and security headers (#12). Added the rules for `src/lib/security-headers.ts` (static CSP, ADR-14) and for deploys (`vercel.json` migrates, then builds, ADR-13).

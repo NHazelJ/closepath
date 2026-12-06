@@ -13,7 +13,7 @@ Built so far, test-first, as pure functions:
 - F1 listing search: `src/lib/domain/listing-search.ts`
 - F2 lead scoring and today's call list: `src/lib/domain/lead-scoring.ts`, `call-list.ts`
 
-Pages, the database and sign-in come next.
+The database (#10) and sign-in with roles (#11) are in. Pages come next.
 
 ## Docs
 
@@ -48,3 +48,18 @@ npm run dev            # http://localhost:3000
 | `npm run lint`          | ESLint                                                                  |
 | `npm run format`        | Prettier, rewrites files in place (`npm run format:check` only reports) |
 | `npm run typecheck`     | `next typegen && tsc --noEmit`                                          |
+
+Sign-in needs `BETTER_AUTH_SECRET` (a random string of at least 32 characters, for example from `openssl rand -base64 32`) and `BETTER_AUTH_URL` (`http://localhost:3000` locally) in `.env.local`. Load the demo data with `npm run db:migrate` and `npm run db:seed`, or `npx prisma migrate reset` to wipe and reseed.
+
+## Demo accounts
+
+**Test accounts only.** All of them are fictional seed data, and they share one demo password: **`closepath-demo`**.
+
+| Role      | Email                                        | Notes                                                       |
+| --------- | -------------------------------------------- | ----------------------------------------------------------- |
+| Broker    | `broker@example.com`                         | Sees all leads, the dashboard and routing                   |
+| Agent     | `agent1@example.com` to `agent4@example.com` | Active agents                                               |
+| Agent     | `agent5@example.com`                         | Inactive: never receives new leads (F4-AC5)                 |
+| Homebuyer | `buyer1@example.com` to `buyer8@example.com` | Buyers 1 to 5 also have a lead with the same email (F2-AC5) |
+
+New homebuyers can also sign up at `/sign-up`. Agent and broker accounts only come from the seed.
