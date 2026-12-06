@@ -16,7 +16,7 @@ export default function ListingPage({ params }: PageProps<"/listings/[id]">) {
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-6 py-10">
       <Link
         href="/listings"
-        className="text-sm underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
+        className="self-start rounded-sm text-sm underline outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         Back to search
       </Link>

@@ -5,16 +5,10 @@ export function ListingDetailSkeleton() {
       <span className="sr-only">Loading home…</span>
       <div
         aria-hidden
-        className="aspect-[3/2] w-full animate-pulse rounded-lg bg-zinc-100 lg:w-2/3"
+        className="aspect-[3/2] w-full animate-pulse rounded-xl bg-muted lg:w-2/3"
       />
-      <div
-        aria-hidden
-        className="h-8 w-1/2 animate-pulse rounded bg-zinc-100"
-      />
-      <div
-        aria-hidden
-        className="h-4 w-1/3 animate-pulse rounded bg-zinc-100"
-      />
+      <div aria-hidden className="h-8 w-1/2 animate-pulse rounded bg-muted" />
+      <div aria-hidden className="h-4 w-1/3 animate-pulse rounded bg-muted" />
     </div>
   );
 }

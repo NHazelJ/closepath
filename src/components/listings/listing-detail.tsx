@@ -1,6 +1,8 @@
 import Image from "next/image";
 
 import { RequestInfoForm } from "@/components/listings/request-info-form";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   formatDate,
   formatNumber,
@@ -17,21 +19,21 @@ export function ListingDetailView({ listing }: { listing: ListingDetail }) {
       <div className="flex flex-col gap-6">
         <PhotoGallery address={listing.address} photos={listing.photos} />
         <header className="flex flex-col gap-1">
-          <p className="text-sm font-medium text-zinc-600">
+          <p className="text-sm font-medium text-muted-foreground">
             {formatCodeLabel(listing.status)} ·{" "}
             {formatCodeLabel(listing.propertyType)}
           </p>
           <h1 className="text-3xl font-semibold tracking-tight">
             {listing.address}
           </h1>
-          <p className="text-zinc-700">
+          <p className="text-foreground/80">
             {listing.city}, {listing.zip}
           </p>
           <p className="mt-2 text-2xl font-semibold">
             {formatPrice(listing.price)}
           </p>
         </header>
-        <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-zinc-700">
+        <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-foreground/80">
           <li>{pluralize(listing.beds, "bed", "beds")}</li>
           <li>{pluralize(listing.baths, "bath", "baths")}</li>
           <li>{formatNumber(listing.sqft)} sq ft</li>
@@ -42,35 +44,42 @@ export function ListingDetailView({ listing }: { listing: ListingDetail }) {
           <h2 id="description-heading" className="text-lg font-semibold">
             About this home
           </h2>
-          <p className="mt-2 leading-7 text-zinc-700">{listing.description}</p>
+          <p className="mt-2 leading-7 text-foreground/80">
+            {listing.description}
+          </p>
         </section>
       </div>
       <aside className="flex flex-col gap-6">
-        <section
-          aria-labelledby="agent-heading"
-          className="rounded-lg border border-zinc-200 p-4"
-        >
-          <h2 id="agent-heading" className="text-sm font-medium text-zinc-600">
-            Listing agent
-          </h2>
-          <p className="mt-1 text-lg font-semibold">{listing.agent.name}</p>
-          <a
-            href={`tel:${listing.agent.phone}`}
-            className="text-sm underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
-          >
-            {listing.agent.phone}
-          </a>
-        </section>
+        <Card role="region" aria-labelledby="agent-heading">
+          <CardContent>
+            <h2
+              id="agent-heading"
+              className="text-sm font-medium text-muted-foreground"
+            >
+              Listing agent
+            </h2>
+            <p className="mt-1 text-lg font-semibold">{listing.agent.name}</p>
+            <a
+              href={`tel:${listing.agent.phone}`}
+              className="rounded-sm underline outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              {listing.agent.phone}
+            </a>
+          </CardContent>
+        </Card>
         {/* F5 books showings; until then the button is shown but disabled. */}
-        <button
+        <Button
           type="button"
+          size="lg"
           disabled
           aria-describedby="showing-coming-soon"
-          className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60"
         >
           Request a showing
-        </button>
-        <p id="showing-coming-soon" className="-mt-4 text-xs text-zinc-600">
+        </Button>
+        <p
+          id="showing-coming-soon"
+          className="-mt-4 text-xs text-muted-foreground"
+        >
           Online showing requests are coming soon.
         </p>
         <RequestInfoForm />
@@ -84,7 +93,7 @@ type PhotoGalleryProps = { address: string; photos: readonly string[] };
 function PhotoGallery({ address, photos }: PhotoGalleryProps) {
   if (photos.length === 0) {
     return (
-      <div className="flex aspect-[3/2] items-center justify-center rounded-lg bg-zinc-100 text-sm text-zinc-600">
+      <div className="flex aspect-[3/2] items-center justify-center rounded-xl bg-muted text-sm text-muted-foreground">
         No photos yet
       </div>
     );
@@ -94,7 +103,7 @@ function PhotoGallery({ address, photos }: PhotoGalleryProps) {
       {photos.map((photo, index) => (
         <li
           key={photo}
-          className={`relative aspect-[3/2] overflow-hidden rounded-lg bg-zinc-100 ${
+          className={`relative aspect-[3/2] overflow-hidden rounded-xl bg-muted ${
             index === 0 ? "col-span-2 sm:col-span-3" : ""
           }`}
         >

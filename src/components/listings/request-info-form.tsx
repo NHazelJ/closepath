@@ -1,6 +1,18 @@
-const FIELD = "flex flex-col gap-1 text-sm";
-const CONTROL =
-  "rounded-md border border-zinc-300 px-3 py-2 disabled:bg-zinc-50 disabled:text-zinc-500";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+const FIELD = "flex flex-col gap-2";
+/** A native textarea styled like the shadcn Input (dev has no shadcn Textarea). */
+const TEXTAREA =
+  "w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-2 text-base transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 md:text-sm dark:bg-input/30";
 
 /**
  * F1-AC6: the "Request info" form, shown but not wired up. F1-AC8 adds the
@@ -8,69 +20,66 @@ const CONTROL =
  */
 export function RequestInfoForm() {
   return (
-    <section
-      aria-labelledby="request-info-heading"
-      className="rounded-lg border border-zinc-200 p-4"
-    >
-      <h2 id="request-info-heading" className="text-lg font-semibold">
-        Request info
-      </h2>
-      <p id="request-info-coming-soon" className="mt-1 text-xs text-zinc-600">
-        Sending questions online is coming soon. Call the listing agent in the
-        meantime.
-      </p>
-      <form className="mt-4" aria-describedby="request-info-coming-soon">
-        <fieldset disabled className="flex flex-col gap-3">
-          <div className={FIELD}>
-            <label htmlFor="request-info-name">Name</label>
-            <input
-              id="request-info-name"
-              name="name"
-              type="text"
-              autoComplete="name"
-              required
-              className={CONTROL}
-            />
-          </div>
-          <div className={FIELD}>
-            <label htmlFor="request-info-email">Email</label>
-            <input
-              id="request-info-email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              required
-              className={CONTROL}
-            />
-          </div>
-          <div className={FIELD}>
-            <label htmlFor="request-info-phone">Phone (optional)</label>
-            <input
-              id="request-info-phone"
-              name="phone"
-              type="tel"
-              autoComplete="tel"
-              className={CONTROL}
-            />
-          </div>
-          <div className={FIELD}>
-            <label htmlFor="request-info-message">Message</label>
-            <textarea
-              id="request-info-message"
-              name="message"
-              rows={4}
-              required
-              className={CONTROL}
-            />
-          </div>
-          <button
-            type="submit"
-            className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            Send
-          </button>
-        </fieldset>
-      </form>
-    </section>
+    <Card role="region" aria-labelledby="request-info-heading">
+      <CardHeader>
+        <CardTitle>
+          <h2 id="request-info-heading" className="text-lg font-semibold">
+            Request info
+          </h2>
+        </CardTitle>
+        <CardDescription id="request-info-coming-soon" className="text-xs">
+          Sending questions online is coming soon. Call the listing agent in the
+          meantime.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form aria-describedby="request-info-coming-soon">
+          <fieldset disabled className="flex flex-col gap-3">
+            <div className={FIELD}>
+              <Label htmlFor="request-info-name">Name</Label>
+              <Input
+                id="request-info-name"
+                name="name"
+                type="text"
+                autoComplete="name"
+                required
+              />
+            </div>
+            <div className={FIELD}>
+              <Label htmlFor="request-info-email">Email</Label>
+              <Input
+                id="request-info-email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+              />
+            </div>
+            <div className={FIELD}>
+              <Label htmlFor="request-info-phone">Phone (optional)</Label>
+              <Input
+                id="request-info-phone"
+                name="phone"
+                type="tel"
+                autoComplete="tel"
+              />
+            </div>
+            <div className={FIELD}>
+              <Label htmlFor="request-info-message">Message</Label>
+              <textarea
+                id="request-info-message"
+                name="message"
+                rows={4}
+                required
+                className={TEXTAREA}
+              />
+            </div>
+            <Button type="submit" size="lg">
+              Send
+            </Button>
+          </fieldset>
+        </form>
+      </CardContent>
+    </Card>
   );
 }

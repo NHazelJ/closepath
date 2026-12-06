@@ -7,7 +7,7 @@ export function ListingsSkeleton() {
         {Array.from({ length: 6 }, (_, i) => (
           <li
             key={i}
-            className="h-72 animate-pulse rounded-lg border border-zinc-200 bg-zinc-100"
+            className="h-72 animate-pulse rounded-xl border border-border bg-muted"
           />
         ))}
       </ul>
