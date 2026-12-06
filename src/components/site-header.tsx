@@ -79,9 +79,9 @@ async function Account() {
       <Link href={home.href} className={buttonVariants({ variant: "ghost" })}>
         {home.label}
       </Link>
-      <p className="flex max-w-40 flex-col text-right leading-tight">
-        <span className="truncate text-sm font-medium">{user.name}</span>
-        <span className="text-xs text-muted-foreground">
+      <p className="flex items-center gap-2 text-sm">
+        <span className="max-w-40 truncate font-medium">{user.name}</span>
+        <span className="border-l pl-2 text-muted-foreground">
           {ROLE_LABEL[user.role]}
         </span>
       </p>
