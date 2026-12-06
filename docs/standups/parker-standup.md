@@ -88,3 +88,25 @@ Plans for today's session: Fix #39 so claude-review.yml posts its C.L.E.A.R. rev
 
 Blockers: No blockers.
 ```
+
+Sender: Parker McKillop
+Sent at: 2026-12-04 14:58:19 PST
+
+```text
+Completed last session: Fixed #39 in four merged PRs: #40 allowed Read/Grep/Glob and turned on the full output; #41 moved gh pr comment from ask to allow in .claude/settings.json (the real cause: ask beats allow, and CI can't answer a prompt); #42 made the review post through a single-quoted heredoc, because --body "..." let the shell run backtick spans as commands on the runner; #43 turned the full output back off. The review now posts clean C.L.E.A.R. comments with 0 permission denials (PR #35 and PR #36), and #39's acceptance criterion is ticked. I also merged dev into PR #35 and PR #36 to pick up the fix; #36 needed its vitest.config.mts conflict resolved (the .test.tsx pattern moved into the unit project) and a Prettier commit on page.tsx.
+
+Plans for today's session: Continue #39: no acceptance criteria are left unchecked and the issue is closed, so #39 is done.
+
+Blockers: No blockers.
+```
+
+Sender: Parker McKillop
+Sent at: 2026-12-05 10:52:03 PST
+
+```text
+Completed last session: Merged Najib's PR #35 (Stop hook, #32) and PR #36 (home page, #29) into dev after the #39 review fix, so #29 and #32 are closed and the database (#10) and CI review are all on dev.
+
+Plans for today's session: Build #11 sign-in and roles with Better Auth: I define the shared interfaces (Zod schemas, getCurrentUser/requireRole, action signatures, protected routes) and commit the red tests, then two subagents work in parallel, each in its own git worktree and branch: one builds the backend (Better Auth config, DB-backed rate limit, proxy.ts, seeded demo passwords, auth logging) and the other the frontend (shadcn sign-in/sign-up pages). I merge both worktree branches back for the PR, so the split shows in its history.
+
+Blockers: No blockers. Najib, #11 is the last thing blocking #12, #13 and #15; I'll post when it's on dev.
+```
