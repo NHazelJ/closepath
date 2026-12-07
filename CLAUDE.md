@@ -167,7 +167,7 @@ Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4 + shadcn/ui
 - **When the context gets long** (check `/context`), use `/compact` with a focus, for example `/compact keep the F5 plan and open TODOs`.
 - **To resume:** `claude --continue` picks up the last session; `claude --resume` picks a specific one.
 - **Save each session that is HW4/P3 evidence** with `/export` into `docs/session-logs/NN-topic.txt`, with personal emails removed.
-- **Use sub-agents for wide searches or reviews** so the main context stays small.
+- **Use sub-agents for wide searches or reviews** so the main context stays small. Before opening a PR that touches auth, the DAL, Server Actions or config, run the `security-reviewer` sub-agent on the branch.
 - Details: `docs/context-management.md`.
 
 ## Changelog
@@ -187,12 +187,14 @@ Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4 + shadcn/ui
 - **v3** (Dec 4): Claude Code hooks, skills and MCP servers (#16, #27, #31, #32).
   - **Hooks** (`.claude/hooks/`, registered in `.claude/settings.json`):
     - `PreToolUse` `slack-guard.mjs`: Slack MCP calls may only reach the #standup channel.
+    - `PreToolUse` `secret-guard.mjs` (v3.4): blocks reads of secret files (`.env*` except `.env.example`, keys, `id_*`, `.npmrc`, credentials): Read, Grep and Glob calls whose path names one, and Bash or PowerShell commands that run a reader (`cat`, `grep`, `sed`, `node`, `cp` ...) on one. Commands that only mention a secret file, such as a commit message, are allowed. Runs for subagents too.
     - `PreToolUse` `standup-git-guard.mjs`: syncs your standup file before a commit and blocks a push while it has uncommitted changes.
     - `SessionStart` / `SessionEnd` `standup-loop.mjs`: starts and stops the 20-minute standup sync.
     - `Stop` `stop-tests.mjs`: runs `npm test` when Claude ends a turn. Failing tests block the stop and send Claude the output; it skips when `stop_hook_active` is set, so it never loops, and when the latest commit is a TDD red commit (subject ends in `(red)`), whose tests are meant to fail.
   - **Skills** (`.claude/skills/`): `/standup` (v1 kept as `/standup-v1`) and `/report-bug` (v1 kept as `/report-bug-v1`).
   - **MCP servers** (`.mcp.json`): Slack (HTTP, OAuth) and GitHub (stdio, token from the `GITHUB_PERSONAL_ACCESS_TOKEN` env var).
-  - **Agents:** none yet. The security-reviewer agent has its own issue.
+  - **Agents:** none at v3; `security-reviewer` was added in v3.4.
 - **v3.1** (Dec 5): the `Stop` hook lets the turn end when the latest commit is a red commit (`... (red)`), so the TDD red step (docs/testing.md) no longer forces Claude to write the green code early (#11).
 - **v3.2** (Dec 5): sign-in and sign-up go through Better Auth's client instead of Server Actions, so the rate limit applies (#11). Added as an exception under the Server Actions rule.
 - **v3.3** (Dec 5): deploy setup and security headers (#12). Added the rules for `src/lib/security-headers.ts` (static CSP, ADR-14) and for deploys (`vercel.json` migrates, then builds, ADR-13).
+- **v3.4** (Dec 7): the `security-reviewer` sub-agent (`.claude/agents/security-reviewer.md`, #33). It reviews a diff range read-only against the OWASP table in docs/security.md and reports severity, `file:line` and a fix. Run it on PRs that touch auth, the DAL, Server Actions or config: "use the security-reviewer subagent on origin/dev...HEAD". Its Bash is limited to read-only git commands by `.claude/hooks/git-read-only.mjs`, declared in its frontmatter. It can't write files, so the session that runs it saves the report in `docs/security-reviews/`. Also added the `secret-guard.mjs` PreToolUse hook, so every session and subagent, the reviewer included, is kept away from secret files by a hook as well as by the deny rules and the sandbox.
