@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { LISTING_STATUSES_SEED, loadSeedListings } from "./listings";
+import { LISTING_STATUSES_SEED, loadSeedListings } from "../listings";
 
 const listings = loadSeedListings();
 
