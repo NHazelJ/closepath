@@ -46,7 +46,9 @@ describe("LeadFilters", () => {
 
     expect(id).toBeDefined();
     expect(html).toMatch(new RegExp(`id="${id}"[^>]*name="q"`));
-    expect(html).toMatch(/name="q"[^>]*maxlength="100"/i);
+    // Check the q input's own tag, in any attribute order.
+    const searchInput = html.match(/<input[^>]*\sname="q"[^>]*>/)?.[0] ?? "";
+    expect(searchInput).toMatch(/\smaxlength="100"/i);
   });
 
   it("F2-AC2 fills the fields from the current search", () => {
