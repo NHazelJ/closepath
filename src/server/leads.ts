@@ -12,11 +12,18 @@ import {
   scoreLead,
 } from "@/lib/domain/lead-scoring";
 import { type ActivityType, sortTimeline } from "@/lib/domain/lead-timeline";
-import { type CurrentUser, logSecurityEvent, requireRole } from "@/server/auth";
+import {
+  type CurrentUser,
+  ForbiddenError,
+  logSecurityEvent,
+  requireRole,
+  UnauthenticatedError,
+} from "@/server/auth";
 import { db } from "@/server/db";
 
 /**
- * F2 lead CRM reads (ADR-4). Every function checks the role first, then ownership with
+ * F2 lead CRM data access (ADR-4): the reads for the lead pages and the writes behind
+ * the lead actions. Every function checks the role first, then ownership with
  * canAccessLead (F2-AC1). Scores are computed on read with the current time (F2-AC5).
  * User-specific, so never cached (ADR-11).
  */
@@ -25,10 +32,10 @@ import { db } from "@/server/db";
 // Access
 // ---------------------------------------------------------------------------
 
-export type LeadViewerContext = { user: CurrentUser; viewer: LeadViewer };
+type LeadViewerContext = { user: CurrentUser; viewer: LeadViewer };
 
 /** The signed-in agent or broker, with their agent profile id. Throws for anyone else. */
-export async function currentLeadViewer(): Promise<LeadViewerContext> {
+async function currentLeadViewer(): Promise<LeadViewerContext> {
   const user = await requireRole("AGENT", "BROKER");
   const profile =
     user.role === "AGENT"
@@ -57,7 +64,7 @@ function logLeadDenied({ user }: LeadViewerContext, leadId: string): void {
  * The lead if the viewer may change it, else null. Someone else's lead looks the same as
  * a missing one, so a guessed id reveals nothing; the denial is logged (A09).
  */
-export async function findAccessibleLead(
+async function findAccessibleLead(
   context: LeadViewerContext,
   leadId: string,
 ): Promise<{ id: string; status: LeadStatus; agentId: string } | null> {
@@ -137,6 +144,11 @@ function byScore(a: LeadListItem, b: LeadListItem): number {
   );
 }
 
+/**
+ * Loads every lead the viewer can see, with what scoring needs, then scores, filters and
+ * sorts in memory: the score depends on `now`, so the database can't sort by it. Fine for
+ * one small brokerage; with thousands of leads this would need a stored score or paging.
+ */
 export async function listLeads(search: LeadSearch): Promise<LeadList> {
   const { viewer } = await currentLeadViewer();
   const showAgent = viewer.role === "BROKER";
@@ -277,4 +289,125 @@ export async function getLeadDetail(
       })),
     ),
   };
+}
+
+// ---------------------------------------------------------------------------
+// F2-AC4 writes: notes, calls and status changes
+// ---------------------------------------------------------------------------
+
+/** Why a write was refused; the Server Action turns this into a message. */
+export type LeadWriteRefusal =
+  "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "SAME_STATUS" | "CHANGED";
+
+export type LeadWriteResult =
+  { ok: true; activityId: string } | { ok: false; reason: LeadWriteRefusal };
+
+type WriteAccess =
+  | {
+      ok: true;
+      context: LeadViewerContext;
+      lead: { id: string; status: LeadStatus };
+    }
+  | { ok: false; reason: LeadWriteRefusal };
+
+/** The role check, then the owner check (F2-AC1). Fails closed on any other error. */
+async function authorizeLeadWrite(leadId: string): Promise<WriteAccess> {
+  let context: LeadViewerContext;
+  try {
+    context = await currentLeadViewer();
+  } catch (error) {
+    if (error instanceof UnauthenticatedError) {
+      return { ok: false, reason: "UNAUTHENTICATED" };
+    }
+    if (error instanceof ForbiddenError) {
+      return { ok: false, reason: "FORBIDDEN" };
+    }
+    throw error;
+  }
+  const lead = await findAccessibleLead(context, leadId);
+  if (lead === null) return { ok: false, reason: "NOT_FOUND" };
+  return { ok: true, context, lead };
+}
+
+/** Adds a NOTE to the timeline, by the signed-in user, now. */
+export async function addLeadNote(
+  leadId: string,
+  body: string,
+): Promise<LeadWriteResult> {
+  const access = await authorizeLeadWrite(leadId);
+  if (!access.ok) return access;
+
+  const activity = await db.leadActivity.create({
+    data: {
+      leadId: access.lead.id,
+      type: "NOTE",
+      body,
+      authorId: access.context.user.id,
+      createdAt: new Date(),
+    },
+    select: { id: true },
+  });
+  return { ok: true, activityId: activity.id };
+}
+
+/** Adds a CALL and marks the lead contacted now. Only a call counts as contact (F2-AC7). */
+export async function logLeadCall(
+  leadId: string,
+  body: string | undefined,
+): Promise<LeadWriteResult> {
+  const access = await authorizeLeadWrite(leadId);
+  if (!access.ok) return access;
+
+  const now = new Date();
+  const [activity] = await db.$transaction([
+    db.leadActivity.create({
+      data: {
+        leadId: access.lead.id,
+        type: "CALL",
+        body: body ?? null,
+        authorId: access.context.user.id,
+        createdAt: now,
+      },
+      select: { id: true },
+    }),
+    db.lead.update({
+      where: { id: access.lead.id },
+      data: { lastContactedAt: now },
+      select: { id: true },
+    }),
+  ]);
+  return { ok: true, activityId: activity.id };
+}
+
+/** Changes the status and records "OLD → NEW". Never counts as contact. */
+export async function changeLeadStatus(
+  leadId: string,
+  to: LeadStatus,
+): Promise<LeadWriteResult> {
+  const access = await authorizeLeadWrite(leadId);
+  if (!access.ok) return access;
+
+  const from = access.lead.status;
+  if (from === to) return { ok: false, reason: "SAME_STATUS" };
+
+  const activity = await db.$transaction(async (tx) => {
+    // Only if the status is still what we read, so two changes at once can't both log.
+    const { count } = await tx.lead.updateMany({
+      where: { id: access.lead.id, status: from },
+      data: { status: to },
+    });
+    if (count === 0) return null;
+    return tx.leadActivity.create({
+      data: {
+        leadId: access.lead.id,
+        type: "STATUS_CHANGE",
+        body: `${from} → ${to}`,
+        authorId: access.context.user.id,
+        createdAt: new Date(),
+      },
+      select: { id: true },
+    });
+  });
+  if (activity === null) return { ok: false, reason: "CHANGED" };
+  return { ok: true, activityId: activity.id };
 }
