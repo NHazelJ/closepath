@@ -71,7 +71,7 @@ Where each gate runs (issue #9):
 
 - **Order:** deny wins over ask, and ask wins over allow.
 - **Both shells:** every shell rule is listed for Bash and for PowerShell, because Claude Code on Windows can use either.
-- **Limits:** the `.env` deny rules also cover `cat`, `head` and similar shell commands, but not a script that opens the file itself. A PreToolUse hook (Project 3 hooks item) will close that gap.
+- **Limits:** the `.env` deny rules also cover `cat`, `head` and similar shell commands, but not a script that opens the file itself. The `secret-guard.mjs` PreToolUse hook (#33) adds a third layer: it blocks Read, Grep and Glob calls on secret files, and shell commands that run a reader on one (a command that only mentions a secret file, like a commit message, is allowed), for the main session and every subagent. `.env.example` stays allowed.
 - **Sandbox:** `sandbox.enabled` is on. On macOS, Linux and WSL2, every command not in `excludedCommands` runs in an OS sandbox. It can only write inside the project, can't read the denied files, and must ask before reaching a new network host. npm, npx, git remote commands, `gh` and Vercel are excluded, because they need the network, the npm cache or the database. Native Windows has no sandbox yet: Claude Code prints "Sandbox disabled" at startup, and the permission rules are the guard.
 - **Personal overrides** go in `.claude/settings.local.json`, which is git-ignored. Don't loosen the shared file to get past a prompt.
 - **Tested (Nov 18):**
