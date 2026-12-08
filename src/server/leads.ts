@@ -4,6 +4,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { buildCallList } from "@/lib/domain/call-list";
 import { canAccessLead, type LeadViewer } from "@/lib/domain/lead-access";
 import { filterLeads, type LeadSearch } from "@/lib/domain/lead-list";
+import { findLeadToMerge } from "@/lib/domain/lead-merge";
 import { toScoreInput } from "@/lib/domain/lead-score-input";
 import {
   type LeadStatus,
@@ -12,6 +13,7 @@ import {
   scoreLead,
 } from "@/lib/domain/lead-scoring";
 import { type ActivityType, sortTimeline } from "@/lib/domain/lead-timeline";
+import type { RequestInfoInput } from "@/lib/validation/leads";
 import {
   type CurrentUser,
   ForbiddenError,
@@ -410,4 +412,86 @@ export async function changeLeadStatus(
   });
   if (activity === null) return { ok: false, reason: "CHANGED" };
   return { ok: true, activityId: activity.id };
+}
+
+// ---------------------------------------------------------------------------
+// F1-AC8 and F1-AC9 public writes: the listing page's "Request info" form
+// ---------------------------------------------------------------------------
+
+export type InquiryResult =
+  | { ok: true; leadId: string; merged: boolean }
+  | { ok: false; reason: "LISTING_NOT_FOUND" };
+
+/**
+ * Records a "Request info" from a visitor. Public: no session, so the only inputs are the
+ * validated form fields; the agent, source and buyer are decided here, never by the form.
+ *
+ * - F1-AC9: an email that asked within 24 hours (any listing) gets an INQUIRY added to
+ *   that lead.
+ * - F1-AC8: otherwise a new WEBSITE lead, assigned to the listing's agent until F4 routing
+ *   exists, linked to the homebuyer account with that email if there is one (F2-AC5).
+ *
+ * The timeline entry names the listing, since a merged lead can ask about several.
+ */
+export async function createInquiry(
+  input: RequestInfoInput,
+): Promise<InquiryResult> {
+  const now = new Date();
+  const listing = await db.listing.findFirst({
+    where: { id: input.listingId, status: "ACTIVE" },
+    select: { id: true, address: true, agentId: true },
+  });
+  if (listing === null) return { ok: false, reason: "LISTING_NOT_FOUND" };
+
+  const body = `About ${listing.address}: ${input.message}`;
+  const sameEmail = { equals: input.email, mode: "insensitive" } as const;
+
+  const candidates = await db.lead.findMany({
+    where: { email: sameEmail },
+    select: {
+      id: true,
+      email: true,
+      activities: {
+        where: { type: "INQUIRY" },
+        orderBy: { createdAt: "desc" },
+        take: 1,
+        select: { createdAt: true },
+      },
+    },
+  });
+  const mergeId = findLeadToMerge(
+    candidates.map((lead) => ({
+      id: lead.id,
+      email: lead.email,
+      lastInquiryAt: lead.activities[0]?.createdAt ?? null,
+    })),
+    input.email,
+    now,
+  );
+  if (mergeId !== null) {
+    await db.leadActivity.create({
+      data: { leadId: mergeId, type: "INQUIRY", body, createdAt: now },
+      select: { id: true },
+    });
+    return { ok: true, leadId: mergeId, merged: true };
+  }
+
+  const buyer = await db.user.findFirst({
+    where: { email: sameEmail, role: "HOMEBUYER" },
+    select: { id: true },
+  });
+  const lead = await db.lead.create({
+    data: {
+      name: input.name,
+      email: input.email,
+      phone: input.phone ?? null,
+      source: "WEBSITE",
+      listingId: listing.id,
+      agentId: listing.agentId,
+      buyerId: buyer?.id ?? null,
+      activities: { create: { type: "INQUIRY", body, createdAt: now } },
+    },
+    select: { id: true },
+  });
+  return { ok: true, leadId: lead.id, merged: false };
 }
