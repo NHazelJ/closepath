@@ -4,8 +4,8 @@ import { auth } from "@/server/auth";
 import { db } from "@/server/db";
 import { resetTables } from "@/server/test-utils/reset-db";
 
-import { DEMO_PASSWORD, seed, SEED_COUNTS } from "./seed";
-import { loadSeedListings } from "./seed/listings";
+import { DEMO_PASSWORD, seed, SEED_COUNTS } from "../seed";
+import { loadSeedListings } from "../seed/listings";
 
 describe("prisma/seed.ts (ADR-8)", () => {
   beforeAll(async () => {

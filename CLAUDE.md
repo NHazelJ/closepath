@@ -98,7 +98,7 @@ Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4 + shadcn/ui
   - **Red:** commit the failing test (`test(scope): F2-AC5 ... (red)`).
   - **Green:** commit the minimal code (`feat(scope): F2-AC5 ... (green)`).
   - **Refactor:** commit the cleanup (`refactor(scope): ...`).
-- **Test names start with the AC ID.** Unit tests sit next to the code (`*.test.ts`). Integration tests use a real database (`*.int.test.ts`). E2E tests live in `e2e/*.spec.ts`.
+- **Test names start with the AC ID.** Tests live in a `__tests__/` folder beside the code they cover (`src/lib/domain/__tests__/lead-scoring.test.ts` tests `src/lib/domain/lead-scoring.ts`); unit tests are `*.test.ts`. Integration tests use a real database (`*.int.test.ts`). E2E tests live in `e2e/*.spec.ts`.
 - **Don't game the tests:**
   - Never change or delete a test to make it pass.
   - Never skip tests.
@@ -199,3 +199,4 @@ Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4 + shadcn/ui
 - **v3.2** (Dec 5): sign-in and sign-up go through Better Auth's client instead of Server Actions, so the rate limit applies (#11). Added as an exception under the Server Actions rule.
 - **v3.3** (Dec 5): deploy setup and security headers (#12). Added the rules for `src/lib/security-headers.ts` (static CSP, ADR-14) and for deploys (`vercel.json` migrates, then builds, ADR-13).
 - **v3.4** (Dec 7): the `security-reviewer` sub-agent (`.claude/agents/security-reviewer.md`, #33). It reviews a diff range read-only against the OWASP table in docs/security.md and reports severity, `file:line` and a fix. Run it on PRs that touch auth, the DAL, Server Actions or config: "use the security-reviewer subagent on origin/dev...HEAD". Its Bash is limited to read-only git commands by `.claude/hooks/git-read-only.mjs`, declared in its frontmatter. It can't write files, so the session that runs it saves the report in `docs/security-reviews/`. Also added the `secret-guard.mjs` PreToolUse hook, so every session and subagent, the reviewer included, is kept away from secret files by a hook as well as by the deny rules and the sandbox.
+- **v3.5** (Dec 7): tests moved from beside their source file into a `__tests__/` folder beside it (for example `src/lib/domain/__tests__/`). The Vitest globs already match any depth, so no config changed. Updated docs/testing.md and the SPEC.md file table.

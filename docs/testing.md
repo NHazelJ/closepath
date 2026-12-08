@@ -10,14 +10,16 @@
 
 ## Test pyramid
 
-| Level          | Tool                       | What it covers                                                                                        | File pattern                       | Runs                                            |
-| -------------- | -------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------- | ----------------------------------------------- |
-| Unit           | Vitest                     | Pure domain rules in `src/lib/domain`, Zod schemas, small utils                                       | `*.test.ts` next to the source     | Every commit and PR                             |
-| Component      | Vitest + Testing Library   | Client components: forms, filters, error and empty states                                             | `*.test.tsx` next to the component | Every PR                                        |
-| Integration    | Vitest + real Postgres     | DAL functions and Server Actions: auth and role checks, Prisma queries, transactions (double-booking) | `*.int.test.ts`                    | Every PR (CI uses a Postgres service container) |
-| End-to-end     | Playwright                 | Whole user flows in a real browser against `next build` + `next start`                                | `e2e/*.spec.ts`                    | Every PR                                        |
-| Property-based | fast-check (inside Vitest) | Invariants that must hold for any input                                                               | `*.property.test.ts`               | Every PR                                        |
-| Mutation       | Stryker                    | How well the unit tests catch bugs in `src/lib/domain`                                                | `stryker.config.mjs`               | Manually, and once per sprint                   |
+| Level          | Tool                       | What it covers                                                                                        | File pattern           | Runs                                            |
+| -------------- | -------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------- | ----------------------------------------------- |
+| Unit           | Vitest                     | Pure domain rules in `src/lib/domain`, Zod schemas, small utils                                       | `__tests__/*.test.ts`  | Every commit and PR                             |
+| Component      | Vitest + Testing Library   | Client components: forms, filters, error and empty states                                             | `__tests__/*.test.tsx` | Every PR                                        |
+| Integration    | Vitest + real Postgres     | DAL functions and Server Actions: auth and role checks, Prisma queries, transactions (double-booking) | `*.int.test.ts`        | Every PR (CI uses a Postgres service container) |
+| End-to-end     | Playwright                 | Whole user flows in a real browser against `next build` + `next start`                                | `e2e/*.spec.ts`        | Every PR                                        |
+| Property-based | fast-check (inside Vitest) | Invariants that must hold for any input                                                               | `*.property.test.ts`   | Every PR                                        |
+| Mutation       | Stryker                    | How well the unit tests catch bugs in `src/lib/domain`                                                | `stryker.config.mjs`   | Manually, and once per sprint                   |
+
+**Where test files live:** in a `__tests__/` folder beside the code they test, for example `src/lib/domain/__tests__/lead-scoring.test.ts` for `src/lib/domain/lead-scoring.ts`, and `prisma/__tests__/seed.int.test.ts` for `prisma/seed.ts`. Tests import the code under `src/` through the `@/` alias. The Vitest globs (`src/**/*.test.ts` and so on) find them at any depth. Under `src/app/`, the leading underscore makes `__tests__` a private folder, so Next.js never turns it into a route.
 
 ## The TDD loop and commit convention
 

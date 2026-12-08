@@ -67,15 +67,15 @@ Smaller rules decided while writing the spec:
 
 ## 4. Files
 
-| File                                           | What it holds                                                                             |
-| ---------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `src/lib/domain/lead-scoring.ts`               | Types, `scoreLead()`, `scoreBand()` (F2-AC5, F2-AC6, F2-AC8)                              |
-| `src/lib/domain/lead-scoring.test.ts`          | Example tests for F2-AC5, F2-AC6 and the clock-independence test for F2-AC8               |
-| `src/lib/domain/lead-scoring.property.test.ts` | fast-check property tests for F2-AC8 (and "more activity never lowers the score", F2-AC5) |
-| `src/lib/domain/call-list.ts`                  | `isContactedToday()`, `buildCallList()` (F2-AC7)                                          |
-| `src/lib/domain/call-list.test.ts`             | Example tests for F2-AC7                                                                  |
-| `src/lib/domain/call-list.scenario.test.ts`    | The end-to-end scenario in section 11 (F2-AC5 to F2-AC7 together)                         |
-| `package.json`, `package-lock.json`            | `fast-check@4` as a dev dependency (section 9, step 2)                                    |
+| File                                                     | What it holds                                                                             |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `src/lib/domain/lead-scoring.ts`                         | Types, `scoreLead()`, `scoreBand()` (F2-AC5, F2-AC6, F2-AC8)                              |
+| `src/lib/domain/__tests__/lead-scoring.test.ts`          | Example tests for F2-AC5, F2-AC6 and the clock-independence test for F2-AC8               |
+| `src/lib/domain/__tests__/lead-scoring.property.test.ts` | fast-check property tests for F2-AC8 (and "more activity never lowers the score", F2-AC5) |
+| `src/lib/domain/call-list.ts`                            | `isContactedToday()`, `buildCallList()` (F2-AC7)                                          |
+| `src/lib/domain/__tests__/call-list.test.ts`             | Example tests for F2-AC7                                                                  |
+| `src/lib/domain/__tests__/call-list.scenario.test.ts`    | The end-to-end scenario in section 11 (F2-AC5 to F2-AC7 together)                         |
+| `package.json`, `package-lock.json`                      | `fast-check@4` as a dev dependency (section 9, step 2)                                    |
 
 No other files change, apart from docs and session logs.
 
@@ -312,7 +312,7 @@ Arbitraries: `status` from `LEAD_STATUSES`; `phone` from `fc.option(fc.string(),
 
 There is no UI yet, so the proof is a scenario test that runs `scoreLead`, `scoreBand` and `buildCallList` together on one agent's morning: 12 fictional leads at `NOW = 2026-11-19T18:00:00.000Z` (10:00am Thursday in LA, standard time).
 
-### The scenario (`src/lib/domain/call-list.scenario.test.ts`)
+### The scenario (`src/lib/domain/__tests__/call-list.scenario.test.ts`)
 
 Ages are measured back from `NOW` ("3d" means `ago(3 * DAY)`). `createdAt` equals the oldest inquiry.
 
