@@ -1,6 +1,8 @@
 import { SCORE_BAND_LABELS } from "@/components/leads/labels";
+import { Badge } from "@/components/ui/badge";
 import type { ScoreBand } from "@/lib/domain/lead-scoring";
 
+/** Band colors on top of the shadcn Badge; the theme has no hot, warm or cold tokens. */
 const BAND_CLASSES: Record<ScoreBand, string> = {
   HOT: "bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-100",
   WARM: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-100",
@@ -10,11 +12,7 @@ const BAND_CLASSES: Record<ScoreBand, string> = {
 /** F2-AC6: the band in words, with color only as a hint. */
 export function BandBadge({ band }: { band: ScoreBand }) {
   return (
-    <span
-      className={`inline-flex rounded-md px-2 py-0.5 text-xs font-medium ${BAND_CLASSES[band]}`}
-    >
-      {SCORE_BAND_LABELS[band]}
-    </span>
+    <Badge className={BAND_CLASSES[band]}>{SCORE_BAND_LABELS[band]}</Badge>
   );
 }
 

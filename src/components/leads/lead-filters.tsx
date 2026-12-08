@@ -3,12 +3,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { NativeSelect } from "@/components/ui/native-select";
 import type { LeadSearch } from "@/lib/domain/lead-list";
 import { LEAD_STATUSES } from "@/lib/domain/lead-scoring";
-
-/** A native select styled like the shadcn Input (dev has no shadcn Select). */
-const SELECT =
-  "h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 text-base transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm dark:bg-input/30";
 
 /**
  * F2-AC2: status filter and name or email search. A plain GET form, so the filters live
@@ -27,11 +24,11 @@ export function LeadFilters({ search }: { search: LeadSearch }) {
           <div className="flex flex-col gap-2">
             <Label htmlFor="lead-filter-status">Status</Label>
             {/* "All statuses" is first, so the browser selects it when no status is set. */}
-            <select
+            <NativeSelect
               id="lead-filter-status"
               name="status"
               defaultValue={search.status}
-              className={SELECT}
+              className="w-full"
             >
               <option value="">All statuses</option>
               {LEAD_STATUSES.map((status) => (
@@ -39,7 +36,7 @@ export function LeadFilters({ search }: { search: LeadSearch }) {
                   {LEAD_STATUS_LABELS[status]}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </div>
           <div className="flex flex-col gap-2">
             <Label htmlFor="lead-filter-q">Search name or email</Label>

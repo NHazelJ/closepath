@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import { LEAD_STATUS_LABELS } from "@/components/leads/labels";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Textarea } from "@/components/ui/textarea";
 import { LEAD_STATUSES, type LeadStatus } from "@/lib/domain/lead-scoring";
 import type { LeadActionResult } from "@/server/actions/leads";
 
@@ -27,12 +29,6 @@ export type LeadActionsViewProps = {
 
 const NOTE_MAX_LENGTH = 2_000;
 
-/** Native controls styled like the shadcn Input (dev has no shadcn Textarea or Select). */
-const CONTROL =
-  "w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 text-base transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30";
-const TEXTAREA = `${CONTROL} py-2`;
-const SELECT = `${CONTROL} h-8`;
-
 const errorOf = (form: LeadActionForm) =>
   form.state !== null && !form.state.ok ? form.state.error : null;
 
@@ -51,7 +47,7 @@ export function LeadActionsView({
       <form action={note.action} className="flex flex-col gap-2">
         <input type="hidden" name="leadId" value={leadId} />
         <Label htmlFor="note-body">Note</Label>
-        <textarea
+        <Textarea
           id="note-body"
           name="body"
           rows={3}
@@ -59,7 +55,6 @@ export function LeadActionsView({
           maxLength={NOTE_MAX_LENGTH}
           aria-invalid={noteError !== null ? true : undefined}
           aria-describedby={noteError !== null ? "note-error" : undefined}
-          className={TEXTAREA}
         />
         <FormMessage id="note-error" form={note} />
         <SubmitButton pending={note.pending}>Add note</SubmitButton>
@@ -68,14 +63,13 @@ export function LeadActionsView({
       <form action={call.action} className="flex flex-col gap-2">
         <input type="hidden" name="leadId" value={leadId} />
         <Label htmlFor="call-body">Call notes (optional)</Label>
-        <textarea
+        <Textarea
           id="call-body"
           name="body"
           rows={2}
           maxLength={NOTE_MAX_LENGTH}
           aria-invalid={callError !== null ? true : undefined}
           aria-describedby={callError !== null ? "call-error" : undefined}
-          className={TEXTAREA}
         />
         <FormMessage id="call-error" form={call} />
         <SubmitButton pending={call.pending}>Log call</SubmitButton>
@@ -84,20 +78,20 @@ export function LeadActionsView({
       <form action={statusChange.action} className="flex flex-col gap-2">
         <input type="hidden" name="leadId" value={leadId} />
         <Label htmlFor="lead-status">Status</Label>
-        <select
+        <NativeSelect
           id="lead-status"
           name="status"
           defaultValue={status}
           aria-invalid={statusError !== null ? true : undefined}
           aria-describedby={statusError !== null ? "status-error" : undefined}
-          className={SELECT}
+          className="w-full"
         >
           {LEAD_STATUSES.map((option) => (
             <option key={option} value={option}>
               {LEAD_STATUS_LABELS[option]}
             </option>
           ))}
-        </select>
+        </NativeSelect>
         <FormMessage id="status-error" form={statusChange} />
         <SubmitButton pending={statusChange.pending}>
           Change status

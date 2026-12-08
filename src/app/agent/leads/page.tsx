@@ -6,6 +6,7 @@ import { leadAccessFallback } from "@/components/leads/lead-access-fallback";
 import { LeadFilters } from "@/components/leads/lead-filters";
 import { LeadsSkeleton } from "@/components/leads/lead-skeletons";
 import { LeadTable } from "@/components/leads/lead-table";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { parseLeadSearchParams } from "@/lib/validation/leads";
 import { type LeadList, listLeads } from "@/server/leads";
 
@@ -49,14 +50,15 @@ async function LeadsContent({
         <LeadFilters search={search} />
         {warnings.length > 0 ? (
           // F2-AC2 like F1-AC5: bad filters are ignored, and this says why. Plain text.
-          <ul
-            role="status"
-            className="list-inside list-disc rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900"
-          >
-            {warnings.map((warning) => (
-              <li key={warning}>{warning}</li>
-            ))}
-          </ul>
+          <Alert role="status">
+            <AlertDescription>
+              <ul className="list-inside list-disc">
+                {warnings.map((warning) => (
+                  <li key={warning}>{warning}</li>
+                ))}
+              </ul>
+            </AlertDescription>
+          </Alert>
         ) : null}
         <LeadTable
           leads={list.leads}
