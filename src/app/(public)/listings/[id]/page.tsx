@@ -5,6 +5,7 @@ import { Suspense } from "react";
 
 import { ListingDetailSkeleton } from "@/components/listings/listing-detail-skeleton";
 import { ListingDetailView } from "@/components/listings/listing-detail";
+import { RequestInfoPanel } from "@/components/listings/request-info-panel";
 import { getListingDetail } from "@/server/listings";
 
 export const metadata: Metadata = {
@@ -33,5 +34,10 @@ async function ListingContent({
   const { id } = await params;
   const listing = await getListingDetail(id);
   if (listing === null) notFound();
-  return <ListingDetailView listing={listing} />;
+  return (
+    <ListingDetailView
+      listing={listing}
+      requestInfoForm={<RequestInfoPanel listingId={listing.id} />}
+    />
+  );
 }

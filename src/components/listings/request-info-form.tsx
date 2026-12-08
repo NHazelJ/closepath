@@ -1,3 +1,4 @@
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -8,17 +9,32 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import type {
+  RequestInfoField,
+  RequestInfoResult,
+} from "@/server/actions/leads";
+
+export type RequestInfoFormViewProps = {
+  listingId: string;
+  state: RequestInfoResult | null;
+  pending: boolean;
+  action: (formData: FormData) => void;
+};
 
 const FIELD = "flex flex-col gap-2";
-/** A native textarea styled like the shadcn Input (dev has no shadcn Textarea). */
-const TEXTAREA =
-  "w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-2 text-base transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 md:text-sm dark:bg-input/30";
 
 /**
- * F1-AC6: the "Request info" form, shown but not wired up. F1-AC8 adds the
- * Server Action. Until then the fieldset is disabled, so it cannot submit.
+ * F1-AC8 to F1-AC10: the "Request info" form. A pure view, so it can be tested without a
+ * browser; RequestInfoPanel (request-info-panel.tsx) wires it to the Server Action.
+ * Everything typed is shown as plain text: React escapes it (F1-AC10).
  */
-export function RequestInfoForm() {
+export function RequestInfoFormView({
+  listingId,
+  state,
+  pending,
+  action,
+}: RequestInfoFormViewProps) {
   return (
     <Card role="region" aria-labelledby="request-info-heading">
       <CardHeader>
@@ -27,59 +43,117 @@ export function RequestInfoForm() {
             Request info
           </h2>
         </CardTitle>
-        <CardDescription id="request-info-coming-soon" className="text-xs">
-          Sending questions online is coming soon. Call the listing agent in the
-          meantime.
+        <CardDescription className="text-xs">
+          Ask the listing agent a question. They usually reply within a day.
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form aria-describedby="request-info-coming-soon">
-          <fieldset disabled className="flex flex-col gap-3">
-            <div className={FIELD}>
-              <Label htmlFor="request-info-name">Name</Label>
-              <Input
-                id="request-info-name"
-                name="name"
-                type="text"
-                autoComplete="name"
-                required
-              />
-            </div>
-            <div className={FIELD}>
-              <Label htmlFor="request-info-email">Email</Label>
-              <Input
-                id="request-info-email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                required
-              />
-            </div>
-            <div className={FIELD}>
-              <Label htmlFor="request-info-phone">Phone (optional)</Label>
-              <Input
-                id="request-info-phone"
-                name="phone"
-                type="tel"
-                autoComplete="tel"
-              />
-            </div>
-            <div className={FIELD}>
-              <Label htmlFor="request-info-message">Message</Label>
-              <textarea
-                id="request-info-message"
-                name="message"
-                rows={4}
-                required
-                className={TEXTAREA}
-              />
-            </div>
-            <Button type="submit" size="lg">
-              Send
-            </Button>
-          </fieldset>
-        </form>
+        {state?.ok ? (
+          // The same message whether or not it joined an earlier request (F1-AC9), so
+          // the page never reveals that an email has asked before.
+          <p role="status" className="text-sm">
+            Thanks, your message was sent. The agent will be in touch soon.
+          </p>
+        ) : (
+          <RequestInfoFields
+            listingId={listingId}
+            state={state}
+            pending={pending}
+            action={action}
+          />
+        )}
       </CardContent>
     </Card>
+  );
+}
+
+function RequestInfoFields({
+  listingId,
+  state,
+  pending,
+  action,
+}: RequestInfoFormViewProps) {
+  const failed = state !== null && !state.ok ? state : null;
+  const fieldProps = (name: RequestInfoField) => {
+    const id = `request-info-${name}`;
+    const invalid = failed?.fieldErrors?.[name] !== undefined;
+    return {
+      id,
+      name,
+      defaultValue: failed?.values?.[name],
+      ...(invalid
+        ? { "aria-invalid": true, "aria-describedby": `${id}-error` }
+        : {}),
+    };
+  };
+
+  return (
+    <form action={action} className="flex flex-col gap-3" noValidate>
+      <input type="hidden" name="listingId" value={listingId} />
+      {failed ? (
+        <Alert variant="destructive">
+          <AlertDescription role="alert">{failed.error}</AlertDescription>
+        </Alert>
+      ) : null}
+      <div className={FIELD}>
+        <Label htmlFor="request-info-name">Name</Label>
+        <Input
+          {...fieldProps("name")}
+          type="text"
+          autoComplete="name"
+          maxLength={100}
+          required
+        />
+        <FieldError name="name" errors={failed?.fieldErrors?.name} />
+      </div>
+      <div className={FIELD}>
+        <Label htmlFor="request-info-email">Email</Label>
+        <Input
+          {...fieldProps("email")}
+          type="email"
+          autoComplete="email"
+          required
+        />
+        <FieldError name="email" errors={failed?.fieldErrors?.email} />
+      </div>
+      <div className={FIELD}>
+        <Label htmlFor="request-info-phone">Phone (optional)</Label>
+        <Input
+          {...fieldProps("phone")}
+          type="tel"
+          autoComplete="tel"
+          maxLength={30}
+        />
+        <FieldError name="phone" errors={failed?.fieldErrors?.phone} />
+      </div>
+      <div className={FIELD}>
+        <Label htmlFor="request-info-message">Message</Label>
+        <Textarea
+          {...fieldProps("message")}
+          rows={4}
+          maxLength={2000}
+          required
+        />
+        <FieldError name="message" errors={failed?.fieldErrors?.message} />
+      </div>
+      <Button type="submit" size="lg" disabled={pending}>
+        {pending ? "Sending…" : "Send"}
+      </Button>
+    </form>
+  );
+}
+
+function FieldError({
+  name,
+  errors,
+}: {
+  name: RequestInfoField;
+  errors: string[] | undefined;
+}) {
+  if (errors === undefined || errors.length === 0) return null;
+  return (
+    <p id={`request-info-${name}-error`} className="text-sm text-destructive">
+      {errors[0]}
+    </p>
   );
 }
