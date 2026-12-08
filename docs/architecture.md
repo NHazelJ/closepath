@@ -107,6 +107,15 @@ flowchart LR
 
 **ADR-14: A static Content-Security-Policy, not a nonce-based one (Dec 5, #12).** Nonces need a fresh value on every request, which forces dynamic rendering and turns off Partial Prerendering (ADR-11). So the CSP is a fixed header that allows `'unsafe-inline'` scripts and styles. Details and the reasoning are in [security.md](security.md#security-headers).
 
+**ADR-15: "Request info" leads go to the listing's agent until F4 routing exists (Dec 8, #14).** F1-AC8 needs an agent for every new lead, and F4 routing (#18) isn't built yet. `createInquiry` in `src/server/leads.ts` assigns the lead to the agent of the listing the visitor asked about. It is the one place F4 will change. A repeat request from the same email within 24 hours, about any listing, is added to the existing lead (F1-AC9, the pure rule in `src/lib/domain/lead-merge.ts`), so it stays with that lead's agent. The confirmation is the same either way, so the page never reveals that an email has asked before.
+
+**ADR-16: The "Request info" form has its own per-IP rate limit, in our own table (Dec 8, #14).**
+
+- **What:** 5 requests per 10 minutes per IP, a fixed window (`REQUEST_INFO_RATE_LIMIT` and the pure `decideRateLimit` in `src/lib/domain/rate-limit.ts`). `checkFormRateLimit` in `src/server/rate-limit.ts` keeps the counter in the `FormRateLimit` table and saves it with a compare-and-swap, so two requests at once can't both take the last slot. The Server Action checks it after Zod validation, so invalid submissions don't count. The IP is the first `x-forwarded-for` value, which Vercel's edge sets from the real connection.
+- **Why not Better Auth's limiter:** it only sees requests to `/api/auth`, never a Server Action.
+- **Why not Better Auth's `rateLimit` table:** its shape belongs to Better Auth and can change on an upgrade. Sharing it would hide a dependency on another library's storage, so we keep our own table.
+- **Trade-off:** people behind one IP (a campus, an office, mobile carrier NAT) share a counter. The limit is loose on purpose: a real buyer sends one or two requests. We chose this over honeypots or a second per-device limit to keep it simple; a per-device cookie is easy to drop, so it adds little.
+
 ## Data model
 
 The schema is `prisma/schema.prisma` (first migration: #10). The table below summarizes it.
@@ -139,6 +148,7 @@ erDiagram
 | `User`                                 | id, name, email, emailVerified, image?, role (`HOMEBUYER`, `AGENT`, `BROKER`)                                                                                                                                                           |
 | `Session` / `Account` / `Verification` | Better Auth's core tables, in its shape (ADR-3). `Account.password` holds the hash for email sign-in                                                                                                                                    |
 | `RateLimit`                            | key, count, lastRequest (epoch ms). Better Auth's sign-in and sign-up rate-limit counters, kept in the database so the limit holds across serverless instances (#11)                                                                    |
+| `FormRateLimit`                        | key (`<form>:<ip>`), count, windowStart. Our own per-IP counters for app forms, starting with "Request info" (ADR-16, #14). Kept apart from Better Auth's `RateLimit`                                                                   |
 | `AgentProfile`                         | userId, phone, active, lastAssignedAt (for round-robin)                                                                                                                                                                                 |
 | `Listing`                              | address, city, zip, price (whole dollars, int), beds, baths (half steps), sqft, yearBuilt, propertyType (`HOUSE`, `CONDO`, `TOWNHOUSE`, `MULTI_FAMILY`), description, status (`ACTIVE`, `PENDING`, `SOLD`), photos[], listedAt, agentId |
 | `Lead`                                 | name, email, phone?, status, source (`WEBSITE`, `MANUAL`), listingId?, agentId, buyerId? (the homebuyer account with the same email; scoring reads its saved homes and showings, F2-AC5), lastContactedAt?, unsubscribed                |
