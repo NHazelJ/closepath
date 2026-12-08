@@ -109,12 +109,17 @@ flowchart LR
 
 **ADR-15: "Request info" leads go to the listing's agent until F4 routing exists (Dec 8, #14).** F1-AC8 needs an agent for every new lead, and F4 routing (#18) isn't built yet. `createInquiry` in `src/server/leads.ts` assigns the lead to the agent of the listing the visitor asked about. It is the one place F4 will change. A repeat request from the same email within 24 hours, about any listing, is added to the existing lead (F1-AC9, the pure rule in `src/lib/domain/lead-merge.ts`), so it stays with that lead's agent. The confirmation is the same either way, so the page never reveals that an email has asked before.
 
+- **Duplicates under load:** `createInquiry` runs in a transaction under a per-email advisory lock, so a burst of requests from one email makes one lead.
+- **Known limitations (security review [#14](security-reviews/issue-14-request-info.md), accepted):** the email isn't verified. So anyone who knows the email of someone who asked in the last 24 hours can add a message to that person's lead, and a merge records the message but not the submitted name or phone (finding #1). `buyerId` links the homebuyer account with the same email (exact match), also unverified (#2). Today that only feeds the score. **Before the lead page shows a buyer's saved homes or showings, link `buyerId` only when the request comes from that buyer's own session.**
+
 **ADR-16: The "Request info" form has its own per-IP rate limit, in our own table (Dec 8, #14).**
 
-- **What:** 5 requests per 10 minutes per IP, a fixed window (`REQUEST_INFO_RATE_LIMIT` and the pure `decideRateLimit` in `src/lib/domain/rate-limit.ts`). `checkFormRateLimit` in `src/server/rate-limit.ts` keeps the counter in the `FormRateLimit` table and saves it with a compare-and-swap, so two requests at once can't both take the last slot. The Server Action checks it after Zod validation, so invalid submissions don't count. The IP is the first `x-forwarded-for` value, which Vercel's edge sets from the real connection.
+- **What:** 5 requests per 10 minutes per IP, a fixed window (`REQUEST_INFO_RATE_LIMIT` and the pure `decideRateLimit` in `src/lib/domain/rate-limit.ts`). `checkFormRateLimit` in `src/server/rate-limit.ts` keeps the counter in the `FormRateLimit` table, reading and saving it under a per-key advisory lock (`lockForTransaction` in `src/server/db.ts`), so simultaneous requests are counted one at a time. A refusal logs `form.rate_limited` with the form and IP, never what was sent. The Server Action checks it after Zod validation, so invalid submissions don't count. The IP is the first `x-forwarded-for` value, which Vercel's edge sets from the real connection.
 - **Why not Better Auth's limiter:** it only sees requests to `/api/auth`, never a Server Action.
 - **Why not Better Auth's `rateLimit` table:** its shape belongs to Better Auth and can change on an upgrade. Sharing it would hide a dependency on another library's storage, so we keep our own table.
 - **Trade-off:** people behind one IP (a campus, an office, mobile carrier NAT) share a counter. The limit is loose on purpose: a real buyer sends one or two requests. We chose this over honeypots or a second per-device limit to keep it simple; a per-device cookie is easy to drop, so it adds little.
+- **Known limitations (security review [#14](security-reviews/issue-14-request-info.md), accepted):** a client with an IPv6 range can rotate addresses (#4). Requests with no forwarded IP share one `"unknown"` counter (#4). Trusting the first `x-forwarded-for` value relies on Vercel overwriting that header, so it must change if another proxy goes in front (#5).
+- **Later:** when F3 auto-replies can email any address from this form, add a limit per recipient email.
 
 ## Data model
 
