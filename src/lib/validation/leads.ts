@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { emailSchema, nameSchema } from "@/lib/auth-rules";
 import type { LeadSearch } from "@/lib/domain/lead-list";
 import { LEAD_STATUSES } from "@/lib/domain/lead-scoring";
 import type { RawSearchParams } from "@/lib/validation/listing-search";
@@ -75,3 +76,37 @@ export const changeStatusSchema = z.object({
   leadId: leadIdSchema,
   status: z.enum(LEAD_STATUSES, { error: "Choose a status." }),
 });
+
+// ---------------------------------------------------------------------------
+// F1-AC8 and F1-AC10: the listing page's "Request info" form. Unknown keys
+// (agentId, source, ...) are dropped, so the visitor can't choose them.
+// ---------------------------------------------------------------------------
+
+const MESSAGE_MAX_LENGTH = 2_000;
+const PHONE_MAX_LENGTH = 30;
+/** Digits, spaces and + - ( ) . only, with at least one digit. */
+const PHONE_PATTERN = /^(?=.*\d)[\d\s+().-]+$/;
+const PHONE_ERROR = "Enter a valid phone number.";
+
+export const requestInfoSchema = z.object({
+  listingId: z
+    .string({ error: "Missing listing." })
+    .min(1, "Missing listing.")
+    .max(100, "Missing listing."),
+  name: nameSchema,
+  email: emailSchema,
+  phone: z
+    .string({ error: PHONE_ERROR })
+    .trim()
+    .max(PHONE_MAX_LENGTH, PHONE_ERROR)
+    .optional()
+    .transform((phone) => (phone === "" ? undefined : phone))
+    .pipe(z.string().regex(PHONE_PATTERN, PHONE_ERROR).optional()),
+  message: z
+    .string({ error: "Write a message." })
+    .trim()
+    .min(1, "Write a message.")
+    .max(MESSAGE_MAX_LENGTH, "Use at most 2,000 characters."),
+});
+
+export type RequestInfoInput = z.infer<typeof requestInfoSchema>;
