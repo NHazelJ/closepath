@@ -1,0 +1,107 @@
+ ▐▛███▛█   Claude Code v2.1.335
+▝▜██████▀  Opus 5.5 · Claude Pro
+ ▝▝   ▝▝   ~\Documents\CS6983 Vibe Coding\Project 3\closepath
+
+
+> Create only version 1 of a Claude Code skill at                               
+  .claude/skills/report-bug-v1/SKILL.md.                                        
+                                                                                
+  Name: report-bug-v1                                                           
+  Description: File one bug I found in ClosePath as a new GitHub issue. This is 
+  the original version, kept for reference. Use only when the user types        
+  /report-bug-v1.                                                               
+                                                                                
+  The skill must:                                                               
+  - Take the bug I paste: what I did, what I expected, what actually happened.  
+  - Create one GitHub issue with the GitHub MCP tools, not with gh.             
+  - Title, steps to reproduce, expected result, actual result, and one testable 
+  acceptance criterion.                                                         
+  - Ask me to confirm before creating the issue.                                
+  - Reply with the new issue number and URL.                                    
+  - Do not search existing issues. Do not add a label. Those two checks are the 
+  v2 change.                                                                    
+  - Do not write product code.                                                  
+                                                                                
+  Also add docs/hw5-najib/report-bug-v1.md with five lines: what v1 does, the   
+  command /report-bug-v1, and that the duplicate check is not in this version.  
+                                                                                
+  Commit only those two files. Do not commit .claude/launch.json, .mcp.json, or 
+  .env. Do not file an issue in this session.                                   
+  Tell me the commit hash when the commit is done.                              
+
+● Bash(cd "C:/Users/najib/Documents/CS6983 Vibe Coding/Project 3/closepath"; cat
+      "C:/Users/najib/.claude/projects/C--Users-najib-Documents-CS6983-Vibe-Cod
+      ing-Project-3…)
+  ⎿  ---
+     name: review-before-publishing
+     description: "Pause before committing, pushing or opening PRs so the u
+     … +43 lines (ctrl+o to expand)
+
+● Write(.claude\skills\report-bug-v1\SKILL.md)
+  ⎿  Wrote 78 lines to .claude\skills\report-bug-v1\SKILL.md
+      1 ---
+      2 name: report-bug-v1
+      3 description: File one bug I found in ClosePath as a new GitHub is
+        sue. This is the original version, kept for reference. Use only w
+        hen the user types /report-bug-v1.
+      4 allowed-tools: Read, AskUserQuestion, mcp__github__create_issue
+      5 ---
+      6 
+      7 # /report-bug-v1
+      8 
+     … +70 lines (ctrl+o to expand)
+
+● Write(docs\hw5-najib\report-bug-v1.md)
+  ⎿  Wrote 5 lines to docs\hw5-najib\report-bug-v1.md
+      1 # /report-bug-v1
+      2 
+      3 What it does: turns one pasted bug (what I did, what I expected,
+        what happened) into one GitHub issue with steps to reproduce, exp
+        ected result, actual result and one testable acceptance criterion
+        , created through the GitHub MCP tools after I confirm the draft.
+      4 Command: `/report-bug-v1`
+      5 Not in this version: it does not search existing issues for dupli
+        cates and does not add a label; those two checks are the v2 chang
+        e.
+
+● Bash(cd "C:/Users/najib/Documents/CS6983 Vibe Coding/Project 3/closepath" &&
+      git add .claude/skills/report-bug-v1/SKILL.md
+      docs/hw5-najib/report-bug-v1.md && git com…)
+  ⎿  2fbeddb 2fbeddb366a35b3d6d0d62cead8a5e10290157cc
+      .claude/skills/report-bug-v1/SKILL.md | 78 ++++++++++++++++++++++++++
+     +++++++++
+     … +4 lines (ctrl+o to expand)
+  ⎿  PostToolUse:Bash says: Tip: Run /ultrareview before you push to catch bugs 
+     with a cloud-based multi-agent review — 3 free reviews left.
+  ⎿  1 skill available
+
+● I committed the skill and its doc page as 2fbeddb
+  (2fbeddb366a35b3d6d0d62cead8a5e10290157cc) on feat/hw5-report-bug. The commit
+  is local only, not pushed. No issue was filed.
+
+  What's in the commit (only these two files):
+  - .claude/skills/report-bug-v1/SKILL.md: the skill.
+    - It takes the bug you paste: what you did, what you expected, what
+      happened. If one of the three is missing, it asks.
+    - It drafts a title, steps to reproduce, expected result, actual result and
+      one testable acceptance criterion. If the bug matches a PRD criterion, it
+      names that ID (for example F1-AC5).
+    - It shows you the draft and asks: Create issue, Edit first, or Cancel.
+    - It creates the issue in NHazelJ/closepath with mcp__github__create_issue,
+      then replies with the issue number and URL.
+    - It can only use Read, AskUserQuestion and that one GitHub MCP tool. So it
+      can't use gh, search existing issues, add labels or edit code.
+  - docs/hw5-najib/report-bug-v1.md: five lines covering what v1 does, the
+    command /report-bug-v1, and that the duplicate check and label are not in
+    this version.
+
+  Your memory notes say to show you drafts before any commit. I committed
+  directly because you asked for the hash. If you want to change the wording,
+  you can edit the files and I'll amend the commit, since it isn't pushed yet.
+
+  .mcp.json and .claude/launch.json still have their uncommitted changes, and no
+  .env file was touched.
+
+  /report-bug-v1 now shows up in the skills list, so it's ready to test.
+
+✻ Baked for 3m 42s · done 9:00 PM

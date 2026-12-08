@@ -1,0 +1,108 @@
+# CI for every PR into dev and main (issue #9). Each job is one pipeline stage,
+# so branch protection can require them by name.
+# E2E (Playwright) and the Vercel deploys have their own issues.
+name: CI
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: 24 # same as README "Getting started"
+
+jobs:
+  lint:
+    name: Lint (ESLint + Prettier)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm run lint -- --max-warnings=0
+      - run: npm run format:check
+
+  typecheck:
+    name: Type check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+
+  test:
+    name: Unit and integration tests
+    runs-on: ubuntu-latest
+    services:
+      # Same image as compose.yaml (ADR-12). Local-only credentials, not secrets.
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: closepath
+          POSTGRES_PASSWORD: closepath
+          POSTGRES_DB: closepath_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U closepath -d closepath_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://closepath:closepath@localhost:5432/closepath_test
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      # Runs once Prisma is added (issue #10); skipped until the schema exists.
+      - name: Apply database migrations
+        if: hashFiles('prisma/schema.prisma') != ''
+        run: npx prisma migrate deploy
+      # Fails below the 70% thresholds in vitest.config.mts.
+      - run: npm run test:coverage
+
+  audit:
+    name: Security scan (npm audit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      # Blocks the merge: high or critical advisories in production dependencies.
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+      # Report only: everything, dev tools included (see docs/security.md, Known advisories).
+      - name: Audit all dependencies (report only)
+        if: always()
+        continue-on-error: true
+        run: npm audit
+
+  secrets:
+    name: Secrets (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
