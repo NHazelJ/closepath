@@ -567,6 +567,51 @@ describe("F2 lead actions (integration)", () => {
       expect(await requestInfo(null, request())).toMatchObject({ ok: true });
     });
 
+    it("F1-AC9 requests from one email at the same moment make one lead", async () => {
+      // A burst of 5 (the rate limit's max) all at once, like a double-click or a script.
+      const results = await Promise.all(
+        [1, 2, 3, 4, 5].map((n) =>
+          requestInfo(null, request({ message: `Message ${n}` })),
+        ),
+      );
+
+      expect(results).toEqual(
+        results.map(() => ({ ok: true, data: expect.anything() })),
+      );
+      const found = await leadsFor("quinn@example.test");
+      expect(found).toHaveLength(1);
+      expect(await activities(found[0].id)).toHaveLength(5);
+    });
+
+    it("F1-AC8 links a homebuyer only on an exact email match, so _ is not a wildcard", async () => {
+      await createSignedInUser({
+        name: "Bob Buyer",
+        email: "bob@example.test",
+        role: "HOMEBUYER",
+      });
+
+      await requestInfo(null, request({ email: "bo_@example.test" }));
+
+      const [created] = await leadsFor("bo_@example.test");
+      expect(created.buyerId).toBeNull();
+    });
+
+    it("#14 A09 logs a rate-limit refusal with the form and IP, never the message or email", async () => {
+      for (let i = 0; i < 6; i += 1) {
+        await requestInfo(
+          null,
+          request({ email: `v${i}@example.test`, message: "Secret note" }),
+        );
+      }
+
+      const logged = warnings();
+      expect(logged).toContain('"type":"form.rate_limited"');
+      expect(logged).toContain('"resource":"form:request-info"');
+      expect(logged).toContain('"ip":"203.0.113.7"');
+      expect(logged).not.toContain("Secret note");
+      expect(logged).not.toContain("v5@example.test");
+    });
+
     it("#14 A06 still works when the request has no forwarded IP", async () => {
       fromIp(null);
 
