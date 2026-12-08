@@ -21,7 +21,7 @@ import {
   requireRole,
   UnauthenticatedError,
 } from "@/server/auth";
-import { db } from "@/server/db";
+import { db, lockForTransaction } from "@/server/db";
 
 /**
  * F2 lead CRM data access (ADR-4): the reads for the lead pages and the writes behind
@@ -444,54 +444,63 @@ export async function createInquiry(
   if (listing === null) return { ok: false, reason: "LISTING_NOT_FOUND" };
 
   const body = `About ${listing.address}: ${input.message}`;
-  const sameEmail = { equals: input.email, mode: "insensitive" } as const;
 
-  const candidates = await db.lead.findMany({
-    where: { email: sameEmail },
-    select: {
-      id: true,
-      email: true,
-      activities: {
-        where: { type: "INQUIRY" },
-        orderBy: { createdAt: "desc" },
-        take: 1,
-        select: { createdAt: true },
+  // One email at a time (security review #3), so a burst of requests can't each see
+  // "no lead yet" and create duplicates. The schema has already lowercased the email.
+  return db.$transaction(async (tx): Promise<InquiryResult> => {
+    await lockForTransaction(tx, `inquiry:${input.email}`);
+
+    // Insensitive, to catch older leads stored in mixed case. findLeadToMerge compares
+    // the emails exactly again, so ILIKE wildcards (_ and %) can't widen the match.
+    const candidates = await tx.lead.findMany({
+      where: { email: { equals: input.email, mode: "insensitive" } },
+      select: {
+        id: true,
+        email: true,
+        activities: {
+          where: { type: "INQUIRY" },
+          orderBy: { createdAt: "desc" },
+          take: 1,
+          select: { createdAt: true },
+        },
       },
-    },
-  });
-  const mergeId = findLeadToMerge(
-    candidates.map((lead) => ({
-      id: lead.id,
-      email: lead.email,
-      lastInquiryAt: lead.activities[0]?.createdAt ?? null,
-    })),
-    input.email,
-    now,
-  );
-  if (mergeId !== null) {
-    await db.leadActivity.create({
-      data: { leadId: mergeId, type: "INQUIRY", body, createdAt: now },
+    });
+    const mergeId = findLeadToMerge(
+      candidates.map((lead) => ({
+        id: lead.id,
+        email: lead.email,
+        lastInquiryAt: lead.activities[0]?.createdAt ?? null,
+      })),
+      input.email,
+      now,
+    );
+    if (mergeId !== null) {
+      await tx.leadActivity.create({
+        data: { leadId: mergeId, type: "INQUIRY", body, createdAt: now },
+        select: { id: true },
+      });
+      return { ok: true, leadId: mergeId, merged: true };
+    }
+
+    // Exact match (security review #6): accounts store lowercased emails, and an
+    // insensitive match is an ILIKE where "_" would match any character.
+    const buyer = await tx.user.findFirst({
+      where: { email: input.email, role: "HOMEBUYER" },
       select: { id: true },
     });
-    return { ok: true, leadId: mergeId, merged: true };
-  }
-
-  const buyer = await db.user.findFirst({
-    where: { email: sameEmail, role: "HOMEBUYER" },
-    select: { id: true },
+    const lead = await tx.lead.create({
+      data: {
+        name: input.name,
+        email: input.email,
+        phone: input.phone ?? null,
+        source: "WEBSITE",
+        listingId: listing.id,
+        agentId: listing.agentId,
+        buyerId: buyer?.id ?? null,
+        activities: { create: { type: "INQUIRY", body, createdAt: now } },
+      },
+      select: { id: true },
+    });
+    return { ok: true, leadId: lead.id, merged: false };
   });
-  const lead = await db.lead.create({
-    data: {
-      name: input.name,
-      email: input.email,
-      phone: input.phone ?? null,
-      source: "WEBSITE",
-      listingId: listing.id,
-      agentId: listing.agentId,
-      buyerId: buyer?.id ?? null,
-      activities: { create: { type: "INQUIRY", body, createdAt: now } },
-    },
-    select: { id: true },
-  });
-  return { ok: true, leadId: lead.id, merged: false };
 }

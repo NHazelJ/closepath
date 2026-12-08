@@ -33,8 +33,11 @@ type SecurityEvent = {
     | "auth.sign_in_failed"
     | "auth.sign_up_failed"
     | "auth.access_denied"
-    | "auth.session_error";
+    | "auth.session_error"
+    | "form.rate_limited";
   email?: string;
+  /** The client IP, for form rate-limit refusals (#14 A09). */
+  ip?: string;
   userId?: string;
   role?: string;
   resource?: string;

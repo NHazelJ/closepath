@@ -18,6 +18,7 @@ import {
   type LeadWriteResult,
   logLeadCall,
 } from "@/server/leads";
+import { logSecurityEvent } from "@/server/auth";
 import { checkFormRateLimit, clientIp } from "@/server/rate-limit";
 
 /**
@@ -188,12 +189,21 @@ export async function requestInfo(
       };
     }
 
+    const ip = await clientIp();
     const allowed = await checkFormRateLimit(
       "request-info",
-      await clientIp(),
+      ip,
       REQUEST_INFO_RATE_LIMIT,
     );
-    if (!allowed) return { ok: false, error: TOO_MANY_REQUESTS };
+    if (!allowed) {
+      // Who was refused, never what they sent (#14 A09).
+      logSecurityEvent({
+        type: "form.rate_limited",
+        resource: "form:request-info",
+        ip,
+      });
+      return { ok: false, error: TOO_MANY_REQUESTS };
+    }
 
     const result = await createInquiry(parsed.data);
     if (!result.ok) return { ok: false, error: LISTING_GONE };
