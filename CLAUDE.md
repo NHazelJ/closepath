@@ -86,6 +86,7 @@ Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4 + shadcn/ui
   - Format times for display in `America/Los_Angeles` with `Intl.DateTimeFormat`.
 - **UI:**
   - Use Tailwind classes and shadcn/ui from `src/components/ui`; no inline styles.
+  - Use components from `src/components/ui`. If one is missing, add it with `npx shadcn add <name>` instead of copying its classes.
   - Every page has loading, empty and error states.
   - Forms have labels and inline errors.
   - Images have `alt` text.
