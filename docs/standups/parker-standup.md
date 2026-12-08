@@ -121,3 +121,14 @@ Plans for today's session: Build #33, the security-reviewer sub-agent: a read-on
 
 Blockers: No blockers. Najib, once #49 lands I'll run the security-reviewer on it too.
 ```
+
+Sender: Parker McKillop
+Sent at: 2026-12-08 09:48:48 PST
+
+```text
+Completed last session: Finished #33: PR #50 merged the security-reviewer sub-agent plus the secret-guard and read-only git hooks, so #33 is closed and the agent can review any PR's diff. PR #54 moved the tests into *tests* folders, and #13 is closed.
+
+Plans for today's session: Build #14 in two PRs, test-first. PR 1 is Request info (F1-AC8 to AC10): Zod validation, a lead for the listing's agent until F4 routing exists, and a merge onto the existing lead for a repeat email within 24h. The form is deliberately not rate-limited (auth only, documented as an ADR). PR 2 is saved homes and /saved (F1-AC7), with SAVED_HOME activities on the buyer's leads.
+
+Blockers: No blockers. Najib, I'm adding new files rather than editing src/server/leads.ts, and I'll reuse your fixtures; your F4 routing (#18) replaces the listing-agent assignment later.
+```
