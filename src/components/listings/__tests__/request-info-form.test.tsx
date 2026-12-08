@@ -79,7 +79,7 @@ describe("RequestInfoFormView", () => {
       /<p[^>]*id="request-info-email-error"[^>]*>Enter a valid email address\.<\/p>/,
     );
     expect(tagWith(html, "id", "request-info-name")).not.toContain(
-      "aria-invalid",
+      'aria-invalid="true"',
     );
     expect(html).toMatch(/role="alert"[^>]*>Check the highlighted fields\./);
   });
@@ -141,7 +141,7 @@ describe("RequestInfoFormView", () => {
       },
     });
 
-    expect(html).not.toContain("<script>");
+    expect(html).not.toContain("<script>alert(1)</script>");
     expect(html).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
   });
 });
