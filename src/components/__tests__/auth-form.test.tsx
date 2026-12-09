@@ -30,7 +30,8 @@ describe("AuthFormView (#11)", () => {
     expect(html).toMatch(/<label[^>]*for="email"/);
     expect(html).toMatch(/<label[^>]*for="password"/);
     expect(tagWith(html, "id", "name")).toBe("");
-    expect(tagWith(html, "name", "redirectTo")).toContain('value="/saved"');
+    // The link to sign-up carries redirectTo, so switching forms keeps it.
+    expect(html).toContain('href="/sign-up?redirectTo=%2Fsaved"');
   });
 
   it("#11 sign-up adds a labeled name field", () => {
