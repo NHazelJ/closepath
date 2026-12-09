@@ -12,6 +12,7 @@ import {
   parseListingSearchParams,
   type RawSearchParams,
 } from "@/lib/validation/listing-search";
+import { LISTING_ID_MAX_LENGTH } from "@/lib/validation/listings";
 import { OPEN_STATUSES } from "@/lib/domain/call-list";
 import {
   ForbiddenError,
@@ -99,8 +100,6 @@ export type ListingDetail = {
 };
 
 // Longer than any id Prisma generates: skip the query for junk ids.
-const MAX_ID_LENGTH = 64;
-
 /**
  * One listing with its photos and listing agent, for /listings/[id] (F1-AC6).
  * Any status is shown (a pending or sold home can still be shared). Public data,
@@ -113,7 +112,7 @@ export async function getListingDetail(
   cacheLife("hours");
   cacheTag("listings");
 
-  if (id.length === 0 || id.length > MAX_ID_LENGTH) return null;
+  if (id.length === 0 || id.length > LISTING_ID_MAX_LENGTH) return null;
   const row = await db.listing.findUnique({
     where: { id },
     select: {
@@ -205,17 +204,31 @@ export async function setListingSaved(
       skipDuplicates: true,
     });
     if (count === 0) return; // Already saved.
+    const body = `Saved ${listing.address}`;
     const leads = await tx.lead.findMany({
       where: { buyerId: userId, status: { in: [...OPEN_STATUSES] } },
       select: { id: true },
     });
+    // One entry per lead and home (security review, PR 2 #1): unsave then save again
+    // must not add another, or a script could flood the agent's timeline.
+    const logged = await tx.leadActivity.findMany({
+      where: {
+        leadId: { in: leads.map((lead) => lead.id) },
+        type: "SAVED_HOME",
+        body,
+      },
+      select: { leadId: true },
+    });
+    const alreadyLogged = new Set(logged.map((entry) => entry.leadId));
     await tx.leadActivity.createMany({
-      data: leads.map((lead) => ({
-        leadId: lead.id,
-        type: "SAVED_HOME" as const,
-        body: `Saved ${listing.address}`,
-        createdAt: now,
-      })),
+      data: leads
+        .filter((lead) => !alreadyLogged.has(lead.id))
+        .map((lead) => ({
+          leadId: lead.id,
+          type: "SAVED_HOME" as const,
+          body,
+          createdAt: now,
+        })),
     });
   });
   return { ok: true, saved: true };
