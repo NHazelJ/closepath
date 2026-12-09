@@ -14,14 +14,17 @@ import type { ListingDetail } from "@/server/listings";
 
 /**
  * F1-AC6: everything about one listing, its agent, and the buyer actions. The page passes
- * in the wired-up "Request info" form (F1-AC8), so this view stays free of Server Actions.
+ * in the wired-up "Request info" form (F1-AC8) and Save button (F1-AC7), so this view
+ * stays free of Server Actions and of anything per-user.
  */
 export function ListingDetailView({
   listing,
   requestInfoForm,
+  saveButton,
 }: {
   listing: ListingDetail;
   requestInfoForm: ReactNode;
+  saveButton?: ReactNode;
 }) {
   return (
     <article className="grid gap-10 lg:grid-cols-[2fr_1fr]">
@@ -41,6 +44,7 @@ export function ListingDetailView({
           <p className="mt-2 text-2xl font-semibold">
             {formatPrice(listing.price)}
           </p>
+          {saveButton ? <div className="mt-2">{saveButton}</div> : null}
         </header>
         <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-foreground/80">
           <li>{pluralize(listing.beds, "bed", "beds")}</li>
