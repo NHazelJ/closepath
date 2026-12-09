@@ -2,6 +2,7 @@
  * F2-AC3 lead timeline: entry order and labels. Pure: the DAL reads LeadActivity rows
  * and the page shows them in this order.
  */
+import { LEAD_STATUSES, type LeadStatus } from "@/lib/domain/lead-scoring";
 
 /** Mirrors the Prisma `ActivityType` enum without importing Prisma. */
 export const ACTIVITY_TYPES = [
@@ -35,6 +36,27 @@ const ACTIVITY_LABELS: Record<ActivityType, string> = {
 
 export function activityLabel(type: ActivityType): string {
   return ACTIVITY_LABELS[type];
+}
+
+/** How a STATUS_CHANGE body separates the old status from the new one. */
+const STATUS_CHANGE_SEPARATOR = " → ";
+
+const isLeadStatus = (value: string): value is LeadStatus =>
+  LEAD_STATUSES.some((status) => status === value);
+
+/** The body of a STATUS_CHANGE entry, such as "NEW → CONTACTED" (F2-AC4). */
+export function statusChangeBody(from: LeadStatus, to: LeadStatus): string {
+  return `${from}${STATUS_CHANGE_SEPARATOR}${to}`;
+}
+
+/** The statuses in a statusChangeBody() string, or null for any other text. */
+export function parseStatusChange(
+  body: string,
+): { from: LeadStatus; to: LeadStatus } | null {
+  const parts = body.split(STATUS_CHANGE_SEPARATOR);
+  if (parts.length !== 2) return null;
+  const [from, to] = parts;
+  return isLeadStatus(from) && isLeadStatus(to) ? { from, to } : null;
 }
 
 /** Newest first; entries at the same time go by id, descending. Returns a new array. */

@@ -12,7 +12,11 @@ import {
   scoreBand,
   scoreLead,
 } from "@/lib/domain/lead-scoring";
-import { type ActivityType, sortTimeline } from "@/lib/domain/lead-timeline";
+import {
+  type ActivityType,
+  sortTimeline,
+  statusChangeBody,
+} from "@/lib/domain/lead-timeline";
 import type { RequestInfoInput } from "@/lib/validation/leads";
 import {
   authRefusal,
@@ -397,7 +401,7 @@ export async function changeLeadStatus(
       data: {
         leadId: access.lead.id,
         type: "STATUS_CHANGE",
-        body: `${from} → ${to}`,
+        body: statusChangeBody(from, to),
         authorId: access.context.user.id,
         createdAt: new Date(),
       },

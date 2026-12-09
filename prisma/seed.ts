@@ -18,6 +18,7 @@ import {
   type LeadStatus,
   PrismaClient,
 } from "@/generated/prisma/client";
+import { statusChangeBody } from "@/lib/domain/lead-timeline";
 
 import { loadSeedListings } from "./seed/listings";
 
@@ -219,7 +220,7 @@ export async function seed(db: PrismaClient, now: Date = new Date()) {
         },
         {
           type: "STATUS_CHANGE",
-          body: `NEW → ${status}`,
+          body: statusChangeBody("NEW", status),
           createdAt: lastContactedAt,
         },
       );

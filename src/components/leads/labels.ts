@@ -1,4 +1,5 @@
 import type { LeadStatus, ScoreBand } from "@/lib/domain/lead-scoring";
+import { parseStatusChange } from "@/lib/domain/lead-timeline";
 
 /** The PRD's names for each lead status (F2-AC4). */
 export const LEAD_STATUS_LABELS: Record<LeadStatus, string> = {
@@ -17,14 +18,9 @@ export const SCORE_BAND_LABELS: Record<ScoreBand, string> = {
   COLD: "Cold",
 };
 
-function isLeadStatus(value: string): value is LeadStatus {
-  return Object.hasOwn(LEAD_STATUS_LABELS, value);
-}
-
-/** "NEW → UNDER_CONTRACT" becomes "New → Under Contract"; unknown parts stay as they are. */
+/** "NEW → UNDER_CONTRACT" becomes "New → Under Contract"; any other text is shown as stored. */
 export function formatStatusChange(body: string): string {
-  return body
-    .split(" → ")
-    .map((part) => (isLeadStatus(part) ? LEAD_STATUS_LABELS[part] : part))
-    .join(" → ");
+  const change = parseStatusChange(body);
+  if (change === null) return body;
+  return `${LEAD_STATUS_LABELS[change.from]} → ${LEAD_STATUS_LABELS[change.to]}`;
 }
