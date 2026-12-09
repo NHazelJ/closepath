@@ -265,5 +265,27 @@ describe("F1-AC7 saved homes (integration)", () => {
       ]);
       expect(await activities(closed)).toEqual([]);
     });
+
+    it("F1-AC7 unsaving and saving again never adds a second entry for the same home", async () => {
+      const open = await createTestLead({
+        agentProfileId: agent.agentProfileId,
+        name: "Hana Buyer",
+        email: "hana@example.test",
+      });
+      await db.lead.update({
+        where: { id: open },
+        data: { buyerId: buyer.id },
+      });
+
+      for (let i = 0; i < 3; i += 1) {
+        await setSaved(null, form({ listingId: oak, save: "true" }));
+        await setSaved(null, form({ listingId: oak, save: "false" }));
+      }
+      await setSaved(null, form({ listingId: elm, save: "true" }));
+
+      expect(
+        (await activities(open)).map((entry) => entry.body).sort(),
+      ).toEqual(["Saved 12 Oak Lane", "Saved 9 Elm Court"]);
+    });
   });
 });
