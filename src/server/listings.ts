@@ -2,7 +2,6 @@ import "server-only";
 
 import { cacheLife, cacheTag } from "next/cache";
 
-import { db } from "@/server/db";
 import {
   type ListingQuery,
   type ListingSearchResult,
@@ -13,6 +12,14 @@ import {
   parseListingSearchParams,
   type RawSearchParams,
 } from "@/lib/validation/listing-search";
+import { OPEN_STATUSES } from "@/lib/domain/call-list";
+import {
+  ForbiddenError,
+  getCurrentUser,
+  requireRole,
+  UnauthenticatedError,
+} from "@/server/auth";
+import { db } from "@/server/db";
 
 export type FindListingsResult = {
   result: ListingSearchResult;
@@ -130,4 +137,116 @@ export async function getListingDetail(
   if (row === null) return null;
   const { agent, ...listing } = row;
   return { ...listing, agent: { name: agent.user.name, phone: agent.phone } };
+}
+
+// ---------------------------------------------------------------------------
+// F1-AC7 saved homes. Per user, so never cached (ADR-11): pages read these inside
+// <Suspense>. Only a homebuyer saves, and only their own homes (A01).
+// ---------------------------------------------------------------------------
+
+/** What the Save button on a listing page should show. */
+export type SavedState =
+  | { status: "signed-out" }
+  | { status: "not-buyer" }
+  | { status: "buyer"; saved: boolean };
+
+export async function getSavedState(listingId: string): Promise<SavedState> {
+  const user = await getCurrentUser();
+  if (user === null) return { status: "signed-out" };
+  if (user.role !== "HOMEBUYER") return { status: "not-buyer" };
+  const row = await db.savedListing.findUnique({
+    where: { userId_listingId: { userId: user.id, listingId } },
+    select: { listingId: true },
+  });
+  return { status: "buyer", saved: row !== null };
+}
+
+export type SaveListingResult =
+  | { ok: true; saved: boolean }
+  | { ok: false; reason: "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" };
+
+/**
+ * Saves or unsaves `listingId` for the signed-in homebuyer. Both are idempotent. A new
+ * save also adds a SAVED_HOME entry to the timeline of each of the buyer's open leads
+ * (F2-AC3), in the same transaction; saving again adds nothing.
+ */
+export async function setListingSaved(
+  listingId: string,
+  save: boolean,
+): Promise<SaveListingResult> {
+  let userId: string;
+  try {
+    userId = (await requireRole("HOMEBUYER")).id;
+  } catch (error) {
+    if (error instanceof UnauthenticatedError) {
+      return { ok: false, reason: "UNAUTHENTICATED" };
+    }
+    if (error instanceof ForbiddenError) {
+      return { ok: false, reason: "FORBIDDEN" };
+    }
+    throw error;
+  }
+
+  if (!save) {
+    await db.savedListing.deleteMany({ where: { userId, listingId } });
+    return { ok: true, saved: false };
+  }
+
+  const listing = await db.listing.findUnique({
+    where: { id: listingId },
+    select: { id: true, address: true },
+  });
+  if (listing === null) return { ok: false, reason: "NOT_FOUND" };
+
+  const now = new Date();
+  await db.$transaction(async (tx) => {
+    const { count } = await tx.savedListing.createMany({
+      data: [{ userId, listingId: listing.id, savedAt: now }],
+      skipDuplicates: true,
+    });
+    if (count === 0) return; // Already saved.
+    const leads = await tx.lead.findMany({
+      where: { buyerId: userId, status: { in: [...OPEN_STATUSES] } },
+      select: { id: true },
+    });
+    await tx.leadActivity.createMany({
+      data: leads.map((lead) => ({
+        leadId: lead.id,
+        type: "SAVED_HOME" as const,
+        body: `Saved ${listing.address}`,
+        createdAt: now,
+      })),
+    });
+  });
+  return { ok: true, saved: true };
+}
+
+/** /saved: the signed-in homebuyer's saved homes, newest first, as listing cards. */
+export async function listSavedListings(): Promise<ListingSummary[]> {
+  const user = await requireRole("HOMEBUYER");
+  const rows = await db.savedListing.findMany({
+    where: { userId: user.id },
+    orderBy: { savedAt: "desc" },
+    select: {
+      listing: {
+        select: {
+          id: true,
+          address: true,
+          city: true,
+          price: true,
+          beds: true,
+          baths: true,
+          sqft: true,
+          propertyType: true,
+          status: true,
+          photos: true,
+          listedAt: true,
+        },
+      },
+    },
+  });
+  return rows.map(({ listing: { photos, ...listing } }) => ({
+    ...listing,
+    photoUrl: photos[0] ?? "",
+  }));
 }
