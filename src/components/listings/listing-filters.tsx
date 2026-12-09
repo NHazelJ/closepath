@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { NativeSelect } from "@/components/ui/native-select";
 import {
   type ListingQuery,
   SORT_OPTIONS,
@@ -21,9 +22,6 @@ const SORT_LABELS: Record<SortOption, string> = {
 };
 
 const FIELD = "flex flex-col gap-2";
-/** Native selects styled like the shadcn Input (dev has no shadcn Select). */
-const SELECT =
-  "h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 text-base transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm dark:bg-input/30";
 
 /**
  * F1-AC2 and F1-AC3: the search filters and sort order. A plain GET form, so submitting puts every filter
@@ -81,11 +79,11 @@ export function ListingFilters({ query, propertyTypes }: ListingFiltersProps) {
           />
           <div className={FIELD}>
             <Label htmlFor="filter-type">Property type</Label>
-            <select
+            <NativeSelect
               id="filter-type"
               name="type"
               defaultValue={propertyType}
-              className={SELECT}
+              className="w-full"
             >
               <option value="">Any</option>
               {propertyTypes.map((type) => (
@@ -93,23 +91,23 @@ export function ListingFilters({ query, propertyTypes }: ListingFiltersProps) {
                   {formatCodeLabel(type)}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </div>
           <div className={FIELD}>
             <Label htmlFor="filter-sort">Sort by</Label>
             {/* Newest is the first option, so the browser selects it by default. */}
-            <select
+            <NativeSelect
               id="filter-sort"
               name="sort"
               defaultValue={query.sort === "newest" ? undefined : query.sort}
-              className={SELECT}
+              className="w-full"
             >
               {SORT_OPTIONS.map((sort) => (
                 <option key={sort} value={sort}>
                   {SORT_LABELS[sort]}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </div>
           <div className="flex items-end">
             <Button type="submit" className="w-full">
