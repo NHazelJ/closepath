@@ -127,13 +127,22 @@ export async function reassignLead(
   if (check !== "OK") return { ok: false, reason: check };
   if (target === null) return { ok: false, reason: "AGENT_NOT_FOUND" };
 
-  const activity = await db.$transaction(async (tx) => {
+  return db.$transaction(async (tx): Promise<ReassignResult> => {
+    // Re-check "active" at write time (F4-AC5, security review of #18): this no-op
+    // write only matches an active agent, and it locks the row until commit, so a
+    // deactivation can't land between this check and the reassignment.
+    const stillActive = await tx.agentProfile.updateMany({
+      where: { id: target.id, active: true },
+      data: { active: true },
+    });
+    if (stillActive.count === 0) return { ok: false, reason: "AGENT_INACTIVE" };
+
     // Only if the lead still has the agent we read, so two reassignments can't both log.
     const { count } = await tx.lead.updateMany({
       where: { id: lead.id, agentId: lead.agentId },
       data: { agentId: target.id },
     });
-    if (count === 0) return null;
+    if (count === 0) return { ok: false, reason: "CHANGED" };
     const created = await tx.leadActivity.create({
       data: {
         leadId: lead.id,
@@ -156,8 +165,6 @@ export async function reassignLead(
       },
       tx,
     );
-    return created;
+    return { ok: true, activityId: created.id };
   });
-  if (activity === null) return { ok: false, reason: "CHANGED" };
-  return { ok: true, activityId: activity.id };
 }

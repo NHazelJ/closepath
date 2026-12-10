@@ -359,6 +359,37 @@ describe("F4 broker DAL (integration)", () => {
       expect(await db.emailMessage.count()).toBe(0);
     });
 
+    it("F4-AC5 F4-AC6 refuses an agent deactivated after the check but before the write (security review)", async () => {
+      // Deactivate the target the moment the transaction starts: after reassignLead read
+      // it as active, before it writes.
+      const transaction = db.$transaction.bind(db);
+      const spy = vi
+        .spyOn(db, "$transaction")
+        .mockImplementationOnce(async (...args: unknown[]) => {
+          await db.agentProfile.update({
+            where: { id: profileId(agentB) },
+            data: { active: false },
+          });
+          return (transaction as (...a: unknown[]) => Promise<unknown>)(
+            ...args,
+          );
+        });
+      actAs(broker);
+
+      try {
+        expect(await reassignLead(rosa, profileId(agentB))).toEqual({
+          ok: false,
+          reason: "AGENT_INACTIVE",
+        });
+      } finally {
+        spy.mockRestore();
+      }
+      const lead = await db.lead.findUniqueOrThrow({ where: { id: rosa } });
+      expect(lead.agentId).toBe(profileId(agentA));
+      expect(await db.leadActivity.count()).toBe(0);
+      expect(await db.emailMessage.count()).toBe(0);
+    });
+
     it("F4-AC6 the broker gets the active agents to reassign to, by name", async () => {
       const casey = await createSignedInUser({
         name: "Casey Agent",
