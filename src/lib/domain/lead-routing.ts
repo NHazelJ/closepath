@@ -30,7 +30,52 @@ export type RoutingDecision =
   | { agentId: string; reason: "rule"; ruleId: string }
   | { agentId: string; reason: "round-robin" };
 
-/** The agent for a new lead, or null when no agent is active. */
+/** Ascending comparison without subtraction, so it is safe for strings and infinities. */
+function ascending<V extends number | string>(a: V, b: V): number {
+  if (a < b) return -1;
+  if (a > b) return 1;
+  return 0;
+}
+
+const normalizeCity = (city: string) => city.trim().toLowerCase();
+
+/** An empty city list matches any lead; otherwise the lead needs a listed city. */
+function matchesCity(rule: RoutingRuleInput, city: string | null): boolean {
+  if (rule.cities.length === 0) return true;
+  if (city === null) return false;
+  const wanted = normalizeCity(city);
+  return rule.cities.some((ruleCity) => normalizeCity(ruleCity) === wanted);
+}
+
+/** Null bounds match any lead; otherwise the lead needs a price inside them (inclusive). */
+function matchesPrice(rule: RoutingRuleInput, price: number | null): boolean {
+  if (rule.minPrice === null && rule.maxPrice === null) return true;
+  if (price === null) return false;
+  return (
+    (rule.minPrice === null || price >= rule.minPrice) &&
+    (rule.maxPrice === null || price <= rule.maxPrice)
+  );
+}
+
+/** Never-assigned agents sort before any assignment time. */
+const assignedOrder = (at: Date | null) =>
+  at === null ? Number.NEGATIVE_INFINITY : at.getTime();
+
+/** Least recently assigned first, then the smaller id. */
+function compareRoundRobin(a: RoutingAgent, b: RoutingAgent): number {
+  return (
+    ascending(
+      assignedOrder(a.lastAssignedAt),
+      assignedOrder(b.lastAssignedAt),
+    ) || ascending(a.id, b.id)
+  );
+}
+
+/**
+ * The agent for a new lead: the first matching rule by priority whose agent is
+ * active (F4-AC3, F4-AC5), else round-robin among active agents (F4-AC4).
+ * Null when no agent is active. Never mutates its inputs.
+ */
 export function routeLead(
   lead: RoutingLead,
   rules: readonly RoutingRuleInput[],
@@ -39,29 +84,16 @@ export function routeLead(
   const active = agents.filter((agent) => agent.active);
   const activeIds = new Set(active.map((agent) => agent.id));
 
-  const ordered = [...rules].sort((a, b) => a.priority - b.priority);
-  for (const rule of ordered) {
-    if (!activeIds.has(rule.agentId)) continue;
-    if (rule.cities.length > 0) {
-      if (lead.city === null) continue;
-      const city = lead.city.trim().toLowerCase();
-      const cities = rule.cities.map((c) => c.trim().toLowerCase());
-      if (!cities.includes(city)) continue;
-    }
-    if (rule.minPrice !== null || rule.maxPrice !== null) {
-      if (lead.price === null) continue;
-      if (rule.minPrice !== null && lead.price < rule.minPrice) continue;
-      if (rule.maxPrice !== null && lead.price > rule.maxPrice) continue;
-    }
-    return { agentId: rule.agentId, reason: "rule", ruleId: rule.id };
-  }
+  const rule = [...rules]
+    .sort((a, b) => ascending(a.priority, b.priority))
+    .find(
+      (candidate) =>
+        activeIds.has(candidate.agentId) &&
+        matchesCity(candidate, lead.city) &&
+        matchesPrice(candidate, lead.price),
+    );
+  if (rule) return { agentId: rule.agentId, reason: "rule", ruleId: rule.id };
 
-  if (active.length === 0) return null;
-  const next = [...active].sort((a, b) => {
-    const at = a.lastAssignedAt?.getTime() ?? Number.NEGATIVE_INFINITY;
-    const bt = b.lastAssignedAt?.getTime() ?? Number.NEGATIVE_INFINITY;
-    if (at !== bt) return at < bt ? -1 : 1;
-    return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
-  })[0];
-  return { agentId: next.id, reason: "round-robin" };
+  const [next] = [...active].sort(compareRoundRobin);
+  return next ? { agentId: next.id, reason: "round-robin" } : null;
 }
