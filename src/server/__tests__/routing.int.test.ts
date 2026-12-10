@@ -162,6 +162,38 @@ describe("F4 routing DAL (integration)", () => {
       expect(await db.routingRule.count()).toBe(1);
       expect(warn.mock.calls.join("\n")).toContain("auth.access_denied");
     });
+
+    it("F4-AC1 a homebuyer can't see, create, move or delete rules, and nothing changes (security review)", async () => {
+      const homebuyer = await createSignedInUser({
+        name: "Hana Buyer",
+        email: "hana@example.test",
+        role: "HOMEBUYER",
+      });
+      const first = await rule(1, avery, { cities: ["Pasadena"] });
+      await rule(2, blake, { cities: ["Glendale"] });
+      actAs(homebuyer);
+
+      await expect(getRoutingRules()).rejects.toBeInstanceOf(ForbiddenError);
+      const refused = { ok: false, reason: "FORBIDDEN" };
+      expect(
+        await createRoutingRule({
+          cities: ["Burbank"],
+          minPrice: null,
+          maxPrice: null,
+          agentId: profileId(avery),
+        }),
+      ).toEqual(refused);
+      expect(await moveRoutingRule(first.id, "down")).toEqual(refused);
+      expect(await deleteRoutingRule(first.id)).toEqual(refused);
+
+      const rules = await db.routingRule.findMany({
+        orderBy: { priority: "asc" },
+        select: { id: true, priority: true },
+      });
+      expect(rules).toHaveLength(2);
+      expect(rules[0]).toEqual({ id: first.id, priority: 1 });
+      expect(warn.mock.calls.join("\n")).toContain("auth.access_denied");
+    });
   });
 
   describe("F4-AC3 managing rules", () => {
