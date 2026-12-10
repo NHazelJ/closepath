@@ -146,6 +146,18 @@ describe("RuleFormView", () => {
   });
 });
 
+/** The opening tag of the button whose value is `value`, whatever its attribute order. */
+function buttonWithValue(html: string, value: string): string {
+  return (
+    html
+      .match(/<button[^>]*>/g)
+      ?.find((tag) => tag.includes(` value="${value}"`)) ?? ""
+  );
+}
+
+/** A real `disabled` attribute, not a Tailwind `disabled:` class. */
+const isDisabled = (tag: string) => /\sdisabled=""/.test(tag);
+
 describe("RuleRowActionsView", () => {
   const render = (canMoveUp: boolean, canMoveDown: boolean) =>
     renderToStaticMarkup(
@@ -161,8 +173,8 @@ describe("RuleRowActionsView", () => {
   it("F4-AC3 has move up, move down and delete buttons for the rule", () => {
     const html = render(true, true);
 
-    expect(html).toMatch(/<button[^>]*name="direction"[^>]*value="up"/);
-    expect(html).toMatch(/<button[^>]*name="direction"[^>]*value="down"/);
+    expect(buttonWithValue(html, "up")).toContain('name="direction"');
+    expect(buttonWithValue(html, "down")).toContain('name="direction"');
     expect(html).toContain(">Delete</button>");
     expect(html.match(/name="ruleId" value="r2"/g)).toHaveLength(2);
   });
@@ -177,7 +189,7 @@ describe("RuleRowActionsView", () => {
   it("F4-AC3 disables moving past either end", () => {
     const html = render(false, true);
 
-    expect(html).toMatch(/<button[^>]*value="up"[^>]*disabled/);
-    expect(html).not.toMatch(/<button[^>]*value="down"[^>]*disabled/);
+    expect(isDisabled(buttonWithValue(html, "up"))).toBe(true);
+    expect(isDisabled(buttonWithValue(html, "down"))).toBe(false);
   });
 });
