@@ -1,16 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { brokerAccessFallback } from "@/components/broker/broker-access-fallback";
 import {
   BrokerDashboardSkeleton,
   BrokerDashboardView,
 } from "@/components/broker/broker-dashboard";
 import { buttonVariants } from "@/components/ui/button";
-import { signInUrlFor } from "@/lib/auth-rules";
 import type { BrokerDashboard } from "@/lib/domain/broker-dashboard";
-import { ForbiddenError, UnauthenticatedError } from "@/server/auth";
 import { getBrokerDashboard } from "@/server/broker";
 
 export const metadata: Metadata = {
@@ -43,30 +41,11 @@ async function DashboardContent() {
   try {
     dashboard = await getBrokerDashboard();
   } catch (error) {
-    if (error instanceof UnauthenticatedError)
-      redirect(signInUrlFor("/broker"));
-    if (error instanceof ForbiddenError) return <Forbidden />;
-    throw error;
+    return brokerAccessFallback(
+      error,
+      "/broker",
+      "Only the broker can open the dashboard.",
+    );
   }
   return <BrokerDashboardView dashboard={dashboard} />;
-}
-
-/** F4-AC1: everyone but the broker. */
-function Forbidden() {
-  return (
-    <section
-      aria-labelledby="forbidden-heading"
-      className="flex flex-col items-start gap-3"
-    >
-      <h2 id="forbidden-heading" className="text-xl font-semibold">
-        Forbidden
-      </h2>
-      <p className="text-muted-foreground">
-        Only the broker can open the dashboard.
-      </p>
-      <Link href="/" className={buttonVariants({ variant: "outline" })}>
-        Go home
-      </Link>
-    </section>
-  );
 }

@@ -8,7 +8,7 @@ import {
   ruleToSwapWith,
 } from "@/lib/domain/routing-rule-order";
 import type { RoutingRuleFormValues } from "@/lib/validation/routing";
-import { authRefusal, requireRole } from "@/server/auth";
+import { checkRole, requireRole } from "@/server/auth";
 import { db } from "@/server/db";
 
 /**
@@ -104,11 +104,8 @@ function isPriorityClash(error: unknown): boolean {
 export async function createRoutingRule(
   input: RoutingRuleFormValues,
 ): Promise<RuleWriteResult> {
-  try {
-    await requireRole("BROKER");
-  } catch (error) {
-    return { ok: false, reason: authRefusal(error) };
-  }
+  const access = await checkRole("BROKER");
+  if (!access.ok) return access;
   const agent = await db.agentProfile.findUnique({
     where: { id: input.agentId },
     select: { id: true },
@@ -137,11 +134,8 @@ export async function moveRoutingRule(
   ruleId: string,
   direction: MoveDirection,
 ): Promise<RuleWriteResult> {
-  try {
-    await requireRole("BROKER");
-  } catch (error) {
-    return { ok: false, reason: authRefusal(error) };
-  }
+  const access = await checkRole("BROKER");
+  if (!access.ok) return access;
   try {
     return await db.$transaction(async (tx): Promise<RuleWriteResult> => {
       const rules = await tx.routingRule.findMany({
@@ -177,11 +171,8 @@ export async function moveRoutingRule(
 export async function deleteRoutingRule(
   ruleId: string,
 ): Promise<RuleWriteResult> {
-  try {
-    await requireRole("BROKER");
-  } catch (error) {
-    return { ok: false, reason: authRefusal(error) };
-  }
+  const access = await checkRole("BROKER");
+  if (!access.ok) return access;
   const { count } = await db.routingRule.deleteMany({ where: { id: ruleId } });
   if (count === 0) return { ok: false, reason: "NOT_FOUND" };
   return { ok: true, ruleId };

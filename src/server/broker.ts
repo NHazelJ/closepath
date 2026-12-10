@@ -9,12 +9,7 @@ import {
   reassignmentEmail,
   reassignmentNote,
 } from "@/lib/domain/lead-reassignment";
-import {
-  authRefusal,
-  type CurrentUser,
-  getCurrentUser,
-  requireRole,
-} from "@/server/auth";
+import { checkRole, getCurrentUser, requireRole } from "@/server/auth";
 import { db } from "@/server/db";
 import { sendEmail } from "@/server/email";
 
@@ -105,12 +100,9 @@ export async function reassignLead(
   leadId: string,
   toAgentId: string,
 ): Promise<ReassignResult> {
-  let broker: CurrentUser;
-  try {
-    broker = await requireRole("BROKER");
-  } catch (error) {
-    return { ok: false, reason: authRefusal(error) };
-  }
+  const access = await checkRole("BROKER");
+  if (!access.ok) return access;
+  const broker = access.user;
 
   const lead = await db.lead.findUnique({
     where: { id: leadId },

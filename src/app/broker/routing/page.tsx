@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { brokerAccessFallback } from "@/components/broker/broker-access-fallback";
 import {
   RuleFormPanel,
   RuleRowActions,
@@ -11,10 +11,7 @@ import {
   RoutingRulesTable,
   RoutingSkeleton,
 } from "@/components/broker/routing-rules";
-import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { signInUrlFor } from "@/lib/auth-rules";
-import { ForbiddenError, UnauthenticatedError } from "@/server/auth";
 import { getRoutingRules, type RoutingPageData } from "@/server/routing";
 
 export const metadata: Metadata = {
@@ -52,11 +49,11 @@ async function RoutingContent() {
   try {
     data = await getRoutingRules();
   } catch (error) {
-    if (error instanceof UnauthenticatedError) {
-      redirect(signInUrlFor("/broker/routing"));
-    }
-    if (error instanceof ForbiddenError) return <Forbidden />;
-    throw error;
+    return brokerAccessFallback(
+      error,
+      "/broker/routing",
+      "Only the broker can change routing.",
+    );
   }
   const last = data.rules.length - 1;
   return (
@@ -88,25 +85,5 @@ async function RoutingContent() {
         </CardContent>
       </Card>
     </div>
-  );
-}
-
-/** F4-AC1: everyone but the broker. */
-function Forbidden() {
-  return (
-    <section
-      aria-labelledby="forbidden-heading"
-      className="flex flex-col items-start gap-3"
-    >
-      <h2 id="forbidden-heading" className="text-xl font-semibold">
-        Forbidden
-      </h2>
-      <p className="text-muted-foreground">
-        Only the broker can change routing.
-      </p>
-      <Link href="/" className={buttonVariants({ variant: "outline" })}>
-        Go home
-      </Link>
-    </section>
   );
 }

@@ -6,8 +6,7 @@ import { reassignLeadSchema } from "@/lib/validation/leads";
 import {
   firstError,
   formField,
-  GENERIC_ERROR,
-  logActionFailure,
+  runAction,
 } from "@/server/actions/form-helpers";
 import { reassignLead, type ReassignRefusal } from "@/server/broker";
 
@@ -34,7 +33,7 @@ export async function reassign(
   _previous: ReassignActionResult | null,
   formData: FormData,
 ): Promise<ReassignActionResult> {
-  try {
+  return runAction("broker.action_failed", async () => {
     const parsed = reassignLeadSchema.safeParse({
       leadId: formField(formData, "leadId"),
       agentId: formField(formData, "agentId"),
@@ -48,8 +47,5 @@ export async function reassign(
     }
     refresh();
     return { ok: true, data: { activityId: result.activityId } };
-  } catch (error) {
-    logActionFailure("broker.action_failed", error);
-    return { ok: false, error: GENERIC_ERROR };
-  }
+  });
 }

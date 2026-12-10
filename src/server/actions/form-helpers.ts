@@ -16,10 +16,10 @@ export function firstError(error: z.ZodError): string {
   return error.issues[0]?.message ?? "Check the form and try again.";
 }
 
-export const GENERIC_ERROR = "Something went wrong. Please try again.";
+const GENERIC_ERROR = "Something went wrong. Please try again.";
 
 /** Logs an unexpected action error by name only: never the message or stack (A10). */
-export function logActionFailure(type: string, error: unknown): void {
+function logActionFailure(type: string, error: unknown): void {
   console.error(
     JSON.stringify({
       level: "error",
@@ -28,4 +28,22 @@ export function logActionFailure(type: string, error: unknown): void {
       reason: error instanceof Error ? error.name : "UNKNOWN",
     }),
   );
+}
+
+export type ActionFailure = { ok: false; error: string };
+
+/**
+ * Runs an action and turns any unexpected error into a generic failure, logged under
+ * `type` (fail closed, A10). Expected refusals are returned by the action itself.
+ */
+export async function runAction<T>(
+  type: string,
+  action: () => Promise<T>,
+): Promise<T | ActionFailure> {
+  try {
+    return await action();
+  } catch (error) {
+    logActionFailure(type, error);
+    return { ok: false, error: GENERIC_ERROR };
+  }
 }

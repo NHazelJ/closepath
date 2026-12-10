@@ -203,3 +203,16 @@ export function authRefusal(error: unknown): "UNAUTHENTICATED" | "FORBIDDEN" {
   if (error instanceof ForbiddenError) return "FORBIDDEN";
   throw error;
 }
+
+export type RoleCheck =
+  | { ok: true; user: CurrentUser }
+  | { ok: false; reason: "UNAUTHENTICATED" | "FORBIDDEN" };
+
+/** requireRole for DAL writes that return a refusal instead of throwing. */
+export async function checkRole(...allowed: Role[]): Promise<RoleCheck> {
+  try {
+    return { ok: true, user: await requireRole(...allowed) };
+  } catch (error) {
+    return { ok: false, reason: authRefusal(error) };
+  }
+}

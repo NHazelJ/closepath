@@ -11,8 +11,7 @@ import {
 import {
   firstError,
   formField,
-  GENERIC_ERROR,
-  logActionFailure,
+  runAction,
 } from "@/server/actions/form-helpers";
 import {
   createRoutingRule,
@@ -70,7 +69,7 @@ export async function createRule(
   _previous: RoutingActionResult | null,
   formData: FormData,
 ): Promise<RoutingActionResult> {
-  try {
+  return runAction("routing.action_failed", async () => {
     const parsed = routingRuleSchema.safeParse({
       cities: formField(formData, "cities"),
       minPrice: formField(formData, "minPrice"),
@@ -86,17 +85,14 @@ export async function createRule(
       };
     }
     return finish(await createRoutingRule(parsed.data));
-  } catch (error) {
-    logActionFailure("routing.action_failed", error);
-    return { ok: false, error: GENERIC_ERROR };
-  }
+  });
 }
 
 export async function moveRule(
   _previous: RoutingActionResult | null,
   formData: FormData,
 ): Promise<RoutingActionResult> {
-  try {
+  return runAction("routing.action_failed", async () => {
     const parsed = moveRuleSchema.safeParse({
       ruleId: formField(formData, "ruleId"),
       direction: formField(formData, "direction"),
@@ -109,24 +105,18 @@ export async function moveRule(
         ? "That rule is already first."
         : "That rule is already last.",
     );
-  } catch (error) {
-    logActionFailure("routing.action_failed", error);
-    return { ok: false, error: GENERIC_ERROR };
-  }
+  });
 }
 
 export async function deleteRule(
   _previous: RoutingActionResult | null,
   formData: FormData,
 ): Promise<RoutingActionResult> {
-  try {
+  return runAction("routing.action_failed", async () => {
     const parsed = deleteRuleSchema.safeParse({
       ruleId: formField(formData, "ruleId"),
     });
     if (!parsed.success) return { ok: false, error: firstError(parsed.error) };
     return finish(await deleteRoutingRule(parsed.data.ruleId));
-  } catch (error) {
-    logActionFailure("routing.action_failed", error);
-    return { ok: false, error: GENERIC_ERROR };
-  }
+  });
 }

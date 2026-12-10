@@ -10,8 +10,7 @@ import {
 import {
   firstError,
   formField,
-  GENERIC_ERROR,
-  logActionFailure,
+  runAction,
 } from "@/server/actions/form-helpers";
 import {
   addLeadNote,
@@ -46,23 +45,11 @@ function finish(result: LeadWriteResult): LeadActionResult {
   return { ok: true, data: { activityId: result.activityId } };
 }
 
-/** Runs an action and turns any unexpected error into a generic result (fail closed). */
-async function safely(
-  action: () => Promise<LeadActionResult>,
-): Promise<LeadActionResult> {
-  try {
-    return await action();
-  } catch (error) {
-    logActionFailure("leads.action_failed", error);
-    return { ok: false, error: GENERIC_ERROR };
-  }
-}
-
 export async function addNote(
   _previous: LeadActionResult | null,
   formData: FormData,
 ): Promise<LeadActionResult> {
-  return safely(async () => {
+  return runAction("leads.action_failed", async () => {
     const parsed = addNoteSchema.safeParse({
       leadId: formField(formData, "leadId"),
       body: formField(formData, "body"),
@@ -76,7 +63,7 @@ export async function logCall(
   _previous: LeadActionResult | null,
   formData: FormData,
 ): Promise<LeadActionResult> {
-  return safely(async () => {
+  return runAction("leads.action_failed", async () => {
     const parsed = logCallSchema.safeParse({
       leadId: formField(formData, "leadId"),
       body: formField(formData, "body"),
@@ -90,7 +77,7 @@ export async function changeStatus(
   _previous: LeadActionResult | null,
   formData: FormData,
 ): Promise<LeadActionResult> {
-  return safely(async () => {
+  return runAction("leads.action_failed", async () => {
     const parsed = changeStatusSchema.safeParse({
       leadId: formField(formData, "leadId"),
       status: formField(formData, "status"),
