@@ -2,6 +2,7 @@
  * F4-AC2 broker dashboard: the team numbers. Pure: no database, no clock.
  * "This week" is Monday to Sunday in the brokerage time zone.
  */
+import { brokerageDateKey, brokerageWeek } from "@/lib/domain/brokerage-time";
 import type { LeadStatus } from "@/lib/domain/lead-scoring";
 
 /** Mirrors the Prisma `ShowingStatus` enum without importing Prisma. */
@@ -47,39 +48,11 @@ export type BrokerDashboard = {
   agents: AgentRow[];
 };
 
-const LA_PARTS = new Intl.DateTimeFormat("en-US", {
-  timeZone: "America/Los_Angeles",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-  weekday: "short",
-});
-
-const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-
-function laParts(date: Date) {
-  const parts = Object.fromEntries(
-    LA_PARTS.formatToParts(date).map((part) => [part.type, part.value]),
-  );
-  return {
-    key: `${parts.year}-${parts.month}-${parts.day}`,
-    year: Number(parts.year),
-    month: Number(parts.month),
-    day: Number(parts.day),
-    weekday: WEEKDAYS.indexOf(parts.weekday ?? ""),
-  };
-}
-
-const dayKey = (year: number, month: number, day: number) =>
-  new Date(Date.UTC(year, month - 1, day)).toISOString().slice(0, 10);
-
 /** True when `date` falls in now's Monday-to-Sunday week in Los Angeles. */
 export function isInBrokerageWeek(date: Date, now: Date): boolean {
-  const today = laParts(now);
-  const monday = dayKey(today.year, today.month, today.day - today.weekday);
-  const sunday = dayKey(today.year, today.month, today.day - today.weekday + 6);
-  const key = laParts(date).key;
-  return key >= monday && key <= sunday;
+  const { first, last } = brokerageWeek(now);
+  const key = brokerageDateKey(date);
+  return key >= first && key <= last;
 }
 
 export function median(values: readonly number[]): number | null {

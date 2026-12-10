@@ -3,6 +3,12 @@
 import { refresh } from "next/cache";
 
 import { reassignLeadSchema } from "@/lib/validation/leads";
+import {
+  firstError,
+  formField,
+  GENERIC_ERROR,
+  logActionFailure,
+} from "@/server/actions/form-helpers";
 import { reassignLead, type ReassignRefusal } from "@/server/broker";
 
 /**
@@ -24,25 +30,17 @@ const REFUSAL_MESSAGES: Record<ReassignRefusal, string> = {
   CHANGED: "This lead just changed. Reload the page and try again.",
 };
 
-function field(formData: FormData, name: string): unknown {
-  const value = formData.get(name);
-  return value === null ? undefined : value;
-}
-
 export async function reassign(
   _previous: ReassignActionResult | null,
   formData: FormData,
 ): Promise<ReassignActionResult> {
   try {
     const parsed = reassignLeadSchema.safeParse({
-      leadId: field(formData, "leadId"),
-      agentId: field(formData, "agentId"),
+      leadId: formField(formData, "leadId"),
+      agentId: formField(formData, "agentId"),
     });
     if (!parsed.success) {
-      return {
-        ok: false,
-        error: parsed.error.issues[0]?.message ?? "Check the form.",
-      };
+      return { ok: false, error: firstError(parsed.error) };
     }
     const result = await reassignLead(parsed.data.leadId, parsed.data.agentId);
     if (!result.ok) {
@@ -51,14 +49,7 @@ export async function reassign(
     refresh();
     return { ok: true, data: { activityId: result.activityId } };
   } catch (error) {
-    console.error(
-      JSON.stringify({
-        level: "error",
-        at: new Date().toISOString(),
-        type: "broker.action_failed",
-        reason: error instanceof Error ? error.name : "UNKNOWN",
-      }),
-    );
-    return { ok: false, error: "Something went wrong. Please try again." };
+    logActionFailure("broker.action_failed", error);
+    return { ok: false, error: GENERIC_ERROR };
   }
 }

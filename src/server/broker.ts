@@ -10,11 +10,10 @@ import {
   reassignmentNote,
 } from "@/lib/domain/lead-reassignment";
 import {
+  authRefusal,
   type CurrentUser,
-  ForbiddenError,
   getCurrentUser,
   requireRole,
-  UnauthenticatedError,
 } from "@/server/auth";
 import { db } from "@/server/db";
 import { sendEmail } from "@/server/email";
@@ -110,13 +109,7 @@ export async function reassignLead(
   try {
     broker = await requireRole("BROKER");
   } catch (error) {
-    if (error instanceof UnauthenticatedError) {
-      return { ok: false, reason: "UNAUTHENTICATED" };
-    }
-    if (error instanceof ForbiddenError) {
-      return { ok: false, reason: "FORBIDDEN" };
-    }
-    throw error;
+    return { ok: false, reason: authRefusal(error) };
   }
 
   const lead = await db.lead.findUnique({
