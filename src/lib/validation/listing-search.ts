@@ -4,15 +4,20 @@ import {
   type ListingQuery,
   SORT_OPTIONS,
 } from "@/lib/domain/listing-search";
+import {
+  firstValue,
+  type RawSearchParams,
+} from "@/lib/validation/search-params";
 
-export type RawSearchParams = Record<string, string | string[] | undefined>;
+/** The longest city name a search accepts; the filter form uses it too. */
+export const CITY_MAX_LENGTH = 100;
 
-export type ListingSearchParseOptions = {
+type ListingSearchParseOptions = {
   /** Allowed property types, supplied by the data source (never hardcoded here). */
   propertyTypes: readonly string[];
 };
 
-export type ListingSearchParseResult = {
+type ListingSearchParseResult = {
   query: ListingQuery;
   warnings: string[];
 };
@@ -32,11 +37,9 @@ const decimalSchema = z
 
 const pageSchema = wholeNumberSchema.pipe(z.number().min(1));
 
-export function buildListingSearchParamsSchema(
-  options: ListingSearchParseOptions,
-) {
+function buildListingSearchParamsSchema(options: ListingSearchParseOptions) {
   return z.object({
-    city: z.string().min(1).max(100),
+    city: z.string().min(1).max(CITY_MAX_LENGTH),
     minPrice: wholeNumberSchema,
     maxPrice: wholeNumberSchema,
     minBeds: wholeNumberSchema,
@@ -60,13 +63,6 @@ const MESSAGES = {
 
 const PRICE_RANGE_MESSAGE =
   "Min price is above max price, so the price filter was ignored.";
-
-/** First value of a param, trimmed; blank values count as unset. */
-function firstValue(value: string | string[] | undefined): string | undefined {
-  const first = Array.isArray(value) ? value[0] : value;
-  const trimmed = first?.trim();
-  return trimmed ? trimmed : undefined;
-}
 
 /**
  * Parses URL search params into a ListingQuery (F1-AC2). Each field is

@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  parseListingSearchParams,
-  type RawSearchParams,
-} from "@/lib/validation/listing-search";
+import { parseListingSearchParams } from "@/lib/validation/listing-search";
+import type { RawSearchParams } from "@/lib/validation/search-params";
 
 // Fixture list: the parser must accept whatever the data source supplies.
 const OPTIONS = { propertyTypes: ["HOUSE", "CONDO", "TRAILER"] };

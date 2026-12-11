@@ -8,10 +8,8 @@ import {
   type ListingSummary,
   searchListings,
 } from "@/lib/domain/listing-search";
-import {
-  parseListingSearchParams,
-  type RawSearchParams,
-} from "@/lib/validation/listing-search";
+import { parseListingSearchParams } from "@/lib/validation/listing-search";
+import type { RawSearchParams } from "@/lib/validation/search-params";
 import { LISTING_ID_MAX_LENGTH } from "@/lib/validation/listings";
 import { OPEN_STATUSES } from "@/lib/domain/call-list";
 import {
@@ -22,7 +20,7 @@ import {
 } from "@/server/auth";
 import { db } from "@/server/db";
 
-export type FindListingsResult = {
+type FindListingsResult = {
   result: ListingSearchResult;
   query: ListingQuery;
   warnings: string[];

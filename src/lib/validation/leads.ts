@@ -4,10 +4,15 @@ import { emailSchema, nameSchema } from "@/lib/auth-rules";
 import type { LeadSearch } from "@/lib/domain/lead-list";
 import { LEAD_STATUSES } from "@/lib/domain/lead-scoring";
 import { listingIdSchema } from "@/lib/validation/listings";
-import type { RawSearchParams } from "@/lib/validation/listing-search";
+import {
+  firstValue,
+  type RawSearchParams,
+} from "@/lib/validation/search-params";
 
-const SEARCH_MAX_LENGTH = 100;
-const NOTE_MAX_LENGTH = 2_000;
+/** Limits the forms also set as maxLength, so the browser stops at the same place. */
+export const SEARCH_MAX_LENGTH = 100;
+export const NOTE_MAX_LENGTH = 2_000;
+const LEAD_ID_MAX_LENGTH = 100;
 
 // ---------------------------------------------------------------------------
 // F2-AC2: /agent/leads search params. Bad values are ignored with a warning.
@@ -16,10 +21,7 @@ const NOTE_MAX_LENGTH = 2_000;
 const statusSchema = z.enum(LEAD_STATUSES);
 const searchSchema = z.string().max(SEARCH_MAX_LENGTH);
 
-export type LeadSearchParseResult = { search: LeadSearch; warnings: string[] };
-
-const isBlank = (value: string | string[] | undefined) =>
-  value === undefined || (typeof value === "string" && value.trim() === "");
+type LeadSearchParseResult = { search: LeadSearch; warnings: string[] };
 
 export function parseLeadSearchParams(
   raw: RawSearchParams,
@@ -27,19 +29,18 @@ export function parseLeadSearchParams(
   const search: LeadSearch = {};
   const warnings: string[] = [];
 
-  if (!isBlank(raw.status)) {
-    const status = statusSchema.safeParse(raw.status);
+  const rawStatus = firstValue(raw.status);
+  if (rawStatus !== undefined) {
+    const status = statusSchema.safeParse(rawStatus);
     if (status.success) search.status = status.data;
     else warnings.push("Unknown status, so it was ignored.");
   }
 
-  if (!isBlank(raw.q)) {
-    const q = typeof raw.q === "string" ? raw.q.trim() : raw.q;
-    const parsed = searchSchema.safeParse(q);
-    if (parsed.success) search.q = parsed.data;
-    else if (typeof q === "string")
-      warnings.push("Search was too long, so it was ignored.");
-    else warnings.push("Search was not valid, so it was ignored.");
+  const rawQ = firstValue(raw.q);
+  if (rawQ !== undefined) {
+    const q = searchSchema.safeParse(rawQ);
+    if (q.success) search.q = q.data;
+    else warnings.push("Search was too long, so it was ignored.");
   }
 
   return { search, warnings };
@@ -52,7 +53,7 @@ export function parseLeadSearchParams(
 const leadIdSchema = z
   .string({ error: "Missing lead." })
   .min(1, "Missing lead.")
-  .max(100, "Missing lead.");
+  .max(LEAD_ID_MAX_LENGTH, "Missing lead.");
 
 export const addNoteSchema = z.object({
   leadId: leadIdSchema,
