@@ -132,3 +132,17 @@ Plans for today's session: Build #14 in two PRs, test-first. PR 1 is Request inf
 
 Blockers: No blockers. Najib, I'm adding new files rather than editing src/server/leads.ts, and I'll reuse your fixtures; your F4 routing (#18) replaces the listing-agent assignment later.
 ```
+
+Sender: Parker McKillop
+Sent at: 2026-12-08 17:31:55 PST
+Type: addendum
+
+```text
+sprint 1 retro: Overall, things went smoothly this sprint and tracked closely with our planning. There were a few stumbles: file organization, a couple of overly large PRs, and some inconsistency in how shadcn components were applied. There are also a few spots of duplicated code, but nothing major, and I’ll be cleaning these up at the start of next sprint.
+
+My biggest engineering decision was rate limiting the Request info form. It currently limits by public IP address, which I’m not fully happy with. I accepted the trade-off because we don’t have another layer for limiting requests, like a Redis cache. It works, but it can cause problems when several users share a network. Given that, 5 requests per 10 minutes seems reasonable: it protects us from bots hitting the form from the same origin, and it shouldn’t get in the way in most normal use.
+
+Looking ahead, there’s not a ton left in sprint 2 after the removal of a couple of out of scope features that are being saved for future development, automated outbound emails, alongside a seperate scheduling component of the app. While these are useful, they’re nice to haves and aren’t critical to the applications core loop. I’m looking forward to cleaning things up, reorganizing, and examining our tests structure, as well as cleaning up a couple of pieces of front end behavior, like when the status on a lead is manually changed, its changed in DB, but the field snaps back to new and doesnt resolve until a page refresh.
+
+With where we’re at in relation to the end of the course, I think we’re looking great and we’ll be able to finish strong.
+```

@@ -3,7 +3,11 @@
 import { refresh } from "next/cache";
 
 import { setSavedSchema } from "@/lib/validation/listings";
-import { field, firstError, safely } from "@/server/actions/action-helpers";
+import {
+  firstError,
+  formField,
+  runAction,
+} from "@/server/actions/form-helpers";
 import { type SaveListingResult, setListingSaved } from "@/server/listings";
 
 /**
@@ -27,10 +31,10 @@ export async function setSaved(
   _previous: SaveActionResult | null,
   formData: FormData,
 ): Promise<SaveActionResult> {
-  return safely("listings.action_failed", async () => {
+  return runAction("listings.action_failed", async () => {
     const parsed = setSavedSchema.safeParse({
-      listingId: field(formData, "listingId"),
-      save: field(formData, "save"),
+      listingId: formField(formData, "listingId"),
+      save: formField(formData, "save"),
     });
     if (!parsed.success) {
       return { ok: false, error: firstError(parsed.error) } as const;

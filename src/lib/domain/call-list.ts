@@ -2,10 +2,10 @@
  * F2 today's call list: up to 10 open leads nobody has contacted today, in call order.
  * Pure: no database, no clock. "Today" is the calendar date in the brokerage time zone.
  */
+import { brokerageDateKey } from "@/lib/domain/brokerage-time";
 import type { LeadStatus } from "@/lib/domain/lead-scoring";
 
 export const CALL_LIST_SIZE = 10;
-export const BROKERAGE_TIME_ZONE = "America/Los_Angeles";
 export const OPEN_STATUSES = [
   "NEW",
   "CONTACTED",
@@ -22,23 +22,6 @@ export type CallListCandidate = {
 };
 
 const OPEN = new Set<LeadStatus>(OPEN_STATUSES);
-
-const LA_DATE_FORMAT = new Intl.DateTimeFormat("en-US", {
-  timeZone: BROKERAGE_TIME_ZONE,
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-});
-
-/** The LA calendar date as `YYYY-MM-DD`, so a later date compares greater as a string. */
-function laDateKey(date: Date): string {
-  const { year, month, day } = Object.fromEntries(
-    LA_DATE_FORMAT.formatToParts(date).map(
-      (part) => [part.type, part.value] as const,
-    ),
-  );
-  return `${year}-${month}-${day}`;
-}
 
 /** Ascending comparison without subtraction, so it is safe for strings and infinities. */
 function ascending<V extends number | string>(a: V, b: V): number {
@@ -70,7 +53,8 @@ export function isContactedToday(
   now: Date,
 ): boolean {
   return (
-    lastContactedAt !== null && laDateKey(lastContactedAt) >= laDateKey(now)
+    lastContactedAt !== null &&
+    brokerageDateKey(lastContactedAt) >= brokerageDateKey(now)
   );
 }
 

@@ -363,9 +363,23 @@ describe("F2 lead actions (integration)", () => {
         address: "9 Elm Court",
       });
       fromIp("203.0.113.7");
+      // F4-AC4: with no routing rule, round-robin picks agent A, who has never had a
+      // lead; agent B got one an hour ago. Fixed here, since ties go to the smaller id.
+      await db.agentProfile.update({
+        where: { id: agentB.agentProfileId ?? "" },
+        data: { lastAssignedAt: new Date(NOW.getTime() - HOUR) },
+      });
     });
 
-    it("F1-AC8 creates a website lead for the listing, assigned to the listing's agent", async () => {
+    const lastAssigned = async (agent: TestUser) =>
+      (
+        await db.agentProfile.findUniqueOrThrow({
+          where: { id: agent.agentProfileId ?? "" },
+          select: { lastAssignedAt: true },
+        })
+      ).lastAssignedAt;
+
+    it("F1-AC8 F4-AC4 creates a website lead for the listing, assigned by round-robin when no rule matches", async () => {
       const result = await requestInfo(null, request());
 
       expect(result).toEqual({ ok: true, data: { merged: false } });
@@ -389,6 +403,38 @@ describe("F2 lead actions (integration)", () => {
           createdAt: NOW,
         },
       ]);
+    });
+
+    it("F4-AC3 assigns a new lead to the first matching routing rule's agent and moves their round-robin cursor", async () => {
+      await db.routingRule.create({
+        data: {
+          priority: 1,
+          cities: ["Pasadena"],
+          agentId: agentB.agentProfileId ?? "",
+        },
+      });
+
+      await requestInfo(null, request());
+
+      const [created] = await leadsFor("quinn@example.test");
+      expect(created.agentId).toBe(agentB.agentProfileId);
+      expect(await lastAssigned(agentB)).toEqual(NOW);
+    });
+
+    it("F1-AC9 F4-AC4 a repeat request within 24 hours joins the lead without moving the round-robin (#18 security review #1)", async () => {
+      await requestInfo(null, request());
+      expect(await lastAssigned(agentA)).toEqual(NOW);
+
+      vi.setSystemTime(new Date(NOW.getTime() + HOUR));
+      expect(await requestInfo(null, request())).toEqual({
+        ok: true,
+        data: { merged: true },
+      });
+
+      expect(await lastAssigned(agentA)).toEqual(NOW);
+      expect(await lastAssigned(agentB)).toEqual(
+        new Date(NOW.getTime() - HOUR),
+      );
     });
 
     it("F1-AC8 works for a signed-out visitor, without a phone", async () => {

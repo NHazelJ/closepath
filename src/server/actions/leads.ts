@@ -10,7 +10,11 @@ import {
   logCallSchema,
   requestInfoSchema,
 } from "@/lib/validation/leads";
-import { field, firstError, safely } from "@/server/actions/action-helpers";
+import {
+  firstError,
+  formField,
+  runAction,
+} from "@/server/actions/form-helpers";
 import {
   addLeadNote,
   changeLeadStatus,
@@ -51,10 +55,10 @@ export async function addNote(
   _previous: LeadActionResult | null,
   formData: FormData,
 ): Promise<LeadActionResult> {
-  return safely("leads.action_failed", async () => {
+  return runAction("leads.action_failed", async () => {
     const parsed = addNoteSchema.safeParse({
-      leadId: field(formData, "leadId"),
-      body: field(formData, "body"),
+      leadId: formField(formData, "leadId"),
+      body: formField(formData, "body"),
     });
     if (!parsed.success) return { ok: false, error: firstError(parsed.error) };
     return finish(await addLeadNote(parsed.data.leadId, parsed.data.body));
@@ -65,10 +69,10 @@ export async function logCall(
   _previous: LeadActionResult | null,
   formData: FormData,
 ): Promise<LeadActionResult> {
-  return safely("leads.action_failed", async () => {
+  return runAction("leads.action_failed", async () => {
     const parsed = logCallSchema.safeParse({
-      leadId: field(formData, "leadId"),
-      body: field(formData, "body"),
+      leadId: formField(formData, "leadId"),
+      body: formField(formData, "body"),
     });
     if (!parsed.success) return { ok: false, error: firstError(parsed.error) };
     return finish(await logLeadCall(parsed.data.leadId, parsed.data.body));
@@ -79,10 +83,10 @@ export async function changeStatus(
   _previous: LeadActionResult | null,
   formData: FormData,
 ): Promise<LeadActionResult> {
-  return safely("leads.action_failed", async () => {
+  return runAction("leads.action_failed", async () => {
     const parsed = changeStatusSchema.safeParse({
-      leadId: field(formData, "leadId"),
-      status: field(formData, "status"),
+      leadId: formField(formData, "leadId"),
+      status: formField(formData, "status"),
     });
     if (!parsed.success) return { ok: false, error: firstError(parsed.error) };
     return finish(
@@ -130,53 +134,56 @@ export async function requestInfo(
   _previous: RequestInfoResult | null,
   formData: FormData,
 ): Promise<RequestInfoResult> {
-  return safely("leads.action_failed", async (): Promise<RequestInfoResult> => {
-    const parsed = requestInfoSchema.safeParse({
-      listingId: field(formData, "listingId"),
-      name: field(formData, "name"),
-      email: field(formData, "email"),
-      phone: field(formData, "phone"),
-      message: field(formData, "message"),
-    });
-    if (!parsed.success) {
-      const errors = z.flattenError(parsed.error).fieldErrors;
-      // The listing id is a hidden field, so a bad one means the page is stale or forged.
-      if (errors.listingId) return { ok: false, error: LISTING_GONE };
-      return {
-        ok: false,
-        error: "Check the highlighted fields.",
-        fieldErrors: Object.fromEntries(
-          REQUEST_INFO_FIELDS.flatMap((name) =>
-            errors[name] ? [[name, errors[name]]] : [],
-          ),
-        ),
-        values: {
-          name: typed(formData, "name"),
-          email: typed(formData, "email"),
-          phone: typed(formData, "phone"),
-          message: typed(formData, "message"),
-        },
-      };
-    }
-
-    const ip = await clientIp();
-    const allowed = await checkFormRateLimit(
-      "request-info",
-      ip,
-      REQUEST_INFO_RATE_LIMIT,
-    );
-    if (!allowed) {
-      // Who was refused, never what they sent (#14 A09).
-      logSecurityEvent({
-        type: "form.rate_limited",
-        resource: "form:request-info",
-        ip,
+  return runAction(
+    "leads.action_failed",
+    async (): Promise<RequestInfoResult> => {
+      const parsed = requestInfoSchema.safeParse({
+        listingId: formField(formData, "listingId"),
+        name: formField(formData, "name"),
+        email: formField(formData, "email"),
+        phone: formField(formData, "phone"),
+        message: formField(formData, "message"),
       });
-      return { ok: false, error: TOO_MANY_REQUESTS };
-    }
+      if (!parsed.success) {
+        const errors = z.flattenError(parsed.error).fieldErrors;
+        // The listing id is a hidden field, so a bad one means the page is stale or forged.
+        if (errors.listingId) return { ok: false, error: LISTING_GONE };
+        return {
+          ok: false,
+          error: "Check the highlighted fields.",
+          fieldErrors: Object.fromEntries(
+            REQUEST_INFO_FIELDS.flatMap((name) =>
+              errors[name] ? [[name, errors[name]]] : [],
+            ),
+          ),
+          values: {
+            name: typed(formData, "name"),
+            email: typed(formData, "email"),
+            phone: typed(formData, "phone"),
+            message: typed(formData, "message"),
+          },
+        };
+      }
 
-    const result = await createInquiry(parsed.data);
-    if (!result.ok) return { ok: false, error: LISTING_GONE };
-    return { ok: true, data: { merged: result.merged } };
-  });
+      const ip = await clientIp();
+      const allowed = await checkFormRateLimit(
+        "request-info",
+        ip,
+        REQUEST_INFO_RATE_LIMIT,
+      );
+      if (!allowed) {
+        // Who was refused, never what they sent (#14 A09).
+        logSecurityEvent({
+          type: "form.rate_limited",
+          resource: "form:request-info",
+          ip,
+        });
+        return { ok: false, error: TOO_MANY_REQUESTS };
+      }
+
+      const result = await createInquiry(parsed.data);
+      if (!result.ok) return { ok: false, error: LISTING_GONE };
+      return { ok: true, data: { merged: result.merged } };
+    },
+  );
 }
