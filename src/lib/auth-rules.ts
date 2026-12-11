@@ -88,6 +88,10 @@ export const nameSchema = z
   .min(1, { error: "Enter your name." })
   .max(NAME_MAX_LENGTH, {
     error: `Use at most ${NAME_MAX_LENGTH} characters.`,
+  })
+  // One line, no control characters: names go into email subjects (#18 review #3).
+  .regex(/^[^\p{Cc}\p{Zl}\p{Zp}]*$/u, {
+    error: "Enter your name on one line, without special characters.",
   });
 
 export const signInSchema = z.object({

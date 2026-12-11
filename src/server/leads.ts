@@ -21,6 +21,7 @@ import {
   requireRole,
 } from "@/server/auth";
 import { db, lockForTransaction } from "@/server/db";
+import { assignNewLeadAgent } from "@/server/routing";
 
 /**
  * F2 lead CRM data access (ADR-4): the reads for the lead pages and the writes behind
@@ -421,8 +422,8 @@ export type InquiryResult =
  *
  * - F1-AC9: an email that asked within 24 hours (any listing) gets an INQUIRY added to
  *   that lead.
- * - F1-AC8: otherwise a new WEBSITE lead, assigned to the listing's agent until F4 routing
- *   exists, linked to the homebuyer account with that email if there is one (F2-AC5).
+ * - F1-AC8: otherwise a new WEBSITE lead, assigned by F4 routing (a matching rule, else
+ *   round-robin), linked to the homebuyer account with that email if there is one (F2-AC5).
  *
  * The timeline entry names the listing, since a merged lead can ask about several.
  */
@@ -432,7 +433,7 @@ export async function createInquiry(
   const now = new Date();
   const listing = await db.listing.findFirst({
     where: { id: input.listingId, status: "ACTIVE" },
-    select: { id: true, address: true, agentId: true },
+    select: { id: true, address: true, city: true, price: true, agentId: true },
   });
   if (listing === null) return { ok: false, reason: "LISTING_NOT_FOUND" };
 
@@ -481,6 +482,10 @@ export async function createInquiry(
       where: { email: input.email, role: "HOMEBUYER" },
       select: { id: true },
     });
+    // F4 routing, as the last step before the insert: a repeat request returned above
+    // without moving the round-robin cursor, and its row lock is held only briefly
+    // (#18 security review #1).
+    const agentId = await assignNewLeadAgent(tx, listing, now);
     const lead = await tx.lead.create({
       data: {
         name: input.name,
@@ -488,7 +493,7 @@ export async function createInquiry(
         phone: input.phone ?? null,
         source: "WEBSITE",
         listingId: listing.id,
-        agentId: listing.agentId,
+        agentId,
         buyerId: buyer?.id ?? null,
         activities: { create: { type: "INQUIRY", body, createdAt: now } },
       },
