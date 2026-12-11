@@ -78,6 +78,18 @@ export const changeStatusSchema = z.object({
 });
 
 // ---------------------------------------------------------------------------
+// F4-AC6: the broker's reassign form.
+// ---------------------------------------------------------------------------
+
+export const reassignLeadSchema = z.object({
+  leadId: leadIdSchema,
+  agentId: z
+    .string({ error: "Choose an agent." })
+    .min(1, "Choose an agent.")
+    .max(100, "Choose an agent."),
+});
+
+// ---------------------------------------------------------------------------
 // F1-AC8 and F1-AC10: the listing page's "Request info" form. Unknown keys
 // (agentId, source, ...) are dropped, so the visitor can't choose them.
 // ---------------------------------------------------------------------------

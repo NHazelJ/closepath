@@ -8,7 +8,9 @@ import { LeadActionsPanel } from "@/components/leads/lead-actions-panel";
 import { LeadDetailSkeleton } from "@/components/leads/lead-skeletons";
 import { LeadSummary } from "@/components/leads/lead-summary";
 import { LeadTimeline } from "@/components/leads/lead-timeline";
+import { ReassignPanel } from "@/components/leads/reassign-panel";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { type AgentOption, getReassignTargets } from "@/server/broker";
 import { type LeadDetail, getLeadDetail } from "@/server/leads";
 
 export const metadata: Metadata = {
@@ -38,8 +40,13 @@ async function LeadContent({
 }: Pick<PageProps<"/agent/leads/[id]">, "params">) {
   const { id } = await params;
   let lead: LeadDetail | null;
+  let reassignTargets: AgentOption[] | null;
   try {
-    lead = await getLeadDetail(id);
+    [lead, reassignTargets] = await Promise.all([
+      getLeadDetail(id),
+      // F4-AC6: only the broker gets the agents; null for everyone else.
+      getReassignTargets(),
+    ]);
   } catch (error) {
     return leadAccessFallback(error, `/agent/leads/${id}`);
   }
@@ -77,6 +84,11 @@ async function LeadContent({
         </CardHeader>
         <CardContent>
           <LeadActionsPanel leadId={lead.id} status={lead.status} />
+          {reassignTargets !== null ? (
+            <div className="mt-6 border-t pt-6">
+              <ReassignPanel leadId={lead.id} agents={reassignTargets} />
+            </div>
+          ) : null}
         </CardContent>
       </Card>
     </div>

@@ -1,4 +1,4 @@
-import { BROKERAGE_TIME_ZONE } from "@/lib/domain/call-list";
+import { BROKERAGE_TIME_ZONE } from "@/lib/domain/brokerage-time";
 
 const DATE_TIME_FORMAT = new Intl.DateTimeFormat("en-US", {
   timeZone: BROKERAGE_TIME_ZONE,

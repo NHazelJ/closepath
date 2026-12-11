@@ -196,3 +196,26 @@ export function assertRole(
 export async function requireRole(...allowed: Role[]): Promise<CurrentUser> {
   return assertRole(await getCurrentUser(), allowed);
 }
+
+/**
+ * For DAL writes that return a refusal instead of throwing: requireRole's errors as
+ * "UNAUTHENTICATED" or "FORBIDDEN". Any other error is rethrown, so it fails closed.
+ */
+export function authRefusal(error: unknown): "UNAUTHENTICATED" | "FORBIDDEN" {
+  if (error instanceof UnauthenticatedError) return "UNAUTHENTICATED";
+  if (error instanceof ForbiddenError) return "FORBIDDEN";
+  throw error;
+}
+
+export type RoleCheck =
+  | { ok: true; user: CurrentUser }
+  | { ok: false; reason: "UNAUTHENTICATED" | "FORBIDDEN" };
+
+/** requireRole for DAL writes that return a refusal instead of throwing. */
+export async function checkRole(...allowed: Role[]): Promise<RoleCheck> {
+  try {
+    return { ok: true, user: await requireRole(...allowed) };
+  } catch (error) {
+    return { ok: false, reason: authRefusal(error) };
+  }
+}
