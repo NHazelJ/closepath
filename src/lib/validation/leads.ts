@@ -96,8 +96,8 @@ export const reassignLeadSchema = z.object({
 // (agentId, source, ...) are dropped, so the visitor can't choose them.
 // ---------------------------------------------------------------------------
 
-const MESSAGE_MAX_LENGTH = 2_000;
-const PHONE_MAX_LENGTH = 30;
+export const MESSAGE_MAX_LENGTH = 2_000;
+export const PHONE_MAX_LENGTH = 30;
 /** Digits, spaces and + - ( ) . only, with at least one digit. */
 const PHONE_PATTERN = /^(?=.*\d)[\d\s+().-]+$/;
 const PHONE_ERROR = "Enter a valid phone number.";
@@ -117,7 +117,10 @@ export const requestInfoSchema = z.object({
     .string({ error: "Write a message." })
     .trim()
     .min(1, "Write a message.")
-    .max(MESSAGE_MAX_LENGTH, "Use at most 2,000 characters."),
+    .max(
+      MESSAGE_MAX_LENGTH,
+      `Use at most ${MESSAGE_MAX_LENGTH.toLocaleString("en-US")} characters.`,
+    ),
 });
 
 export type RequestInfoInput = z.infer<typeof requestInfoSchema>;

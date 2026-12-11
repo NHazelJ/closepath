@@ -9,6 +9,7 @@ import {
   type SortOption,
 } from "@/lib/domain/listing-search";
 import { formatCodeLabel } from "@/lib/utils/format";
+import { CITY_MAX_LENGTH } from "@/lib/validation/listing-search";
 
 type ListingFiltersProps = {
   query: ListingQuery;
@@ -46,7 +47,7 @@ export function ListingFilters({ query, propertyTypes }: ListingFiltersProps) {
               name="city"
               type="text"
               defaultValue={city ?? ""}
-              maxLength={100}
+              maxLength={CITY_MAX_LENGTH}
             />
           </div>
           <NumberField
