@@ -225,8 +225,10 @@ export async function assignNewLeadAgent(
       agents.find((agent) => agent.id === decision.agentId)?.lastAssignedAt ??
       null;
     const guard = attempt < ASSIGN_ATTEMPTS ? { lastAssignedAt: seen } : {};
+    // active: true re-checks F4-AC5 at write time, so an agent deactivated since the
+    // read isn't assigned; the miss routes again with fresh data (#59 review).
     const { count } = await client.agentProfile.updateMany({
-      where: { id: decision.agentId, ...guard },
+      where: { id: decision.agentId, active: true, ...guard },
       data: { lastAssignedAt: now },
     });
     if (count === 1) return decision.agentId;
