@@ -3,6 +3,7 @@ import { z } from "zod";
 import { emailSchema, nameSchema } from "@/lib/auth-rules";
 import type { LeadSearch } from "@/lib/domain/lead-list";
 import { LEAD_STATUSES } from "@/lib/domain/lead-scoring";
+import { listingIdSchema } from "@/lib/validation/listings";
 import type { RawSearchParams } from "@/lib/validation/listing-search";
 
 const SEARCH_MAX_LENGTH = 100;
@@ -101,10 +102,7 @@ const PHONE_PATTERN = /^(?=.*\d)[\d\s+().-]+$/;
 const PHONE_ERROR = "Enter a valid phone number.";
 
 export const requestInfoSchema = z.object({
-  listingId: z
-    .string({ error: "Missing listing." })
-    .min(1, "Missing listing.")
-    .max(100, "Missing listing."),
+  listingId: listingIdSchema,
   name: nameSchema,
   email: emailSchema,
   phone: z

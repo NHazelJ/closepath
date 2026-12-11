@@ -58,7 +58,7 @@ function NoResults() {
   );
 }
 
-function ListingCard({ listing }: { listing: ListingSummary }) {
+export function ListingCard({ listing }: { listing: ListingSummary }) {
   return (
     <Link
       href={`/listings/${listing.id}`}
