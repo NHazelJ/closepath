@@ -74,14 +74,28 @@ export const PASSWORD_MIN_LENGTH = 8;
 export const PASSWORD_MAX_LENGTH = 128;
 const NAME_MAX_LENGTH = 100;
 
-const email = z
+/** Shared by sign-in, sign-up and the "Request info" form (F1-AC8). */
+export const emailSchema = z
   .string({ error: "Enter your email." })
   .trim()
   .toLowerCase()
   .pipe(z.email({ error: "Enter a valid email address." }));
 
+/** A person's name: shared by sign-up and the "Request info" form (F1-AC8). */
+export const nameSchema = z
+  .string({ error: "Enter your name." })
+  .trim()
+  .min(1, { error: "Enter your name." })
+  .max(NAME_MAX_LENGTH, {
+    error: `Use at most ${NAME_MAX_LENGTH} characters.`,
+  })
+  // One line, no control characters: names go into email subjects (#18 review #3).
+  .regex(/^[^\p{Cc}\p{Zl}\p{Zp}]*$/u, {
+    error: "Enter your name on one line, without special characters.",
+  });
+
 export const signInSchema = z.object({
-  email,
+  email: emailSchema,
   // No minimum, so a short password gets "wrong email or password", not a hint.
   password: z
     .string({ error: "Enter your password." })
@@ -93,14 +107,8 @@ export const signInSchema = z.object({
 
 /** No `role` field: unknown keys are dropped, and sign-up is always HOMEBUYER. */
 export const signUpSchema = z.object({
-  name: z
-    .string({ error: "Enter your name." })
-    .trim()
-    .min(1, { error: "Enter your name." })
-    .max(NAME_MAX_LENGTH, {
-      error: `Use at most ${NAME_MAX_LENGTH} characters.`,
-    }),
-  email,
+  name: nameSchema,
+  email: emailSchema,
   password: z
     .string({ error: "Choose a password." })
     .min(PASSWORD_MIN_LENGTH, {

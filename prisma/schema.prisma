@@ -154,6 +154,17 @@ model RateLimit {
   @@map("rateLimit")
 }
 
+// Our own per-IP counters for app forms (#14 A06: "Request info"). Kept apart from
+// Better Auth's RateLimit table, whose shape belongs to Better Auth. Fixed window:
+// `count` requests since `windowStart` (UTC). Key: "<form>:<ip>".
+model FormRateLimit {
+  key         String   @id
+  count       Int
+  windowStart DateTime
+
+  @@map("form_rate_limit")
+}
+
 // ---------------------------------------------------------------------------
 // Brokerage
 // ---------------------------------------------------------------------------

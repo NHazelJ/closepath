@@ -98,3 +98,34 @@ export async function createTestLead(input: {
   });
   return lead.id;
 }
+
+/** An ACTIVE fictional listing for `agentProfileId`, with any fields overridden. Returns its id. */
+export async function createTestListing(input: {
+  agentProfileId: string | null;
+  address?: string;
+  status?: "ACTIVE" | "PENDING" | "SOLD";
+}): Promise<string> {
+  if (input.agentProfileId === null) {
+    throw new Error("createTestListing needs an agent's profile id.");
+  }
+  const listing = await db.listing.create({
+    data: {
+      address: input.address ?? "1 Example St",
+      city: "Pasadena",
+      zip: "91101",
+      price: 500_000,
+      beds: 3,
+      baths: 2,
+      sqft: 1_500,
+      yearBuilt: 2000,
+      propertyType: "HOUSE",
+      description: "A fictional test home.",
+      status: input.status ?? "ACTIVE",
+      photos: ["https://picsum.photos/seed/test-1/1200/800"],
+      listedAt: new Date("2026-11-01T17:00:00Z"),
+      agentId: input.agentProfileId,
+    },
+    select: { id: true },
+  });
+  return listing.id;
+}

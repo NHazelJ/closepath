@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { ListingDetailView } from "@/components/listings/listing-detail";
+import { RequestInfoFormView } from "@/components/listings/request-info-form";
 import type { ListingDetail } from "@/server/listings";
 
 const DETAIL: ListingDetail = {
@@ -26,7 +27,20 @@ const DETAIL: ListingDetail = {
   agent: { name: "Avery Agent", phone: "555-0100" },
 };
 
-const html = renderToStaticMarkup(<ListingDetailView listing={DETAIL} />);
+// The page passes in the wired-up form; the view only places it.
+const html = renderToStaticMarkup(
+  <ListingDetailView
+    listing={DETAIL}
+    requestInfoForm={
+      <RequestInfoFormView
+        listingId={DETAIL.id}
+        state={null}
+        pending={false}
+        action={() => {}}
+      />
+    }
+  />,
+);
 
 /** The id of the control a visible label points at, or undefined. */
 function labelledControl(label: string): string | undefined {
@@ -66,12 +80,6 @@ describe("ListingDetailView", () => {
     for (const label of ["Name", "Email", "Phone \\(optional\\)", "Message"]) {
       expect(labelledControl(label), label).toBeDefined();
     }
-  });
-
-  it("F1-AC6 the Request info form cannot be submitted yet", () => {
-    // Submitting creates a lead in F1-AC8; until then every control is disabled.
-    expect(html).toMatch(/<fieldset[^>]*disabled=""/);
-    expect(html).not.toMatch(/<form[^>]*action=/);
   });
 
   it("F1-AC6 has a Request a showing button that does nothing yet", () => {

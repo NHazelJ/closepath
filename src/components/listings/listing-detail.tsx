@@ -1,6 +1,6 @@
 import Image from "next/image";
+import type { ReactNode } from "react";
 
-import { RequestInfoForm } from "@/components/listings/request-info-form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -12,8 +12,17 @@ import {
 } from "@/lib/utils/format";
 import type { ListingDetail } from "@/server/listings";
 
-/** F1-AC6: everything about one listing, its agent, and the buyer actions. */
-export function ListingDetailView({ listing }: { listing: ListingDetail }) {
+/**
+ * F1-AC6: everything about one listing, its agent, and the buyer actions. The page passes
+ * in the wired-up "Request info" form (F1-AC8), so this view stays free of Server Actions.
+ */
+export function ListingDetailView({
+  listing,
+  requestInfoForm,
+}: {
+  listing: ListingDetail;
+  requestInfoForm: ReactNode;
+}) {
   return (
     <article className="grid gap-10 lg:grid-cols-[2fr_1fr]">
       <div className="flex flex-col gap-6">
@@ -82,7 +91,7 @@ export function ListingDetailView({ listing }: { listing: ListingDetail }) {
         >
           Online showing requests are coming soon.
         </p>
-        <RequestInfoForm />
+        {requestInfoForm}
       </aside>
     </article>
   );

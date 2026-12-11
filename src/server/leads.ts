@@ -4,6 +4,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { buildCallList } from "@/lib/domain/call-list";
 import { canAccessLead, type LeadViewer } from "@/lib/domain/lead-access";
 import { filterLeads, type LeadSearch } from "@/lib/domain/lead-list";
+import { findLeadToMerge } from "@/lib/domain/lead-merge";
 import { toScoreInput } from "@/lib/domain/lead-score-input";
 import {
   type LeadStatus,
@@ -12,13 +13,15 @@ import {
   scoreLead,
 } from "@/lib/domain/lead-scoring";
 import { type ActivityType, sortTimeline } from "@/lib/domain/lead-timeline";
+import type { RequestInfoInput } from "@/lib/validation/leads";
 import {
   authRefusal,
   type CurrentUser,
   logSecurityEvent,
   requireRole,
 } from "@/server/auth";
-import { db } from "@/server/db";
+import { db, lockForTransaction } from "@/server/db";
+import { assignNewLeadAgent } from "@/server/routing";
 
 /**
  * F2 lead CRM data access (ADR-4): the reads for the lead pages and the writes behind
@@ -403,4 +406,99 @@ export async function changeLeadStatus(
   });
   if (activity === null) return { ok: false, reason: "CHANGED" };
   return { ok: true, activityId: activity.id };
+}
+
+// ---------------------------------------------------------------------------
+// F1-AC8 and F1-AC9 public writes: the listing page's "Request info" form
+// ---------------------------------------------------------------------------
+
+export type InquiryResult =
+  | { ok: true; leadId: string; merged: boolean }
+  | { ok: false; reason: "LISTING_NOT_FOUND" };
+
+/**
+ * Records a "Request info" from a visitor. Public: no session, so the only inputs are the
+ * validated form fields; the agent, source and buyer are decided here, never by the form.
+ *
+ * - F1-AC9: an email that asked within 24 hours (any listing) gets an INQUIRY added to
+ *   that lead.
+ * - F1-AC8: otherwise a new WEBSITE lead, assigned by F4 routing (a matching rule, else
+ *   round-robin), linked to the homebuyer account with that email if there is one (F2-AC5).
+ *
+ * The timeline entry names the listing, since a merged lead can ask about several.
+ */
+export async function createInquiry(
+  input: RequestInfoInput,
+): Promise<InquiryResult> {
+  const now = new Date();
+  const listing = await db.listing.findFirst({
+    where: { id: input.listingId, status: "ACTIVE" },
+    select: { id: true, address: true, city: true, price: true, agentId: true },
+  });
+  if (listing === null) return { ok: false, reason: "LISTING_NOT_FOUND" };
+
+  const body = `About ${listing.address}: ${input.message}`;
+
+  // One email at a time (security review #3), so a burst of requests can't each see
+  // "no lead yet" and create duplicates. The schema has already lowercased the email.
+  return db.$transaction(async (tx): Promise<InquiryResult> => {
+    await lockForTransaction(tx, `inquiry:${input.email}`);
+
+    // Insensitive, to catch older leads stored in mixed case. findLeadToMerge compares
+    // the emails exactly again, so ILIKE wildcards (_ and %) can't widen the match.
+    const candidates = await tx.lead.findMany({
+      where: { email: { equals: input.email, mode: "insensitive" } },
+      select: {
+        id: true,
+        email: true,
+        activities: {
+          where: { type: "INQUIRY" },
+          orderBy: { createdAt: "desc" },
+          take: 1,
+          select: { createdAt: true },
+        },
+      },
+    });
+    const mergeId = findLeadToMerge(
+      candidates.map((lead) => ({
+        id: lead.id,
+        email: lead.email,
+        lastInquiryAt: lead.activities[0]?.createdAt ?? null,
+      })),
+      input.email,
+      now,
+    );
+    if (mergeId !== null) {
+      await tx.leadActivity.create({
+        data: { leadId: mergeId, type: "INQUIRY", body, createdAt: now },
+        select: { id: true },
+      });
+      return { ok: true, leadId: mergeId, merged: true };
+    }
+
+    // Exact match (security review #6): accounts store lowercased emails, and an
+    // insensitive match is an ILIKE where "_" would match any character.
+    const buyer = await tx.user.findFirst({
+      where: { email: input.email, role: "HOMEBUYER" },
+      select: { id: true },
+    });
+    // F4 routing, as the last step before the insert: a repeat request returned above
+    // without moving the round-robin cursor, and its row lock is held only briefly
+    // (#18 security review #1).
+    const agentId = await assignNewLeadAgent(tx, listing, now);
+    const lead = await tx.lead.create({
+      data: {
+        name: input.name,
+        email: input.email,
+        phone: input.phone ?? null,
+        source: "WEBSITE",
+        listingId: listing.id,
+        agentId,
+        buyerId: buyer?.id ?? null,
+        activities: { create: { type: "INQUIRY", body, createdAt: now } },
+      },
+      select: { id: true },
+    });
+    return { ok: true, leadId: lead.id, merged: false };
+  });
 }
