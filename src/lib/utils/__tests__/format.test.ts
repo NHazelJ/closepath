@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatDateTime } from "@/lib/utils/format-date-time";
+import { formatDateTime } from "@/lib/utils/format";
 
 describe("formatDateTime", () => {
   it("F2-AC3 shows times in Los Angeles standard time in winter", () => {

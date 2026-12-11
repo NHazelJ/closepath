@@ -2,6 +2,7 @@
  * F2-AC3 lead timeline: entry order and labels. Pure: the DAL reads LeadActivity rows
  * and the page shows them in this order.
  */
+import { ascending } from "@/lib/domain/compare";
 import { LEAD_STATUSES, type LeadStatus } from "@/lib/domain/lead-scoring";
 
 /** Mirrors the Prisma `ActivityType` enum without importing Prisma. */
@@ -39,7 +40,7 @@ export function activityLabel(type: ActivityType): string {
 }
 
 /** How a STATUS_CHANGE body separates the old status from the new one. */
-const STATUS_CHANGE_SEPARATOR = " → ";
+export const STATUS_CHANGE_SEPARATOR = " → ";
 
 const isLeadStatus = (value: string): value is LeadStatus =>
   LEAD_STATUSES.some((status) => status === value);
@@ -65,7 +66,7 @@ export function sortTimeline<T extends { id: string; createdAt: Date }>(
 ): T[] {
   return [...entries].sort(
     (a, b) =>
-      b.createdAt.getTime() - a.createdAt.getTime() ||
-      (a.id < b.id ? 1 : a.id > b.id ? -1 : 0),
+      ascending(b.createdAt.getTime(), a.createdAt.getTime()) ||
+      ascending(b.id, a.id),
   );
 }

@@ -1,4 +1,4 @@
-export type SecurityHeader = { key: string; value: string };
+type SecurityHeader = { key: string; value: string };
 
 /**
  * Security headers for every route (A02, docs/security.md).

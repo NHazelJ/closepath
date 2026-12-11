@@ -11,17 +11,18 @@ import { join } from "node:path";
 
 import { faker } from "@faker-js/faker";
 
+import { DAY_MS } from "@/lib/domain/brokerage-time";
+
 import {
+  FAKER_SEED,
   PROPERTY_TYPES_SEED,
   type SeedListing,
   seedListingsSchema,
 } from "./listings";
 
 const LISTING_COUNT = 80;
-const FAKER_SEED = 6983;
 /** Listings are dated up to 90 days before this fixed day, so the file never changes. */
 const REFERENCE_DATE = new Date("2026-11-15T17:00:00.000Z");
-const DAY_MS = 86_400_000;
 
 /** City, a real zip in it, and a rough price per square foot in whole dollars. */
 const CITIES = [

@@ -18,11 +18,10 @@ import {
   type LeadStatus,
   PrismaClient,
 } from "@/generated/prisma/client";
+import { DAY_MS, HOUR_MS } from "@/lib/domain/brokerage-time";
 import { statusChangeBody } from "@/lib/domain/lead-timeline";
 
-import { loadSeedListings } from "./seed/listings";
-
-export const FAKER_SEED = 6983;
+import { FAKER_SEED, loadSeedListings } from "./seed/listings";
 
 /** The one password for every demo account (#11). Test-only: never use it for real data. */
 export const DEMO_PASSWORD = "closepath-demo";
@@ -36,8 +35,6 @@ export const SEED_COUNTS = {
 } as const;
 
 const DEMO_EMAIL_DOMAIN = "example.com";
-const HOUR_MS = 3_600_000;
-const DAY_MS = 24 * HOUR_MS;
 
 const LEAD_STATUS_WEIGHTS: { value: LeadStatus; weight: number }[] = [
   { value: "NEW", weight: 10 },
