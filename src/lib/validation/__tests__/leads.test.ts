@@ -192,6 +192,18 @@ describe("requestInfoSchema", () => {
     expect(errors.message).toEqual(["Write a message."]);
   });
 
+  it("F1-AC10 rejects a name with a line break or control character, since it goes into email subjects (#18 security review #3)", () => {
+    for (const name of [
+      "Avery\nExample",
+      "Avery\r\nBcc: x@example.com",
+      "Avery\u0007",
+    ]) {
+      expect(fieldErrors({ ...REQUEST_INFO, name }).name).toEqual([
+        "Enter your name on one line, without special characters.",
+      ]);
+    }
+  });
+
   it("F1-AC10 rejects fields that are too long", () => {
     const errors = fieldErrors({
       ...REQUEST_INFO,
