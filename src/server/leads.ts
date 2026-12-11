@@ -3,7 +3,11 @@ import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import { buildCallList, type CallListCandidate } from "@/lib/domain/call-list";
 import { ascending } from "@/lib/domain/compare";
-import { canAccessLead, type LeadViewer } from "@/lib/domain/lead-access";
+import {
+  canAccessLead,
+  type LeadViewer,
+  visibleLeadScope,
+} from "@/lib/domain/lead-access";
 import { filterLeads, type LeadSearch } from "@/lib/domain/lead-list";
 import { findLeadToMerge } from "@/lib/domain/lead-merge";
 import { toScoreInput } from "@/lib/domain/lead-score-input";
@@ -78,13 +82,14 @@ function accessibleOrNull<Row extends { agentId: string }>(
 }
 
 /**
- * The leads the viewer may see, as canAccessLead decides: all for the broker, an agent's
- * own, or none (null) for anyone else (F2-AC1). Never an empty filter by mistake.
+ * The leads the viewer may see, from visibleLeadScope (F2-AC1): all for the broker, an
+ * agent's own, or none (null) for anyone else. Never an empty filter by mistake.
  */
 function visibleLeadsWhere(viewer: LeadViewer): Prisma.LeadWhereInput | null {
-  if (viewer.role === "BROKER") return {};
-  if (viewer.role !== "AGENT" || viewer.agentProfileId === null) return null;
-  return { agentId: viewer.agentProfileId };
+  const scope = visibleLeadScope(viewer);
+  if (scope === "ALL") return {};
+  if (scope === "NONE") return null;
+  return { agentId: scope.agentId };
 }
 
 // ---------------------------------------------------------------------------
