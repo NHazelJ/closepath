@@ -1,5 +1,4 @@
 import { refresh } from "next/cache";
-import { headers } from "next/headers";
 import {
   afterAll,
   afterEach,
@@ -15,6 +14,9 @@ import { ForbiddenError, UnauthenticatedError } from "@/server/auth";
 import { db } from "@/server/db";
 import { getSavedState, listSavedListings } from "@/server/listings";
 import {
+  actAs,
+  type CapturedWarnings,
+  captureWarnings,
   createSignedInUser,
   createTestLead,
   createTestListing,
@@ -36,10 +38,6 @@ vi.mock("next/cache", () => ({
 const NOW = new Date("2026-12-08T18:00:00.000Z");
 const HOUR = 3_600_000;
 
-function actAs(user: TestUser | null): void {
-  vi.mocked(headers).mockResolvedValue(user?.headers ?? new Headers());
-}
-
 function form(fields: Record<string, string>): FormData {
   const data = new FormData();
   for (const [name, value] of Object.entries(fields)) data.set(name, value);
@@ -47,7 +45,7 @@ function form(fields: Record<string, string>): FormData {
 }
 
 describe("F1-AC7 saved homes (integration)", () => {
-  let warn: ReturnType<typeof vi.spyOn>;
+  let warnings: CapturedWarnings;
   let agent: TestUser;
   let buyer: TestUser;
   let otherBuyer: TestUser;
@@ -71,7 +69,7 @@ describe("F1-AC7 saved homes (integration)", () => {
     vi.setSystemTime(NOW);
     vi.mocked(refresh).mockClear();
     await resetTables(db, "all");
-    warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    warnings = captureWarnings();
 
     agent = await createSignedInUser({
       name: "Avery Agent",
@@ -100,7 +98,7 @@ describe("F1-AC7 saved homes (integration)", () => {
   });
 
   afterEach(() => {
-    warn.mockRestore();
+    warnings.restore();
     vi.useRealTimers();
   });
 
