@@ -32,3 +32,17 @@ const DATE = new Intl.DateTimeFormat("en-US", {
 
 /** A calendar date in the brokerage time zone, such as Nov 1, 2026. */
 export const formatDate = (date: Date) => DATE.format(date);
+
+/** A duration such as 45 min, 2 h 30 min or 1 d 4 h, rounded to the minute. */
+export function formatDuration(ms: number): string {
+  const minutes = Math.round(ms / 60_000);
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) {
+    const rest = minutes % 60;
+    return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
+  }
+  const days = Math.floor(hours / 24);
+  const rest = hours % 24;
+  return rest === 0 ? `${days} d` : `${days} d ${rest} h`;
+}

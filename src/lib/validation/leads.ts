@@ -75,3 +75,15 @@ export const changeStatusSchema = z.object({
   leadId: leadIdSchema,
   status: z.enum(LEAD_STATUSES, { error: "Choose a status." }),
 });
+
+// ---------------------------------------------------------------------------
+// F4-AC6: the broker's reassign form.
+// ---------------------------------------------------------------------------
+
+export const reassignLeadSchema = z.object({
+  leadId: leadIdSchema,
+  agentId: z
+    .string({ error: "Choose an agent." })
+    .min(1, "Choose an agent.")
+    .max(100, "Choose an agent."),
+});

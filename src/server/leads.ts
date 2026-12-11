@@ -13,11 +13,10 @@ import {
 } from "@/lib/domain/lead-scoring";
 import { type ActivityType, sortTimeline } from "@/lib/domain/lead-timeline";
 import {
+  authRefusal,
   type CurrentUser,
-  ForbiddenError,
   logSecurityEvent,
   requireRole,
-  UnauthenticatedError,
 } from "@/server/auth";
 import { db } from "@/server/db";
 
@@ -316,13 +315,7 @@ async function authorizeLeadWrite(leadId: string): Promise<WriteAccess> {
   try {
     context = await currentLeadViewer();
   } catch (error) {
-    if (error instanceof UnauthenticatedError) {
-      return { ok: false, reason: "UNAUTHENTICATED" };
-    }
-    if (error instanceof ForbiddenError) {
-      return { ok: false, reason: "FORBIDDEN" };
-    }
-    throw error;
+    return { ok: false, reason: authRefusal(error) };
   }
   const lead = await findAccessibleLead(context, leadId);
   if (lead === null) return { ok: false, reason: "NOT_FOUND" };
