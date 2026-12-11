@@ -2,16 +2,17 @@
  * F1 listing search: pure filtering, sorting and pagination.
  * No database, no clock, no validation library. Callers pass already-parsed queries.
  */
+import { ascending } from "@/lib/domain/compare";
 
 export const SORT_OPTIONS = ["newest", "price_asc", "price_desc"] as const;
-export const PAGE_SIZE = 20;
+const PAGE_SIZE = 20;
 
 export type SortOption = (typeof SORT_OPTIONS)[number];
 
 /** Property types are data-driven; callers supply the allowed values. */
-export type PropertyType = string;
+type PropertyType = string;
 
-export type ListingStatus = "ACTIVE" | "PENDING" | "SOLD";
+type ListingStatus = "ACTIVE" | "PENDING" | "SOLD";
 
 export type ListingSummary = {
   id: string;
@@ -54,7 +55,7 @@ export type ListingSearchResult = {
 const normalizeCity = (city: string) => city.trim().toLowerCase();
 
 /** True when the listing is active and satisfies every filter that is set. */
-export function matchesFilters(
+function matchesFilters(
   listing: ListingSummary,
   filters: ListingFilters,
 ): boolean {
@@ -81,16 +82,11 @@ const PRIMARY_ORDER: Record<
 };
 
 /** Comparator for a sort option, with ties broken by id (locale-independent). */
-export function compareBy(
+function compareBy(
   sort: SortOption,
 ): (a: ListingSummary, b: ListingSummary) => number {
   const primary = PRIMARY_ORDER[sort];
-  return (a, b) => {
-    const diff = primary(a, b);
-    if (diff !== 0) return diff;
-    if (a.id === b.id) return 0;
-    return a.id < b.id ? -1 : 1;
-  };
+  return (a, b) => primary(a, b) || ascending(a.id, b.id);
 }
 
 const clamp = (value: number, min: number, max: number) =>

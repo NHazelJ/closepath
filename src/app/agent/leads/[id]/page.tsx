@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { BackLink } from "@/components/links";
 import { leadAccessFallback } from "@/components/leads/lead-access-fallback";
 import { LeadActionsPanel } from "@/components/leads/lead-actions-panel";
 import { LeadDetailSkeleton } from "@/components/leads/lead-skeletons";
@@ -21,12 +21,7 @@ export const metadata: Metadata = {
 export default function LeadPage({ params }: PageProps<"/agent/leads/[id]">) {
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-6 py-10">
-      <Link
-        href="/agent/leads"
-        className="self-start rounded-sm text-sm underline outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-      >
-        Back to leads
-      </Link>
+      <BackLink href="/agent/leads" label="Back to leads" />
       {/* Per-user data, read behind Suspense and never cached (ADR-11). */}
       <Suspense fallback={<LeadDetailSkeleton />}>
         <LeadContent params={params} />

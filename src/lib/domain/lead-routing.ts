@@ -3,6 +3,7 @@
  * Pure: no database, no clock. The caller saves the assignment and moves the
  * agent's lastAssignedAt forward.
  */
+import { ascending } from "@/lib/domain/compare";
 
 /** The lead fields routing reads: its listing's city and price, if any. */
 export type RoutingLead = {
@@ -29,13 +30,6 @@ export type RoutingAgent = {
 export type RoutingDecision =
   | { agentId: string; reason: "rule"; ruleId: string }
   | { agentId: string; reason: "round-robin" };
-
-/** Ascending comparison without subtraction, so it is safe for strings and infinities. */
-function ascending<V extends number | string>(a: V, b: V): number {
-  if (a < b) return -1;
-  if (a > b) return 1;
-  return 0;
-}
 
 const normalizeCity = (city: string) => city.trim().toLowerCase();
 

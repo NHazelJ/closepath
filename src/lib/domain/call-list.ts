@@ -3,9 +3,10 @@
  * Pure: no database, no clock. "Today" is the calendar date in the brokerage time zone.
  */
 import { brokerageDateKey } from "@/lib/domain/brokerage-time";
+import { ascending } from "@/lib/domain/compare";
 import type { LeadStatus } from "@/lib/domain/lead-scoring";
 
-export const CALL_LIST_SIZE = 10;
+const CALL_LIST_SIZE = 10;
 export const OPEN_STATUSES = [
   "NEW",
   "CONTACTED",
@@ -22,13 +23,6 @@ export type CallListCandidate = {
 };
 
 const OPEN = new Set<LeadStatus>(OPEN_STATUSES);
-
-/** Ascending comparison without subtraction, so it is safe for strings and infinities. */
-function ascending<V extends number | string>(a: V, b: V): number {
-  if (a < b) return -1;
-  if (a > b) return 1;
-  return 0;
-}
 
 /** Never-contacted leads sort before any contact time. */
 const contactOrder = (at: Date | null) =>

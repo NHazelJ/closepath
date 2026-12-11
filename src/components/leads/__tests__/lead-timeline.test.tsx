@@ -57,6 +57,16 @@ describe("LeadTimeline", () => {
     expect(html).not.toContain("UNDER_CONTRACT");
   });
 
+  it("F2-AC3 shows a status change whose text is not two statuses as stored", () => {
+    const odd = renderToStaticMarkup(
+      <LeadTimeline
+        entries={[{ ...ENTRIES[0], body: "NEW → SOMETHING_ELSE" }]}
+      />,
+    );
+
+    expect(odd).toContain("NEW → SOMETHING_ELSE");
+  });
+
   it("F2-AC3 shows entry text as plain text, so markup in it never runs", () => {
     expect(html).not.toContain("<b>Prefers</b>");
     expect(html).toContain("&lt;b&gt;Prefers&lt;/b&gt; mornings.");

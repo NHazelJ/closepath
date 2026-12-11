@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { EmptyState } from "@/components/empty-state";
 import { ListingCard } from "@/components/listings/listing-results";
 import { buttonVariants } from "@/components/ui/button";
 import { signInUrlFor } from "@/lib/auth-rules";
@@ -14,17 +15,10 @@ export function SavedListingsView({
 }) {
   if (listings.length === 0) {
     return (
-      <section className="flex flex-col items-start gap-3">
-        <p className="text-muted-foreground">
-          You haven&apos;t saved any homes yet.
-        </p>
-        <Link
-          href="/listings"
-          className={buttonVariants({ variant: "outline" })}
-        >
-          Search homes
-        </Link>
-      </section>
+      <EmptyState
+        title="You haven't saved any homes yet."
+        action={{ href: "/listings", label: "Search homes" }}
+      />
     );
   }
   return (

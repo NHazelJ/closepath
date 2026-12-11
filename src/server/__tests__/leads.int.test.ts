@@ -1,4 +1,3 @@
-import { headers } from "next/headers";
 import {
   afterAll,
   afterEach,
@@ -13,6 +12,9 @@ import { ForbiddenError, UnauthenticatedError } from "@/server/auth";
 import { db } from "@/server/db";
 import { getLeadDetail, listLeads } from "@/server/leads";
 import {
+  actAs,
+  type CapturedWarnings,
+  captureWarnings,
   createSignedInUser,
   createTestLead,
   type TestUser,
@@ -31,12 +33,8 @@ const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 const ago = (ms: number) => new Date(NOW.getTime() - ms);
 
-function actAs(user: TestUser | null): void {
-  vi.mocked(headers).mockResolvedValue(user?.headers ?? new Headers());
-}
-
 describe("F2 lead list and lead page DAL (integration)", () => {
-  let warn: ReturnType<typeof vi.spyOn>;
+  let warnings: CapturedWarnings;
   let agentA: TestUser;
   let agentB: TestUser;
   let broker: TestUser;
@@ -47,14 +45,11 @@ describe("F2 lead list and lead page DAL (integration)", () => {
   let mina: string;
   let blair: string;
 
-  const warnings = () =>
-    warn.mock.calls.map((call: unknown[]) => call.join(" ")).join("\n");
-
   beforeEach(async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
     await resetTables(db, "all");
-    warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    warnings = captureWarnings();
 
     agentA = await createSignedInUser({
       name: "Avery Agent",
@@ -126,7 +121,7 @@ describe("F2 lead list and lead page DAL (integration)", () => {
   });
 
   afterEach(() => {
-    warn.mockRestore();
+    warnings.restore();
     vi.useRealTimers();
   });
 
@@ -235,8 +230,8 @@ describe("F2 lead list and lead page DAL (integration)", () => {
       actAs(agentA);
       expect(await getLeadDetail(blair)).toBeNull();
 
-      expect(warnings()).toContain("auth.access_denied");
-      expect(warnings()).toContain(rosa);
+      expect(warnings.text()).toContain("auth.access_denied");
+      expect(warnings.text()).toContain(rosa);
     });
 
     it("F2-AC1 an unknown lead id is not found", async () => {

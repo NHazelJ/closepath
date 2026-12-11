@@ -1,3 +1,5 @@
+import { BROKERAGE_TIME_ZONE } from "@/lib/domain/brokerage-time";
+
 const USD = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
@@ -17,21 +19,33 @@ export function pluralize(count: number, singular: string, plural: string) {
   return `${count} ${count === 1 ? singular : plural}`;
 }
 
-/** A stored code for display: MULTI_FAMILY → Multi-family, PENDING → Pending. */
+/**
+ * A stored code for display: MULTI_FAMILY → Multi-family, PENDING → Pending, AGENT → Agent.
+ * Use a label map instead only where the PRD names differ, such as LEAD_STATUS_LABELS.
+ */
 export function formatCodeLabel(code: string) {
   const words = code.toLowerCase().replaceAll("_", "-");
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 const DATE = new Intl.DateTimeFormat("en-US", {
-  timeZone: "America/Los_Angeles",
+  timeZone: BROKERAGE_TIME_ZONE,
   month: "short",
   day: "numeric",
   year: "numeric",
 });
 
+const DATE_TIME = new Intl.DateTimeFormat("en-US", {
+  timeZone: BROKERAGE_TIME_ZONE,
+  dateStyle: "medium",
+  timeStyle: "short",
+});
+
 /** A calendar date in the brokerage time zone, such as Nov 1, 2026. */
 export const formatDate = (date: Date) => DATE.format(date);
+
+/** A UTC timestamp as the brokerage reads it, e.g. "Dec 3, 2026, 10:00 AM" (Los Angeles). */
+export const formatDateTime = (date: Date) => DATE_TIME.format(date);
 
 /** A duration such as 45 min, 2 h 30 min or 1 d 4 h, rounded to the minute. */
 export function formatDuration(ms: number): string {

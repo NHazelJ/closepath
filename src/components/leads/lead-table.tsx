@@ -1,10 +1,10 @@
 import Link from "next/link";
 
+import { EmptyState } from "@/components/empty-state";
+import { LIST_LINK } from "@/components/links";
 import { LEAD_STATUS_LABELS } from "@/components/leads/labels";
 import { LocalTime } from "@/components/leads/local-time";
 import { BandBadge } from "@/components/leads/score-badge";
-import { buttonVariants } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import type { LeadListItem } from "@/server/leads";
 
 type LeadTableProps = {
@@ -20,7 +20,19 @@ const HEADER = "px-4 py-2 text-left font-medium text-muted-foreground";
 
 /** F2-AC2: the lead table, in the order given (the DAL sorts it by score). */
 export function LeadTable({ leads, showAgent, filtered }: LeadTableProps) {
-  if (leads.length === 0) return <NoLeads filtered={filtered} />;
+  if (leads.length === 0) {
+    return filtered ? (
+      <EmptyState
+        title="No leads match these filters."
+        action={{ href: "/agent/leads", label: "Clear filters" }}
+      />
+    ) : (
+      <EmptyState
+        title="No leads yet."
+        description="New website inquiries will show up here."
+      />
+    );
+  }
   return (
     <div className="overflow-x-auto rounded-xl ring-1 ring-foreground/10">
       <table className="w-full text-sm">
@@ -57,10 +69,7 @@ export function LeadTable({ leads, showAgent, filtered }: LeadTableProps) {
           {leads.map((lead) => (
             <tr key={lead.id}>
               <td className={CELL}>
-                <Link
-                  href={`/agent/leads/${lead.id}`}
-                  className="rounded-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
-                >
+                <Link href={`/agent/leads/${lead.id}`} className={LIST_LINK}>
                   {lead.name}
                 </Link>
                 <div className="text-muted-foreground">{lead.email}</div>
@@ -85,27 +94,5 @@ export function LeadTable({ leads, showAgent, filtered }: LeadTableProps) {
         </tbody>
       </table>
     </div>
-  );
-}
-
-function NoLeads({ filtered }: { filtered: boolean }) {
-  return (
-    <Card className="items-start gap-3 border border-dashed border-border px-8 py-8 ring-0">
-      <p className="text-lg font-semibold">
-        {filtered ? "No leads match these filters." : "No leads yet."}
-      </p>
-      {filtered ? (
-        <Link
-          href="/agent/leads"
-          className={buttonVariants({ variant: "outline" })}
-        >
-          Clear filters
-        </Link>
-      ) : (
-        <p className="text-sm text-muted-foreground">
-          New website inquiries will show up here.
-        </p>
-      )}
-    </Card>
   );
 }

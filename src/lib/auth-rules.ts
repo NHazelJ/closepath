@@ -72,7 +72,7 @@ export function signInUrlFor(returnTo: string): string {
 /** Better Auth's defaults, set explicitly in src/server/auth.ts too. */
 export const PASSWORD_MIN_LENGTH = 8;
 export const PASSWORD_MAX_LENGTH = 128;
-const NAME_MAX_LENGTH = 100;
+export const NAME_MAX_LENGTH = 100;
 
 /** Shared by sign-in, sign-up and the "Request info" form (F1-AC8). */
 export const emailSchema = z
