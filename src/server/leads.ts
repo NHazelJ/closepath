@@ -1,7 +1,8 @@
 import "server-only";
 
 import type { Prisma } from "@/generated/prisma/client";
-import { buildCallList } from "@/lib/domain/call-list";
+import { buildCallList, type CallListCandidate } from "@/lib/domain/call-list";
+import { ascending } from "@/lib/domain/compare";
 import { canAccessLead, type LeadViewer } from "@/lib/domain/lead-access";
 import { filterLeads, type LeadSearch } from "@/lib/domain/lead-list";
 import { findLeadToMerge } from "@/lib/domain/lead-merge";
@@ -56,7 +57,16 @@ async function currentLeadViewer(): Promise<LeadViewerContext> {
   };
 }
 
-function logLeadDenied({ user }: LeadViewerContext, leadId: string): void {
+/**
+ * The lead row if the viewer may see it, else null (F2-AC1). Someone else's lead looks
+ * the same as a missing one, so a guessed id reveals nothing; the denial is logged (A09).
+ */
+function accessibleOrNull<Row extends { agentId: string }>(
+  { user, viewer }: LeadViewerContext,
+  leadId: string,
+  row: Row | null,
+): Row | null {
+  if (row === null || canAccessLead(viewer, row)) return row;
   logSecurityEvent({
     type: "auth.access_denied",
     userId: user.id,
@@ -64,26 +74,17 @@ function logLeadDenied({ user }: LeadViewerContext, leadId: string): void {
     resource: `lead:${leadId}`,
     reason: "not_assigned",
   });
+  return null;
 }
 
 /**
- * The lead if the viewer may change it, else null. Someone else's lead looks the same as
- * a missing one, so a guessed id reveals nothing; the denial is logged (A09).
+ * The leads the viewer may see, as canAccessLead decides: all for the broker, an agent's
+ * own, or none (null) for anyone else (F2-AC1). Never an empty filter by mistake.
  */
-async function findAccessibleLead(
-  context: LeadViewerContext,
-  leadId: string,
-): Promise<{ id: string; status: LeadStatus; agentId: string } | null> {
-  const lead = await db.lead.findUnique({
-    where: { id: leadId },
-    select: { id: true, status: true, agentId: true },
-  });
-  if (lead === null) return null;
-  if (!canAccessLead(context.viewer, lead)) {
-    logLeadDenied(context, leadId);
-    return null;
-  }
-  return lead;
+function visibleLeadsWhere(viewer: LeadViewer): Prisma.LeadWhereInput | null {
+  if (viewer.role === "BROKER") return {};
+  if (viewer.role !== "AGENT" || viewer.agentProfileId === null) return null;
+  return { agentId: viewer.agentProfileId };
 }
 
 // ---------------------------------------------------------------------------
@@ -106,6 +107,18 @@ const SCORED_LEAD_SELECT = {
 type ScoredLeadRow = Prisma.LeadGetPayload<{
   select: typeof SCORED_LEAD_SELECT;
 }>;
+
+/** The scoring fields plus what both the lead list and the lead page show. */
+const LEAD_SELECT = {
+  ...SCORED_LEAD_SELECT,
+  id: true,
+  name: true,
+  email: true,
+  agentId: true,
+  lastContactedAt: true,
+  createdAt: true,
+  agent: { select: { user: { select: { name: true } } } },
+} satisfies Prisma.LeadSelect;
 
 function scoreOf(row: ScoredLeadRow, now: Date) {
   const score = scoreLead(toScoreInput(row), now);
@@ -144,9 +157,7 @@ export type LeadList = {
 /** Score high to low, then name, then id, so the order never changes. */
 function byScore(a: LeadListItem, b: LeadListItem): number {
   return (
-    b.score - a.score ||
-    a.name.localeCompare(b.name) ||
-    (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
+    b.score - a.score || a.name.localeCompare(b.name) || ascending(a.id, b.id)
   );
 }
 
@@ -158,54 +169,38 @@ function byScore(a: LeadListItem, b: LeadListItem): number {
 export async function listLeads(search: LeadSearch): Promise<LeadList> {
   const { viewer } = await currentLeadViewer();
   const showAgent = viewer.role === "BROKER";
-  if (!showAgent && viewer.agentProfileId === null) {
-    return { leads: [], callList: [], showAgent };
-  }
+  const where = visibleLeadsWhere(viewer);
+  if (where === null) return { leads: [], callList: [], showAgent };
   const now = new Date();
 
-  const rows = await db.lead.findMany({
-    where: showAgent ? {} : { agentId: viewer.agentProfileId ?? undefined },
-    select: {
-      ...SCORED_LEAD_SELECT,
-      id: true,
-      name: true,
-      email: true,
-      lastContactedAt: true,
-      createdAt: true,
-      agent: { select: { user: { select: { name: true } } } },
-    },
-  });
+  const rows = await db.lead.findMany({ where, select: LEAD_SELECT });
 
-  const scored = rows.map((row) => {
-    const item: LeadListItem = {
-      id: row.id,
-      name: row.name,
-      email: row.email,
-      status: row.status,
-      ...scoreOf(row, now),
-      lastActivityAt: lastActivityAt(row),
-      agentName: row.agent.user.name,
-    };
-    return {
-      item,
-      candidate: {
+  // Each lead with the two extra fields the call list orders by. Only `item`, the
+  // fields the pages show, is returned.
+  const candidates = rows.map(
+    (row): CallListCandidate & { item: LeadListItem } => {
+      const item: LeadListItem = {
+        id: row.id,
+        name: row.name,
+        email: row.email,
+        status: row.status,
+        ...scoreOf(row, now),
+        lastActivityAt: lastActivityAt(row),
+        agentName: row.agent.user.name,
+      };
+      return {
         ...item,
         lastContactedAt: row.lastContactedAt,
         createdAt: row.createdAt,
-      },
-    };
-  });
-
-  const items = scored.map(({ item }) => item);
-  const byId = new Map(items.map((item) => [item.id, item]));
-  const callList = buildCallList(
-    scored.map(({ candidate }) => candidate),
-    now,
-  ).flatMap((candidate) => byId.get(candidate.id) ?? []);
+        item,
+      };
+    },
+  );
+  const items = candidates.map(({ item }) => item);
 
   return {
     leads: filterLeads(items, search).sort(byScore),
-    callList,
+    callList: buildCallList(candidates, now).map(({ item }) => item),
     showAgent,
   };
 }
@@ -245,34 +240,29 @@ export async function getLeadDetail(
   const context = await currentLeadViewer();
   const now = new Date();
 
-  const row = await db.lead.findUnique({
-    where: { id: leadId },
-    select: {
-      ...SCORED_LEAD_SELECT,
-      id: true,
-      name: true,
-      email: true,
-      agentId: true,
-      lastContactedAt: true,
-      createdAt: true,
-      agent: { select: { user: { select: { name: true } } } },
-      listing: { select: { id: true, address: true, city: true } },
-      activities: {
-        select: {
-          id: true,
-          type: true,
-          body: true,
-          createdAt: true,
-          author: { select: { name: true } },
+  const row = accessibleOrNull(
+    context,
+    leadId,
+    await db.lead.findUnique({
+      where: { id: leadId },
+      select: {
+        ...LEAD_SELECT,
+        listing: { select: { id: true, address: true, city: true } },
+        // Replaces SCORED_LEAD_SELECT.activities with a superset: scoring still gets
+        // type and createdAt, and the timeline also gets the id, body and author.
+        activities: {
+          select: {
+            id: true,
+            type: true,
+            body: true,
+            createdAt: true,
+            author: { select: { name: true } },
+          },
         },
       },
-    },
-  });
+    }),
+  );
   if (row === null) return null;
-  if (!canAccessLead(context.viewer, row)) {
-    logLeadDenied(context, leadId);
-    return null;
-  }
 
   return {
     id: row.id,
@@ -324,7 +314,14 @@ async function authorizeLeadWrite(leadId: string): Promise<WriteAccess> {
   } catch (error) {
     return { ok: false, reason: authRefusal(error) };
   }
-  const lead = await findAccessibleLead(context, leadId);
+  const lead = accessibleOrNull(
+    context,
+    leadId,
+    await db.lead.findUnique({
+      where: { id: leadId },
+      select: { id: true, status: true, agentId: true },
+    }),
+  );
   if (lead === null) return { ok: false, reason: "NOT_FOUND" };
   return { ok: true, context, lead };
 }
