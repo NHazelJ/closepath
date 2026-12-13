@@ -17,6 +17,7 @@ import {
   signUpSchema,
 } from "@/lib/auth-rules";
 import { db } from "@/server/db";
+import { logEvent } from "@/server/log";
 
 /**
  * #11 auth: the Better Auth instance (ADR-3) and the DAL helpers every page and action
@@ -45,9 +46,7 @@ type SecurityEvent = {
 };
 
 export function logSecurityEvent(event: SecurityEvent): void {
-  console.warn(
-    JSON.stringify({ level: "warn", at: new Date().toISOString(), ...event }),
-  );
+  logEvent("warn", event);
 }
 
 const LOGGED_FAILURES: Record<string, SecurityEvent["type"]> = {

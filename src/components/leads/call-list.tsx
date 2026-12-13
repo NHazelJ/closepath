@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { LIST_LINK } from "@/components/links";
 import { ScoreWithBand } from "@/components/leads/score-badge";
 import {
   Card,
@@ -34,10 +35,7 @@ export function CallList({ leads }: { leads: readonly LeadListItem[] }) {
             {leads.map((lead) => (
               <li key={lead.id} className="py-2">
                 <span className="inline-flex w-[calc(100%-1.5rem)] items-center justify-between gap-4">
-                  <Link
-                    href={`/agent/leads/${lead.id}`}
-                    className="rounded-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
-                  >
+                  <Link href={`/agent/leads/${lead.id}`} className={LIST_LINK}>
                     {lead.name}
                   </Link>
                   <ScoreWithBand score={lead.score} band={lead.band} />

@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { canAccessLead, type LeadViewer } from "@/lib/domain/lead-access";
+import {
+  canAccessLead,
+  type LeadViewer,
+  visibleLeadScope,
+} from "@/lib/domain/lead-access";
 
 const LEAD = { agentId: "agent-a" };
 
@@ -39,5 +43,37 @@ describe("canAccessLead", () => {
     expect(
       canAccessLead({ role: "HOMEBUYER", agentProfileId: "agent-a" }, LEAD),
     ).toBe(false);
+  });
+});
+
+describe("visibleLeadScope", () => {
+  const VIEWERS: LeadViewer[] = [
+    { role: "BROKER", agentProfileId: null },
+    agent("agent-a"),
+    agent("agent-b"),
+    agent(null),
+    agent(""),
+    { role: "HOMEBUYER", agentProfileId: "agent-a" },
+  ];
+  const LEADS = [
+    { agentId: "agent-a" },
+    { agentId: "agent-b" },
+    { agentId: "" },
+  ];
+
+  /** Whether a lead passes the scope, the way the DAL's where-clause applies it. */
+  const inScope = (
+    scope: ReturnType<typeof visibleLeadScope>,
+    lead: { agentId: string },
+  ) => scope === "ALL" || (scope !== "NONE" && scope.agentId === lead.agentId);
+
+  it("F2-AC1 lists exactly the leads canAccessLead allows, for every kind of viewer (security review)", () => {
+    for (const viewer of VIEWERS) {
+      for (const lead of LEADS) {
+        expect(inScope(visibleLeadScope(viewer), lead)).toBe(
+          canAccessLead(viewer, lead),
+        );
+      }
+    }
   });
 });

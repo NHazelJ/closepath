@@ -1,4 +1,3 @@
-import { headers } from "next/headers";
 import {
   afterAll,
   afterEach,
@@ -18,6 +17,9 @@ import {
 import { db } from "@/server/db";
 import { getLeadDetail } from "@/server/leads";
 import {
+  actAs,
+  type CapturedWarnings,
+  captureWarnings,
   createSignedInUser,
   createTestLead,
   type TestUser,
@@ -36,17 +38,13 @@ const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 const ago = (ms: number) => new Date(NOW.getTime() - ms);
 
-function actAs(user: TestUser | null): void {
-  vi.mocked(headers).mockResolvedValue(user?.headers ?? new Headers());
-}
-
 function profileId(user: TestUser): string {
   if (user.agentProfileId === null) throw new Error("Not an agent.");
   return user.agentProfileId;
 }
 
 describe("F4 broker DAL (integration)", () => {
-  let warn: ReturnType<typeof vi.spyOn>;
+  let warnings: CapturedWarnings;
   let agentA: TestUser;
   let agentB: TestUser;
   let broker: TestUser;
@@ -54,14 +52,11 @@ describe("F4 broker DAL (integration)", () => {
   /** Agent A's lead, NEW, created this week, never called. */
   let rosa: string;
 
-  const warnings = () =>
-    warn.mock.calls.map((call: unknown[]) => call.join(" ")).join("\n");
-
   beforeEach(async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
     await resetTables(db, "all");
-    warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    warnings = captureWarnings();
 
     agentA = await createSignedInUser({
       name: "Avery Agent",
@@ -96,7 +91,7 @@ describe("F4 broker DAL (integration)", () => {
   });
 
   afterEach(() => {
-    warn.mockRestore();
+    warnings.restore();
     vi.useRealTimers();
   });
 
@@ -112,7 +107,7 @@ describe("F4 broker DAL (integration)", () => {
       actAs(buyer);
       await expect(getBrokerDashboard()).rejects.toBeInstanceOf(ForbiddenError);
 
-      expect(warnings()).toContain("auth.access_denied");
+      expect(warnings.text()).toContain("auth.access_denied");
     });
 
     it("F4-AC1 a signed-out visitor must sign in to see the dashboard", async () => {

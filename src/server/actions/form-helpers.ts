@@ -1,5 +1,7 @@
 import type { z } from "zod";
 
+import { logEvent } from "@/server/log";
+
 /**
  * Helpers shared by the Server Actions. Not a "use server" file, so nothing here is
  * callable from the client.
@@ -20,14 +22,10 @@ const GENERIC_ERROR = "Something went wrong. Please try again.";
 
 /** Logs an unexpected action error by name only: never the message or stack (A10). */
 function logActionFailure(type: string, error: unknown): void {
-  console.error(
-    JSON.stringify({
-      level: "error",
-      at: new Date().toISOString(),
-      type,
-      reason: error instanceof Error ? error.name : "UNKNOWN",
-    }),
-  );
+  logEvent("error", {
+    type,
+    reason: error instanceof Error ? error.name : "UNKNOWN",
+  });
 }
 
 export type ActionFailure = { ok: false; error: string };

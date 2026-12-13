@@ -2,13 +2,11 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { LEAD_STATUS_LABELS } from "@/components/leads/labels";
+import { TEXT_LINK } from "@/components/links";
 import { LocalTime } from "@/components/leads/local-time";
 import { ScoreWithBand } from "@/components/leads/score-badge";
 import { Card, CardContent } from "@/components/ui/card";
 import type { LeadDetail } from "@/server/leads";
-
-const LINK =
-  "rounded-sm underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
 
 /** F2-AC3: the top of the lead page: who the lead is, how to reach them, and where they stand. */
 export function LeadSummary({ lead }: { lead: LeadDetail }) {
@@ -18,13 +16,13 @@ export function LeadSummary({ lead }: { lead: LeadDetail }) {
         <h1 className="text-2xl font-semibold tracking-tight">{lead.name}</h1>
         <dl className="grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
           <Detail term="Email">
-            <a href={`mailto:${lead.email}`} className={LINK}>
+            <a href={`mailto:${lead.email}`} className={TEXT_LINK}>
               {lead.email}
             </a>
           </Detail>
           <Detail term="Phone">
             {lead.phone !== null ? (
-              <a href={`tel:${lead.phone}`} className={LINK}>
+              <a href={`tel:${lead.phone}`} className={TEXT_LINK}>
                 {lead.phone}
               </a>
             ) : (
@@ -45,7 +43,7 @@ export function LeadSummary({ lead }: { lead: LeadDetail }) {
           </Detail>
           {lead.listing !== null ? (
             <Detail term="Asked about">
-              <Link href={`/listings/${lead.listing.id}`} className={LINK}>
+              <Link href={`/listings/${lead.listing.id}`} className={TEXT_LINK}>
                 {lead.listing.address}
               </Link>
               <span className="text-muted-foreground">{`, ${lead.listing.city}`}</span>

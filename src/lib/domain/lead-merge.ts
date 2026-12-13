@@ -4,7 +4,9 @@
  * Pure: the DAL passes the candidate leads with their latest inquiry time, and `now`.
  */
 
-export const MERGE_WINDOW_MS = 24 * 60 * 60 * 1000;
+import { DAY_MS } from "@/lib/domain/brokerage-time";
+
+export const MERGE_WINDOW_MS = DAY_MS;
 
 export type MergeCandidate = {
   id: string;

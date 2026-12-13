@@ -1,17 +1,11 @@
-import { headers } from "next/headers";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { Role } from "@/lib/auth-rules";
-import { auth, getCurrentUser } from "@/server/auth";
-
-const ROLE_LABEL: Record<Role, string> = {
-  HOMEBUYER: "Homebuyer",
-  AGENT: "Agent",
-  BROKER: "Broker",
-};
+import { formatCodeLabel } from "@/lib/utils/format";
+import { signOut } from "@/server/actions/auth";
+import { getCurrentUser } from "@/server/auth";
 
 const ROLE_HOME: Record<Role, { href: string; label: string }> = {
   HOMEBUYER: { href: "/saved", label: "Saved homes" },
@@ -50,13 +44,6 @@ export function SiteHeader() {
   );
 }
 
-async function signOut() {
-  "use server";
-  // nextCookies() clears the cookie. If sign-out fails, the session expires on its own.
-  await auth.api.signOut({ headers: await headers() }).catch(() => undefined);
-  redirect("/");
-}
-
 async function Account() {
   const user = await getCurrentUser();
 
@@ -82,7 +69,7 @@ async function Account() {
       <p className="flex items-center gap-2 text-sm">
         <span className="max-w-40 truncate font-medium">{user.name}</span>
         <span className="border-l pl-2 text-muted-foreground">
-          {ROLE_LABEL[user.role]}
+          {formatCodeLabel(user.role)}
         </span>
       </p>
       <form action={signOut}>

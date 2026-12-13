@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 
+import { TEXT_LINK } from "@/components/links";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -72,10 +73,7 @@ export function ListingDetailView({
               Listing agent
             </h2>
             <p className="mt-1 text-lg font-semibold">{listing.agent.name}</p>
-            <a
-              href={`tel:${listing.agent.phone}`}
-              className="rounded-sm underline outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
+            <a href={`tel:${listing.agent.phone}`} className={TEXT_LINK}>
               {listing.agent.phone}
             </a>
           </CardContent>

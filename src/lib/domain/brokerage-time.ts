@@ -1,9 +1,13 @@
 /**
- * Calendar dates in the brokerage time zone, shared by the call list (F2-AC7) and the
- * broker dashboard (F4-AC2). Pure: callers pass the instant.
+ * Time in the one brokerage (ADR-10): its zone, durations, and calendar dates shared by
+ * the call list (F2-AC7) and the broker dashboard (F4-AC2). Pure: callers pass the instant.
  */
 
+/** Times are stored in UTC and shown, and counted as "today", in this zone. */
 export const BROKERAGE_TIME_ZONE = "America/Los_Angeles";
+
+export const HOUR_MS = 3_600_000;
+export const DAY_MS = 24 * HOUR_MS;
 
 const DATE_PARTS = new Intl.DateTimeFormat("en-US", {
   timeZone: BROKERAGE_TIME_ZONE,

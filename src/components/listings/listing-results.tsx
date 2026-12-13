@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { EmptyState } from "@/components/empty-state";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
@@ -19,7 +20,16 @@ type ListingResultsProps = {
 
 /** F1-AC1: one page of listing cards, with the count and pagination (F1-AC4 when empty). */
 export function ListingResults({ result, query }: ListingResultsProps) {
-  if (result.isEmpty) return <NoResults />;
+  if (result.isEmpty) {
+    // F1-AC4: nothing matched the filters.
+    return (
+      <EmptyState
+        title="No homes match your search."
+        description="Try a wider price range or fewer filters."
+        action={{ href: "/listings", label: "Clear filters" }}
+      />
+    );
+  }
   return (
     <section aria-labelledby="results-heading" className="flex flex-col gap-6">
       <h2 id="results-heading" className="text-sm text-muted-foreground">
@@ -34,27 +44,6 @@ export function ListingResults({ result, query }: ListingResultsProps) {
       </ul>
       <Pagination result={result} query={query} />
     </section>
-  );
-}
-
-/** F1-AC4: nothing matched the filters. */
-function NoResults() {
-  return (
-    <Card
-      role="region"
-      aria-labelledby="no-results-heading"
-      className="items-start gap-3 border border-dashed border-border px-8 py-8 ring-0"
-    >
-      <h2 id="no-results-heading" className="text-lg font-semibold">
-        No homes match your search.
-      </h2>
-      <p className="text-sm text-muted-foreground">
-        Try a wider price range or fewer filters.
-      </p>
-      <Link href="/listings" className={buttonVariants({ variant: "outline" })}>
-        Clear filters
-      </Link>
-    </Card>
   );
 }
 

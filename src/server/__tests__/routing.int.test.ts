@@ -1,4 +1,3 @@
-import { headers } from "next/headers";
 import {
   afterAll,
   afterEach,
@@ -19,6 +18,9 @@ import {
   moveRoutingRule,
 } from "@/server/routing";
 import {
+  actAs,
+  type CapturedWarnings,
+  captureWarnings,
   createSignedInUser,
   type TestUser,
 } from "@/server/test-utils/fixtures";
@@ -33,10 +35,6 @@ vi.mock("next/headers", async (importOriginal) => ({
 const NOW = new Date("2026-12-03T18:00:00.000Z");
 const MINUTE = 60_000;
 
-function actAs(user: TestUser | null): void {
-  vi.mocked(headers).mockResolvedValue(user?.headers ?? new Headers());
-}
-
 function profileId(user: TestUser): string {
   if (user.agentProfileId === null) throw new Error("Not an agent.");
   return user.agentProfileId;
@@ -45,7 +43,7 @@ function profileId(user: TestUser): string {
 const PASADENA_HOME = { city: "Pasadena", price: 750_000 };
 
 describe("F4 routing DAL (integration)", () => {
-  let warn: ReturnType<typeof vi.spyOn>;
+  let warnings: CapturedWarnings;
   let avery: TestUser;
   let blake: TestUser;
   let casey: TestUser;
@@ -96,7 +94,7 @@ describe("F4 routing DAL (integration)", () => {
 
   beforeEach(async () => {
     await resetTables(db, "all");
-    warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    warnings = captureWarnings();
 
     avery = await createSignedInUser({
       name: "Avery Agent",
@@ -125,7 +123,7 @@ describe("F4 routing DAL (integration)", () => {
   });
 
   afterEach(() => {
-    warn.mockRestore();
+    warnings.restore();
   });
 
   afterAll(async () => {
@@ -160,7 +158,7 @@ describe("F4 routing DAL (integration)", () => {
       expect(await deleteRoutingRule(id)).toEqual(refused);
 
       expect(await db.routingRule.count()).toBe(1);
-      expect(warn.mock.calls.join("\n")).toContain("auth.access_denied");
+      expect(warnings.text()).toContain("auth.access_denied");
     });
 
     it("F4-AC1 a homebuyer can't see, create, move or delete rules, and nothing changes (security review)", async () => {
@@ -192,7 +190,7 @@ describe("F4 routing DAL (integration)", () => {
       });
       expect(rules).toHaveLength(2);
       expect(rules[0]).toEqual({ id: first.id, priority: 1 });
-      expect(warn.mock.calls.join("\n")).toContain("auth.access_denied");
+      expect(warnings.text()).toContain("auth.access_denied");
     });
   });
 

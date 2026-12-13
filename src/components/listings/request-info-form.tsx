@@ -10,6 +10,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { NAME_MAX_LENGTH } from "@/lib/auth-rules";
+import { MESSAGE_MAX_LENGTH, PHONE_MAX_LENGTH } from "@/lib/validation/leads";
 import type {
   RequestInfoField,
   RequestInfoResult,
@@ -101,7 +103,7 @@ function RequestInfoFields({
           {...fieldProps("name")}
           type="text"
           autoComplete="name"
-          maxLength={100}
+          maxLength={NAME_MAX_LENGTH}
           required
         />
         <FieldError name="name" errors={failed?.fieldErrors?.name} />
@@ -122,7 +124,7 @@ function RequestInfoFields({
           {...fieldProps("phone")}
           type="tel"
           autoComplete="tel"
-          maxLength={30}
+          maxLength={PHONE_MAX_LENGTH}
         />
         <FieldError name="phone" errors={failed?.fieldErrors?.phone} />
       </div>
@@ -131,8 +133,10 @@ function RequestInfoFields({
         <Textarea
           {...fieldProps("message")}
           rows={4}
-          maxLength={2000}
+          maxLength={MESSAGE_MAX_LENGTH}
           required
+          // field-sizing-content ignores rows, so keep about 4 lines when empty.
+          className="min-h-24"
         />
         <FieldError name="message" errors={failed?.fieldErrors?.message} />
       </div>

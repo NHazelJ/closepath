@@ -1,5 +1,4 @@
 import { refresh } from "next/cache";
-import { headers } from "next/headers";
 import {
   afterAll,
   afterEach,
@@ -13,6 +12,9 @@ import {
 import { createRule, deleteRule, moveRule } from "@/server/actions/routing";
 import { db } from "@/server/db";
 import {
+  actAs,
+  type CapturedWarnings,
+  captureWarnings,
   createSignedInUser,
   type TestUser,
 } from "@/server/test-utils/fixtures";
@@ -25,10 +27,6 @@ vi.mock("next/headers", async (importOriginal) => ({
 }));
 vi.mock("next/cache", () => ({ refresh: vi.fn() }));
 
-function actAs(user: TestUser | null): void {
-  vi.mocked(headers).mockResolvedValue(user?.headers ?? new Headers());
-}
-
 function form(fields: Record<string, string>): FormData {
   const data = new FormData();
   for (const [name, value] of Object.entries(fields)) data.set(name, value);
@@ -36,7 +34,7 @@ function form(fields: Record<string, string>): FormData {
 }
 
 describe("F4 routing actions (integration)", () => {
-  let warn: ReturnType<typeof vi.spyOn>;
+  let warnings: CapturedWarnings;
   let avery: TestUser;
   let broker: TestUser;
   let agentId: string;
@@ -44,7 +42,7 @@ describe("F4 routing actions (integration)", () => {
   beforeEach(async () => {
     await resetTables(db, "all");
     vi.mocked(refresh).mockClear();
-    warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    warnings = captureWarnings();
     avery = await createSignedInUser({
       name: "Avery Agent",
       email: "avery@example.test",
@@ -59,7 +57,7 @@ describe("F4 routing actions (integration)", () => {
   });
 
   afterEach(() => {
-    warn.mockRestore();
+    warnings.restore();
   });
 
   afterAll(async () => {

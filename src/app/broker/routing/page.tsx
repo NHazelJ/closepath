@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 
 import { brokerAccessFallback } from "@/components/broker/broker-access-fallback";
@@ -11,6 +10,7 @@ import {
   RoutingRulesTable,
   RoutingSkeleton,
 } from "@/components/broker/routing-rules";
+import { BackLink } from "@/components/links";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getRoutingRules, type RoutingPageData } from "@/server/routing";
 
@@ -22,12 +22,7 @@ export const metadata: Metadata = {
 export default function RoutingPage() {
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-10">
-      <Link
-        href="/broker"
-        className="self-start rounded-sm text-sm underline outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-      >
-        Back to dashboard
-      </Link>
+      <BackLink href="/broker" label="Back to dashboard" />
       <div className="flex flex-col gap-2">
         <h1 className="text-3xl font-semibold tracking-tight">Routing rules</h1>
         <p className="text-muted-foreground">

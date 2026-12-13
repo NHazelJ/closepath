@@ -18,6 +18,9 @@ import {
 } from "@/server/actions/leads";
 import { db } from "@/server/db";
 import {
+  actAs,
+  type CapturedWarnings,
+  captureWarnings,
   createSignedInUser,
   createTestLead,
   createTestListing,
@@ -35,10 +38,6 @@ vi.mock("next/cache", () => ({ refresh: vi.fn() }));
 /** 10:00am Thursday Dec 3 in Los Angeles. */
 const NOW = new Date("2026-12-03T18:00:00.000Z");
 
-function actAs(user: TestUser | null): void {
-  vi.mocked(headers).mockResolvedValue(user?.headers ?? new Headers());
-}
-
 function form(fields: Record<string, string>): FormData {
   const data = new FormData();
   for (const [name, value] of Object.entries(fields)) data.set(name, value);
@@ -46,7 +45,7 @@ function form(fields: Record<string, string>): FormData {
 }
 
 describe("F2 lead actions (integration)", () => {
-  let warn: ReturnType<typeof vi.spyOn>;
+  let warnings: CapturedWarnings;
   let agentA: TestUser;
   let agentB: TestUser;
   let broker: TestUser;
@@ -54,9 +53,6 @@ describe("F2 lead actions (integration)", () => {
   /** Agent A's lead, and agent B's. Both NEW, never contacted, no timeline. */
   let rosa: string;
   let blair: string;
-
-  const warnings = () =>
-    warn.mock.calls.map((call: unknown[]) => call.join(" ")).join("\n");
 
   const activities = (leadId: string) =>
     db.leadActivity.findMany({
@@ -76,7 +72,7 @@ describe("F2 lead actions (integration)", () => {
     vi.setSystemTime(NOW);
     vi.mocked(refresh).mockClear();
     await resetTables(db, "all");
-    warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    warnings = captureWarnings();
 
     agentA = await createSignedInUser({
       name: "Avery Agent",
@@ -111,7 +107,7 @@ describe("F2 lead actions (integration)", () => {
   });
 
   afterEach(() => {
-    warn.mockRestore();
+    warnings.restore();
     vi.useRealTimers();
   });
 
@@ -254,8 +250,8 @@ describe("F2 lead actions (integration)", () => {
         lastContactedAt: null,
       });
       expect(refresh).not.toHaveBeenCalled();
-      expect(warnings()).toContain("auth.access_denied");
-      expect(warnings()).toContain(rosa);
+      expect(warnings.text()).toContain("auth.access_denied");
+      expect(warnings.text()).toContain(rosa);
     });
 
     it("F2-AC1 an unknown lead id is not found", async () => {
@@ -650,7 +646,7 @@ describe("F2 lead actions (integration)", () => {
         );
       }
 
-      const logged = warnings();
+      const logged = warnings.text();
       expect(logged).toContain('"type":"form.rate_limited"');
       expect(logged).toContain('"resource":"form:request-info"');
       expect(logged).toContain('"ip":"203.0.113.7"');

@@ -2,6 +2,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { db } from "@/server/db";
 import { findListings, getListingDetail } from "@/server/listings";
+import { createTestAgent } from "@/server/test-utils/fixtures";
 import { resetTables } from "@/server/test-utils/reset-db";
 
 // cacheTag and cacheLife only work inside a Next.js render; here they do nothing.
@@ -19,15 +20,6 @@ type ListingInput = Partial<{
   photos: string[];
   listedAt: Date;
 }>;
-
-async function createAgent() {
-  const user = await db.user.create({
-    data: { name: "Avery Agent", email: "avery@example.test", role: "AGENT" },
-  });
-  return db.agentProfile.create({
-    data: { userId: user.id, phone: "555-0100" },
-  });
-}
 
 async function createListing(agentId: string, input: ListingInput = {}) {
   return db.listing.create({
@@ -62,7 +54,7 @@ afterAll(async () => {
 
 describe("findListings (DAL)", () => {
   it("F1-AC1 returns only active listings, with the fields the card shows", async () => {
-    const agent = await createAgent();
+    const agent = await createTestAgent();
     const active = await createListing(agent.id, {
       address: "8489 Somerset Road",
       price: 884_000,
@@ -98,7 +90,7 @@ describe("findListings (DAL)", () => {
   });
 
   it("F1-AC1 pages results 20 at a time", async () => {
-    const agent = await createAgent();
+    const agent = await createTestAgent();
     for (let i = 0; i < 25; i++) {
       await createListing(agent.id, { address: `${i + 1} Paging Ave` });
     }
@@ -113,7 +105,7 @@ describe("findListings (DAL)", () => {
   });
 
   it("F1-AC2 combines the filters from the URL params", async () => {
-    const agent = await createAgent();
+    const agent = await createTestAgent();
     const match = await createListing(agent.id, {
       city: "Irvine",
       beds: 4,
@@ -137,7 +129,7 @@ describe("findListings (DAL)", () => {
   });
 
   it("F1-AC2 offers the property types found in active listings", async () => {
-    const agent = await createAgent();
+    const agent = await createTestAgent();
     await createListing(agent.id, { propertyType: "TOWNHOUSE" });
     await createListing(agent.id, { propertyType: "CONDO" });
     await createListing(agent.id, { propertyType: "CONDO" });
@@ -149,7 +141,7 @@ describe("findListings (DAL)", () => {
   });
 
   it("F1-AC5 ignores invalid params with warnings and still returns results", async () => {
-    const agent = await createAgent();
+    const agent = await createTestAgent();
     await createListing(agent.id, { city: "Irvine", price: 600_000 });
 
     const { result, query, warnings } = await findListings({
@@ -174,7 +166,7 @@ describe("findListings (DAL)", () => {
 
 describe("getListingDetail (DAL)", () => {
   it("F1-AC6 returns every listing field, the photos in order and the listing agent", async () => {
-    const agent = await createAgent();
+    const agent = await createTestAgent();
     const listing = await createListing(agent.id, {
       address: "8489 Somerset Road",
       price: 884_000,
@@ -212,7 +204,7 @@ describe("getListingDetail (DAL)", () => {
   });
 
   it("F1-AC6 still shows a pending or sold listing, with its status", async () => {
-    const agent = await createAgent();
+    const agent = await createTestAgent();
     const listing = await createListing(agent.id, { status: "SOLD" });
 
     expect((await getListingDetail(listing.id))?.status).toBe("SOLD");

@@ -27,7 +27,7 @@ const TABLES_CHILD_FIRST = [
   "user",
 ] as const satisfies readonly (keyof PrismaClient)[];
 
-export type TableName = (typeof TABLES_CHILD_FIRST)[number];
+type TableName = (typeof TABLES_CHILD_FIRST)[number];
 
 // Compile-time check that the list covers every model in the schema.
 type MissingTables = Exclude<Uncapitalize<Prisma.ModelName>, TableName>;

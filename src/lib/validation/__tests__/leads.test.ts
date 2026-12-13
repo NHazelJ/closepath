@@ -42,14 +42,14 @@ describe("parseLeadSearchParams", () => {
     expect(warnings).toEqual(["Search was too long, so it was ignored."]);
   });
 
-  it("F2-AC2 ignores repeated params instead of crashing", () => {
+  it("F2-AC2 uses the first value when a param is repeated, like the listing search", () => {
     const { search, warnings } = parseLeadSearchParams({
       status: ["NEW", "LOST"],
-      q: ["a", "b"],
+      q: [" a ", "b"],
     });
 
-    expect(search).toEqual({});
-    expect(warnings).toHaveLength(2);
+    expect(search).toEqual({ status: "NEW", q: "a" });
+    expect(warnings).toEqual([]);
   });
 });
 
