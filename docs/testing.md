@@ -56,18 +56,23 @@ Rules:
 
 ## End-to-end flows (Playwright)
 
-At least one is required for Project 3. Two are built (#20), in `e2e/`:
+At least one is required for Project 3. These are built (#20), in `e2e/`:
 
 1. **Lead capture (F1 to F2), `lead-capture.spec.ts`:** a visitor opens a Pasadena listing and sends "Request info". The seeded Pasadena rule routes the lead to agent 1, who signs in and sees it at the top of today's call list.
-2. **Routing (F4), `routing.spec.ts`:** the broker adds a rule for Torrance (no seeded rule names it), a new Torrance lead goes to that rule's agent, and an agent who opens `/broker` gets "Forbidden".
+2. **Search (F1-AC2 to F1-AC5), `listing-search.spec.ts`:** combined filters and a sort land in the URL and every result matches; a search with no matches offers "Clear filters"; invalid filter values are ignored with a message.
+3. **Sign-up and saved homes (F1-AC7), `saved-homes.spec.ts`:** a visitor's "Save" goes to sign-in, then sign-up, then back to the listing; the new homebuyer saves the home, finds it on `/saved`, and unsaves it.
+4. **Routing (F4), `routing.spec.ts`:** the broker adds a rule for Torrance (no seeded rule names it) and a new Torrance lead goes to that rule's agent (F4-AC3). Leads no rule can place, including an Irvine lead whose rule names the inactive agent, go one to each active agent (F4-AC4, F4-AC5). An agent who opens `/broker` gets "Forbidden" (F4-AC1).
+5. **Reassignment (F4-AC6), `reassign.spec.ts`:** the broker moves a lead to another agent; the timeline shows "Reassigned" with both names, and the lead table shows the new agent. The new agent's notification email isn't checked, since the outbox has no page yet.
 
-A third flow, **Showing (F5)**, was planned but F5 is out of scope for this release (Sprint 2), so it has no spec.
+A **Showing (F5)** flow was planned, but F5 is out of scope for this release (Sprint 2), so it has no spec.
 
 How it runs:
 
 - **Database:** `closepath_test`. The global setup (`e2e/global-setup.ts`) refuses any database whose name lacks `test`, then runs `npm run db:test:e2e-data`: `prisma migrate deploy`, then `e2e/reset-db.ts` empties every table with `resetTables` and loads the demo seed (never `prisma migrate reset`). So E2E and the integration tests share that database, and each run starts from the same data.
 - **Server:** Playwright starts `next start` on port 3100 with the test `DATABASE_URL` and a matching `BETTER_AUTH_URL`, so `.env.local` (the dev database) is never used. Build first with `npm run build`, from a normal terminal (inside a Claude Code session, Turbopack can't bind its worker port). Don't use `next build --webpack` for E2E: it ships Tailwind unprocessed, so pages render unstyled and clicks land on the wrong element.
 - **Browser:** Chromium only, one worker (the specs share the seeded database).
+- **Rate limits:** sign-in and sign-up allow 5 per minute per IP, and "Request info" 5 per 10 minutes (ADR-16). So each browser context sends its own `x-forwarded-for` address from 203.0.113.0/24, a range reserved for documentation (`newPage` in `e2e/helpers.ts`).
+- **Hidden pages:** after a client-side navigation, Next.js keeps the previous page in the DOM, hidden. Wait for the new page (its URL and a heading) before reading it, and filter label lookups to visible elements.
 - **CI:** the `E2E (Playwright)` job in `ci.yml` starts the same `postgres:18-alpine` service, generates a throwaway `BETTER_AUTH_SECRET`, builds, and runs the specs. A failed run uploads the HTML report.
 - **Locally:** `docker compose up -d`, `npx playwright install chromium` once, then `npm run build && npm run test:e2e`.
 
