@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import {
   BROKER_EMAIL,
+  leadAgentName,
   newVisitor,
   PASADENA_AGENT_EMAIL,
   requestInfoInCity,
@@ -33,12 +34,40 @@ test("F4-AC3 a new lead for a city goes to the agent the broker's new rule names
   await requestInfoInCity(browser, CITY, visitor);
 
   // The broker's lead table names each lead's agent (F2-AC1, F4-AC3).
-  await broker.goto(
-    `/agent/leads?${new URLSearchParams({ q: visitor.email })}`,
-  );
-  const row = broker.getByRole("row").filter({ hasText: visitor.email });
-  await expect(row).toHaveCount(1);
-  await expect(row.getByRole("cell").last()).toHaveText(agentName);
+  expect(await leadAgentName(broker, visitor.email)).toBe(agentName);
+});
+
+test("F4-AC4 F4-AC5 leads no rule can place go round-robin, one per active agent, never to an inactive one", async ({
+  browser,
+}) => {
+  const broker = await signedInPage(browser, BROKER_EMAIL);
+  await broker.goto("/broker/routing");
+  const options = (
+    await broker.getByLabel("Agent").locator("option:enabled").allInnerTexts()
+  ).map((name) => name.trim());
+  const activeAgents = options.filter((name) => !name.endsWith("(inactive)"));
+  const inactiveAgents = options
+    .filter((name) => name.endsWith("(inactive)"))
+    .map((name) => name.replace(/\s*\(inactive\)$/, ""));
+
+  // Long Beach matches no rule. Irvine's seeded rule names the inactive agent, so its
+  // lead falls through to round-robin too (F4-AC5).
+  const cities = [
+    "Irvine",
+    ...Array<string>(activeAgents.length - 1).fill("Long Beach"),
+  ];
+  const visitors = cities.map((_, i) => newVisitor(`RoundRobin${i}`));
+  for (const [i, city] of cities.entries()) {
+    await requestInfoInCity(browser, city, visitors[i]);
+  }
+
+  // One lead per active agent: counts differ by at most 1 (here, exactly 1 each).
+  const assigned: string[] = [];
+  for (const visitor of visitors) {
+    assigned.push(await leadAgentName(broker, visitor.email));
+  }
+  expect([...assigned].sort()).toEqual([...activeAgents].sort());
+  for (const name of inactiveAgents) expect(assigned).not.toContain(name);
 });
 
 test("F4-AC1 an agent can't open the broker dashboard", async ({ browser }) => {
