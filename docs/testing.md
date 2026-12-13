@@ -10,14 +10,14 @@
 
 ## Test pyramid
 
-| Level          | Tool                       | What it covers                                                                                        | File pattern           | Runs                                            |
-| -------------- | -------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------- | ----------------------------------------------- |
-| Unit           | Vitest                     | Pure domain rules in `src/lib/domain`, Zod schemas, small utils                                       | `__tests__/*.test.ts`  | Every commit and PR                             |
-| Component      | Vitest + Testing Library   | Client components: forms, filters, error and empty states                                             | `__tests__/*.test.tsx` | Every PR                                        |
-| Integration    | Vitest + real Postgres     | DAL functions and Server Actions: auth and role checks, Prisma queries, transactions (double-booking) | `*.int.test.ts`        | Every PR (CI uses a Postgres service container) |
-| End-to-end     | Playwright                 | Whole user flows in a real browser against `next build` + `next start`                                | `e2e/*.spec.ts`        | Every PR                                        |
-| Property-based | fast-check (inside Vitest) | Invariants that must hold for any input                                                               | `*.property.test.ts`   | Every PR                                        |
-| Mutation       | Stryker                    | How well the unit tests catch bugs in `src/lib/domain`                                                | `stryker.config.mjs`   | Manually, and once per sprint                   |
+| Level          | Tool                       | What it covers                                                                                                     | File pattern           | Runs                                            |
+| -------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------ | ---------------------- | ----------------------------------------------- |
+| Unit           | Vitest                     | Pure domain rules in `src/lib/domain`, Zod schemas, small utils                                                    | `__tests__/*.test.ts`  | Every commit and PR                             |
+| Component      | Vitest + Testing Library   | Client components: forms, filters, error and empty states                                                          | `__tests__/*.test.tsx` | Every PR                                        |
+| Integration    | Vitest + real Postgres     | DAL functions and Server Actions: auth and role checks, Prisma queries, transactions (double-booking)              | `*.int.test.ts`        | Every PR (CI uses a Postgres service container) |
+| End-to-end     | Playwright                 | Whole user flows in a real browser against `next build` + `next start`                                             | `e2e/*.spec.ts`        | Every PR                                        |
+| Property-based | fast-check (inside Vitest) | Invariants that must hold for any input                                                                            | `*.property.test.ts`   | Every PR                                        |
+| Mutation       | Stryker (not set up)       | How well the unit tests catch bugs in `src/lib/domain`. Skipped, see [Mutation testing](#mutation-testing-stryker) | (none)                 | Not run                                         |
 
 **Where test files live:** in a `__tests__/` folder beside the code they test, for example `src/lib/domain/__tests__/lead-scoring.test.ts` for `src/lib/domain/lead-scoring.ts`, and `prisma/__tests__/seed.int.test.ts` for `prisma/seed.ts`. Tests import the code under `src/` through the `@/` alias. The Vitest globs (`src/**/*.test.ts` and so on) find them at any depth. Under `src/app/`, the leading underscore makes `__tests__` a private folder, so Next.js never turns it into a route.
 
@@ -56,11 +56,20 @@ Rules:
 
 ## End-to-end flows (Playwright)
 
-At least one is required for Project 3. We plan three:
+At least one is required for Project 3. Two are built (#20), in `e2e/`:
 
-1. **Lead capture (F1 to F2):** a visitor searches, opens a listing and sends "Request info". The assigned agent signs in and sees the new lead at the top of the call list.
-2. **Showing (F5):** a homebuyer requests a slot, the agent confirms it, and the buyer sees "Confirmed". The same slot is no longer offered to another buyer.
-3. **Routing (F4):** the broker adds a city rule, a new lead for that city goes to the rule's agent, and an agent cannot open `/broker`.
+1. **Lead capture (F1 to F2), `lead-capture.spec.ts`:** a visitor opens a Pasadena listing and sends "Request info". The seeded Pasadena rule routes the lead to agent 1, who signs in and sees it at the top of today's call list.
+2. **Routing (F4), `routing.spec.ts`:** the broker adds a rule for Torrance (no seeded rule names it), a new Torrance lead goes to that rule's agent, and an agent who opens `/broker` gets "Forbidden".
+
+A third flow, **Showing (F5)**, was planned but F5 is out of scope for this release (Sprint 2), so it has no spec.
+
+How it runs:
+
+- **Database:** `closepath_test`. The global setup (`e2e/global-setup.ts`) refuses any database whose name lacks `test`, then runs `npm run db:test:e2e-data`: `prisma migrate deploy`, then `e2e/reset-db.ts` empties every table with `resetTables` and loads the demo seed (never `prisma migrate reset`). So E2E and the integration tests share that database, and each run starts from the same data.
+- **Server:** Playwright starts `next start` on port 3100 with the test `DATABASE_URL` and a matching `BETTER_AUTH_URL`, so `.env.local` (the dev database) is never used. Build first with `npm run build`, from a normal terminal (inside a Claude Code session, Turbopack can't bind its worker port). Don't use `next build --webpack` for E2E: it ships Tailwind unprocessed, so pages render unstyled and clicks land on the wrong element.
+- **Browser:** Chromium only, one worker (the specs share the seeded database).
+- **CI:** the `E2E (Playwright)` job in `ci.yml` starts the same `postgres:18-alpine` service, generates a throwaway `BETTER_AUTH_SECRET`, builds, and runs the specs. A failed run uploads the HTML report.
+- **Locally:** `docker compose up -d`, `npx playwright install chromium` once, then `npm run build && npm run test:e2e`.
 
 ## Property-based tests (fast-check)
 
@@ -68,11 +77,15 @@ At least one is required for Project 3. We plan three:
 | ---------------------------------------------------------------------------------------------- | ------ |
 | Lead score is always an integer from 0 to 100, and the same input always gives the same output | F2-AC8 |
 | Adding a saved home or an inquiry never lowers the score                                       | F2-AC5 |
-| Overlap is symmetric: `overlaps(a, b) === overlaps(b, a)`. Back-to-back slots never overlap.   | F5-AC7 |
-| Offered slots never overlap a confirmed showing and are always inside business hours           | F5-AC2 |
 | Round-robin: after any number of leads, active agents' counts differ by at most 1              | F4-AC4 |
 
+All three are in `src/lib/domain/__tests__/*.property.test.ts`. The two F5 properties (showing overlap is symmetric, and offered slots avoid confirmed showings and stay in business hours) were planned, but F5 is out of scope for this release, so they aren't written.
+
 ## Mutation testing (Stryker)
+
+**Skipped (Dec 12, #20).** Stryker is not installed and has no config or report. It was planned as a bonus (+3) and dropped by team decision. The property-based tests above and the 70% coverage gate cover `src/lib/domain` in the meantime.
+
+The original plan, kept in case we add it later:
 
 - **Scope:** `src/lib/domain/**`.
 - **Goal:** a mutation score of 70% or higher. The report is saved under `reports/mutation/`, and the score is noted in the sprint retrospective.
@@ -82,11 +95,11 @@ At least one is required for Project 3. We plan three:
 
 These scripts are added to `package.json` as each tool is installed:
 
-| Command                 | Purpose                                                            |
-| ----------------------- | ------------------------------------------------------------------ |
-| `npm test`              | Unit tests (Vitest project `unit`), run once                       |
-| `npm run test:watch`    | Vitest in watch mode while doing TDD                               |
-| `npm run test:int`      | Integration tests against the test database                        |
-| `npm run test:coverage` | Unit and integration tests with the coverage report and thresholds |
-| `npm run test:e2e`      | Playwright end-to-end tests                                        |
-| `npm run test:mutation` | Stryker mutation testing                                           |
+| Command                    | Purpose                                                            |
+| -------------------------- | ------------------------------------------------------------------ |
+| `npm test`                 | Unit tests (Vitest project `unit`), run once                       |
+| `npm run test:watch`       | Vitest in watch mode while doing TDD                               |
+| `npm run test:int`         | Integration tests against the test database                        |
+| `npm run test:coverage`    | Unit and integration tests with the coverage report and thresholds |
+| `npm run test:e2e`         | Playwright end-to-end tests (build first; see above)               |
+| `npm run db:test:e2e-data` | Migrate, empty and seed `closepath_test` (the E2E setup runs it)   |
