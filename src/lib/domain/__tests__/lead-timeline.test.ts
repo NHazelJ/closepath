@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 import {
   ACTIVITY_TYPES,
   activityLabel,
+  parseStatusChange,
   sortTimeline,
+  statusChangeBody,
 } from "@/lib/domain/lead-timeline";
 
 const at = (iso: string) => new Date(iso);
@@ -77,4 +79,26 @@ describe("activityLabel", () => {
       ].sort(),
     );
   });
+});
+
+describe("status change entries", () => {
+  it("F2-AC4 records a status change as OLD → NEW", () => {
+    expect(statusChangeBody("NEW", "UNDER_CONTRACT")).toBe(
+      "NEW → UNDER_CONTRACT",
+    );
+  });
+
+  it("F2-AC3 reads back the statuses a status change recorded", () => {
+    expect(parseStatusChange(statusChangeBody("CONTACTED", "LOST"))).toEqual({
+      from: "CONTACTED",
+      to: "LOST",
+    });
+  });
+
+  it.each(["", "NEW", "NEW → FOO", "NEW → LOST → CLOSED", "new → lost"])(
+    "F2-AC3 returns null for a body that is not a status change: %j",
+    (body) => {
+      expect(parseStatusChange(body)).toBeNull();
+    },
+  );
 });

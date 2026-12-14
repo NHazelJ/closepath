@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import type { LeadSearch } from "@/lib/domain/lead-list";
 import { LEAD_STATUSES } from "@/lib/domain/lead-scoring";
+import { SEARCH_MAX_LENGTH } from "@/lib/validation/leads";
 
 /**
  * F2-AC2: status filter and name or email search. A plain GET form, so the filters live
@@ -44,7 +45,7 @@ export function LeadFilters({ search }: { search: LeadSearch }) {
               id="lead-filter-q"
               name="q"
               type="search"
-              maxLength={100}
+              maxLength={SEARCH_MAX_LENGTH}
               defaultValue={search.q ?? ""}
             />
           </div>

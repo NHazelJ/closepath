@@ -1,9 +1,15 @@
 import "server-only";
 
 import type { Prisma } from "@/generated/prisma/client";
-import { buildCallList } from "@/lib/domain/call-list";
-import { canAccessLead, type LeadViewer } from "@/lib/domain/lead-access";
+import { buildCallList, type CallListCandidate } from "@/lib/domain/call-list";
+import { ascending } from "@/lib/domain/compare";
+import {
+  canAccessLead,
+  type LeadViewer,
+  visibleLeadScope,
+} from "@/lib/domain/lead-access";
 import { filterLeads, type LeadSearch } from "@/lib/domain/lead-list";
+import { findLeadToMerge } from "@/lib/domain/lead-merge";
 import { toScoreInput } from "@/lib/domain/lead-score-input";
 import {
   type LeadStatus,
@@ -11,15 +17,20 @@ import {
   scoreBand,
   scoreLead,
 } from "@/lib/domain/lead-scoring";
-import { type ActivityType, sortTimeline } from "@/lib/domain/lead-timeline";
 import {
+  type ActivityType,
+  sortTimeline,
+  statusChangeBody,
+} from "@/lib/domain/lead-timeline";
+import type { RequestInfoInput } from "@/lib/validation/leads";
+import {
+  authRefusal,
   type CurrentUser,
-  ForbiddenError,
   logSecurityEvent,
   requireRole,
-  UnauthenticatedError,
 } from "@/server/auth";
-import { db } from "@/server/db";
+import { db, lockForTransaction } from "@/server/db";
+import { assignNewLeadAgent } from "@/server/routing";
 
 /**
  * F2 lead CRM data access (ADR-4): the reads for the lead pages and the writes behind
@@ -50,7 +61,16 @@ async function currentLeadViewer(): Promise<LeadViewerContext> {
   };
 }
 
-function logLeadDenied({ user }: LeadViewerContext, leadId: string): void {
+/**
+ * The lead row if the viewer may see it, else null (F2-AC1). Someone else's lead looks
+ * the same as a missing one, so a guessed id reveals nothing; the denial is logged (A09).
+ */
+function accessibleOrNull<Row extends { agentId: string }>(
+  { user, viewer }: LeadViewerContext,
+  leadId: string,
+  row: Row | null,
+): Row | null {
+  if (row === null || canAccessLead(viewer, row)) return row;
   logSecurityEvent({
     type: "auth.access_denied",
     userId: user.id,
@@ -58,26 +78,18 @@ function logLeadDenied({ user }: LeadViewerContext, leadId: string): void {
     resource: `lead:${leadId}`,
     reason: "not_assigned",
   });
+  return null;
 }
 
 /**
- * The lead if the viewer may change it, else null. Someone else's lead looks the same as
- * a missing one, so a guessed id reveals nothing; the denial is logged (A09).
+ * The leads the viewer may see, from visibleLeadScope (F2-AC1): all for the broker, an
+ * agent's own, or none (null) for anyone else. Never an empty filter by mistake.
  */
-async function findAccessibleLead(
-  context: LeadViewerContext,
-  leadId: string,
-): Promise<{ id: string; status: LeadStatus; agentId: string } | null> {
-  const lead = await db.lead.findUnique({
-    where: { id: leadId },
-    select: { id: true, status: true, agentId: true },
-  });
-  if (lead === null) return null;
-  if (!canAccessLead(context.viewer, lead)) {
-    logLeadDenied(context, leadId);
-    return null;
-  }
-  return lead;
+function visibleLeadsWhere(viewer: LeadViewer): Prisma.LeadWhereInput | null {
+  const scope = visibleLeadScope(viewer);
+  if (scope === "ALL") return {};
+  if (scope === "NONE") return null;
+  return { agentId: scope.agentId };
 }
 
 // ---------------------------------------------------------------------------
@@ -100,6 +112,18 @@ const SCORED_LEAD_SELECT = {
 type ScoredLeadRow = Prisma.LeadGetPayload<{
   select: typeof SCORED_LEAD_SELECT;
 }>;
+
+/** The scoring fields plus what both the lead list and the lead page show. */
+const LEAD_SELECT = {
+  ...SCORED_LEAD_SELECT,
+  id: true,
+  name: true,
+  email: true,
+  agentId: true,
+  lastContactedAt: true,
+  createdAt: true,
+  agent: { select: { user: { select: { name: true } } } },
+} satisfies Prisma.LeadSelect;
 
 function scoreOf(row: ScoredLeadRow, now: Date) {
   const score = scoreLead(toScoreInput(row), now);
@@ -138,9 +162,7 @@ export type LeadList = {
 /** Score high to low, then name, then id, so the order never changes. */
 function byScore(a: LeadListItem, b: LeadListItem): number {
   return (
-    b.score - a.score ||
-    a.name.localeCompare(b.name) ||
-    (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
+    b.score - a.score || a.name.localeCompare(b.name) || ascending(a.id, b.id)
   );
 }
 
@@ -152,54 +174,38 @@ function byScore(a: LeadListItem, b: LeadListItem): number {
 export async function listLeads(search: LeadSearch): Promise<LeadList> {
   const { viewer } = await currentLeadViewer();
   const showAgent = viewer.role === "BROKER";
-  if (!showAgent && viewer.agentProfileId === null) {
-    return { leads: [], callList: [], showAgent };
-  }
+  const where = visibleLeadsWhere(viewer);
+  if (where === null) return { leads: [], callList: [], showAgent };
   const now = new Date();
 
-  const rows = await db.lead.findMany({
-    where: showAgent ? {} : { agentId: viewer.agentProfileId ?? undefined },
-    select: {
-      ...SCORED_LEAD_SELECT,
-      id: true,
-      name: true,
-      email: true,
-      lastContactedAt: true,
-      createdAt: true,
-      agent: { select: { user: { select: { name: true } } } },
-    },
-  });
+  const rows = await db.lead.findMany({ where, select: LEAD_SELECT });
 
-  const scored = rows.map((row) => {
-    const item: LeadListItem = {
-      id: row.id,
-      name: row.name,
-      email: row.email,
-      status: row.status,
-      ...scoreOf(row, now),
-      lastActivityAt: lastActivityAt(row),
-      agentName: row.agent.user.name,
-    };
-    return {
-      item,
-      candidate: {
+  // Each lead with the two extra fields the call list orders by. Only `item`, the
+  // fields the pages show, is returned.
+  const candidates = rows.map(
+    (row): CallListCandidate & { item: LeadListItem } => {
+      const item: LeadListItem = {
+        id: row.id,
+        name: row.name,
+        email: row.email,
+        status: row.status,
+        ...scoreOf(row, now),
+        lastActivityAt: lastActivityAt(row),
+        agentName: row.agent.user.name,
+      };
+      return {
         ...item,
         lastContactedAt: row.lastContactedAt,
         createdAt: row.createdAt,
-      },
-    };
-  });
-
-  const items = scored.map(({ item }) => item);
-  const byId = new Map(items.map((item) => [item.id, item]));
-  const callList = buildCallList(
-    scored.map(({ candidate }) => candidate),
-    now,
-  ).flatMap((candidate) => byId.get(candidate.id) ?? []);
+        item,
+      };
+    },
+  );
+  const items = candidates.map(({ item }) => item);
 
   return {
     leads: filterLeads(items, search).sort(byScore),
-    callList,
+    callList: buildCallList(candidates, now).map(({ item }) => item),
     showAgent,
   };
 }
@@ -239,34 +245,29 @@ export async function getLeadDetail(
   const context = await currentLeadViewer();
   const now = new Date();
 
-  const row = await db.lead.findUnique({
-    where: { id: leadId },
-    select: {
-      ...SCORED_LEAD_SELECT,
-      id: true,
-      name: true,
-      email: true,
-      agentId: true,
-      lastContactedAt: true,
-      createdAt: true,
-      agent: { select: { user: { select: { name: true } } } },
-      listing: { select: { id: true, address: true, city: true } },
-      activities: {
-        select: {
-          id: true,
-          type: true,
-          body: true,
-          createdAt: true,
-          author: { select: { name: true } },
+  const row = accessibleOrNull(
+    context,
+    leadId,
+    await db.lead.findUnique({
+      where: { id: leadId },
+      select: {
+        ...LEAD_SELECT,
+        listing: { select: { id: true, address: true, city: true } },
+        // Replaces SCORED_LEAD_SELECT.activities with a superset: scoring still gets
+        // type and createdAt, and the timeline also gets the id, body and author.
+        activities: {
+          select: {
+            id: true,
+            type: true,
+            body: true,
+            createdAt: true,
+            author: { select: { name: true } },
+          },
         },
       },
-    },
-  });
+    }),
+  );
   if (row === null) return null;
-  if (!canAccessLead(context.viewer, row)) {
-    logLeadDenied(context, leadId);
-    return null;
-  }
 
   return {
     id: row.id,
@@ -316,15 +317,16 @@ async function authorizeLeadWrite(leadId: string): Promise<WriteAccess> {
   try {
     context = await currentLeadViewer();
   } catch (error) {
-    if (error instanceof UnauthenticatedError) {
-      return { ok: false, reason: "UNAUTHENTICATED" };
-    }
-    if (error instanceof ForbiddenError) {
-      return { ok: false, reason: "FORBIDDEN" };
-    }
-    throw error;
+    return { ok: false, reason: authRefusal(error) };
   }
-  const lead = await findAccessibleLead(context, leadId);
+  const lead = accessibleOrNull(
+    context,
+    leadId,
+    await db.lead.findUnique({
+      where: { id: leadId },
+      select: { id: true, status: true, agentId: true },
+    }),
+  );
   if (lead === null) return { ok: false, reason: "NOT_FOUND" };
   return { ok: true, context, lead };
 }
@@ -401,7 +403,7 @@ export async function changeLeadStatus(
       data: {
         leadId: access.lead.id,
         type: "STATUS_CHANGE",
-        body: `${from} → ${to}`,
+        body: statusChangeBody(from, to),
         authorId: access.context.user.id,
         createdAt: new Date(),
       },
@@ -410,4 +412,99 @@ export async function changeLeadStatus(
   });
   if (activity === null) return { ok: false, reason: "CHANGED" };
   return { ok: true, activityId: activity.id };
+}
+
+// ---------------------------------------------------------------------------
+// F1-AC8 and F1-AC9 public writes: the listing page's "Request info" form
+// ---------------------------------------------------------------------------
+
+export type InquiryResult =
+  | { ok: true; leadId: string; merged: boolean }
+  | { ok: false; reason: "LISTING_NOT_FOUND" };
+
+/**
+ * Records a "Request info" from a visitor. Public: no session, so the only inputs are the
+ * validated form fields; the agent, source and buyer are decided here, never by the form.
+ *
+ * - F1-AC9: an email that asked within 24 hours (any listing) gets an INQUIRY added to
+ *   that lead.
+ * - F1-AC8: otherwise a new WEBSITE lead, assigned by F4 routing (a matching rule, else
+ *   round-robin), linked to the homebuyer account with that email if there is one (F2-AC5).
+ *
+ * The timeline entry names the listing, since a merged lead can ask about several.
+ */
+export async function createInquiry(
+  input: RequestInfoInput,
+): Promise<InquiryResult> {
+  const now = new Date();
+  const listing = await db.listing.findFirst({
+    where: { id: input.listingId, status: "ACTIVE" },
+    select: { id: true, address: true, city: true, price: true, agentId: true },
+  });
+  if (listing === null) return { ok: false, reason: "LISTING_NOT_FOUND" };
+
+  const body = `About ${listing.address}: ${input.message}`;
+
+  // One email at a time (security review #3), so a burst of requests can't each see
+  // "no lead yet" and create duplicates. The schema has already lowercased the email.
+  return db.$transaction(async (tx): Promise<InquiryResult> => {
+    await lockForTransaction(tx, `inquiry:${input.email}`);
+
+    // Insensitive, to catch older leads stored in mixed case. findLeadToMerge compares
+    // the emails exactly again, so ILIKE wildcards (_ and %) can't widen the match.
+    const candidates = await tx.lead.findMany({
+      where: { email: { equals: input.email, mode: "insensitive" } },
+      select: {
+        id: true,
+        email: true,
+        activities: {
+          where: { type: "INQUIRY" },
+          orderBy: { createdAt: "desc" },
+          take: 1,
+          select: { createdAt: true },
+        },
+      },
+    });
+    const mergeId = findLeadToMerge(
+      candidates.map((lead) => ({
+        id: lead.id,
+        email: lead.email,
+        lastInquiryAt: lead.activities[0]?.createdAt ?? null,
+      })),
+      input.email,
+      now,
+    );
+    if (mergeId !== null) {
+      await tx.leadActivity.create({
+        data: { leadId: mergeId, type: "INQUIRY", body, createdAt: now },
+        select: { id: true },
+      });
+      return { ok: true, leadId: mergeId, merged: true };
+    }
+
+    // Exact match (security review #6): accounts store lowercased emails, and an
+    // insensitive match is an ILIKE where "_" would match any character.
+    const buyer = await tx.user.findFirst({
+      where: { email: input.email, role: "HOMEBUYER" },
+      select: { id: true },
+    });
+    // F4 routing, as the last step before the insert: a repeat request returned above
+    // without moving the round-robin cursor, and its row lock is held only briefly
+    // (#18 security review #1).
+    const agentId = await assignNewLeadAgent(tx, listing, now);
+    const lead = await tx.lead.create({
+      data: {
+        name: input.name,
+        email: input.email,
+        phone: input.phone ?? null,
+        source: "WEBSITE",
+        listingId: listing.id,
+        agentId,
+        buyerId: buyer?.id ?? null,
+        activities: { create: { type: "INQUIRY", body, createdAt: now } },
+      },
+      select: { id: true },
+    });
+    return { ok: true, leadId: lead.id, merged: false };
+  });
 }

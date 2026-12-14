@@ -2,7 +2,7 @@ import "server-only";
 
 import { PrismaPg } from "@prisma/adapter-pg";
 
-import { PrismaClient } from "@/generated/prisma/client";
+import { type Prisma, PrismaClient } from "@/generated/prisma/client";
 
 /**
  * The one Prisma client for the app. Only the DAL (src/server) imports it (ADR-4).
@@ -23,4 +23,16 @@ export const db: PrismaClient = globalForPrisma.prisma ?? createClient();
 
 if (process.env.NODE_ENV !== "production") {
   globalForPrisma.prisma = db;
+}
+
+/**
+ * Holds a PostgreSQL advisory lock on `key` until the transaction ends, so concurrent
+ * transactions on the same key run one at a time instead of racing (#14 security
+ * review). The key is a bound parameter of the tagged template, never spliced into SQL.
+ */
+export async function lockForTransaction(
+  tx: Prisma.TransactionClient,
+  key: string,
+): Promise<void> {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${key}))`;
 }

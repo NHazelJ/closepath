@@ -17,6 +17,7 @@ import {
   signUpSchema,
 } from "@/lib/auth-rules";
 import { db } from "@/server/db";
+import { logEvent } from "@/server/log";
 
 /**
  * #11 auth: the Better Auth instance (ADR-3) and the DAL helpers every page and action
@@ -33,8 +34,11 @@ type SecurityEvent = {
     | "auth.sign_in_failed"
     | "auth.sign_up_failed"
     | "auth.access_denied"
-    | "auth.session_error";
+    | "auth.session_error"
+    | "form.rate_limited";
   email?: string;
+  /** The client IP, for form rate-limit refusals (#14 A09). */
+  ip?: string;
   userId?: string;
   role?: string;
   resource?: string;
@@ -42,9 +46,7 @@ type SecurityEvent = {
 };
 
 export function logSecurityEvent(event: SecurityEvent): void {
-  console.warn(
-    JSON.stringify({ level: "warn", at: new Date().toISOString(), ...event }),
-  );
+  logEvent("warn", event);
 }
 
 const LOGGED_FAILURES: Record<string, SecurityEvent["type"]> = {
@@ -192,4 +194,27 @@ export function assertRole(
 /** Use at the top of DAL functions and Server Actions. */
 export async function requireRole(...allowed: Role[]): Promise<CurrentUser> {
   return assertRole(await getCurrentUser(), allowed);
+}
+
+/**
+ * For DAL writes that return a refusal instead of throwing: requireRole's errors as
+ * "UNAUTHENTICATED" or "FORBIDDEN". Any other error is rethrown, so it fails closed.
+ */
+export function authRefusal(error: unknown): "UNAUTHENTICATED" | "FORBIDDEN" {
+  if (error instanceof UnauthenticatedError) return "UNAUTHENTICATED";
+  if (error instanceof ForbiddenError) return "FORBIDDEN";
+  throw error;
+}
+
+export type RoleCheck =
+  | { ok: true; user: CurrentUser }
+  | { ok: false; reason: "UNAUTHENTICATED" | "FORBIDDEN" };
+
+/** requireRole for DAL writes that return a refusal instead of throwing. */
+export async function checkRole(...allowed: Role[]): Promise<RoleCheck> {
+  try {
+    return { ok: true, user: await requireRole(...allowed) };
+  } catch (error) {
+    return { ok: false, reason: authRefusal(error) };
+  }
 }

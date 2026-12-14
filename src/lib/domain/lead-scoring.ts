@@ -2,6 +2,7 @@
  * F2 lead scoring: turns a lead's buyer activity into a 0 to 100 score and a band.
  * Pure: no database, no clock. Callers pass `now`, and the score is computed on read.
  */
+import { DAY_MS } from "@/lib/domain/brokerage-time";
 
 export const LEAD_STATUSES = [
   "NEW",
@@ -21,13 +22,10 @@ export const SHOWING_STATUSES = [
 ] as const;
 export type ShowingStatus = (typeof SHOWING_STATUSES)[number];
 
-export const SCORE_BANDS = ["HOT", "WARM", "COLD"] as const;
-export type ScoreBand = (typeof SCORE_BANDS)[number];
+export type ScoreBand = "HOT" | "WARM" | "COLD";
 
 const HOT_MIN = 70;
 const WARM_MIN = 40;
-
-const DAY_MS = 86_400_000;
 
 /** Points by the age of the latest buyer activity. Boundaries are inclusive (D1). */
 const RECENCY_TIERS = [

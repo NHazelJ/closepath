@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { FilterWarnings } from "@/components/filter-warnings";
 import { CallList } from "@/components/leads/call-list";
 import { leadAccessFallback } from "@/components/leads/lead-access-fallback";
 import { LeadFilters } from "@/components/leads/lead-filters";
 import { LeadsSkeleton } from "@/components/leads/lead-skeletons";
 import { LeadTable } from "@/components/leads/lead-table";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { parseLeadSearchParams } from "@/lib/validation/leads";
 import { type LeadList, listLeads } from "@/server/leads";
 
@@ -48,18 +48,7 @@ async function LeadsContent({
           {list.showAgent ? "All leads" : "Your leads"}
         </h2>
         <LeadFilters search={search} />
-        {warnings.length > 0 ? (
-          // F2-AC2 like F1-AC5: bad filters are ignored, and this says why. Plain text.
-          <Alert role="status">
-            <AlertDescription>
-              <ul className="list-inside list-disc">
-                {warnings.map((warning) => (
-                  <li key={warning}>{warning}</li>
-                ))}
-              </ul>
-            </AlertDescription>
-          </Alert>
-        ) : null}
+        <FilterWarnings warnings={warnings} />
         <LeadTable
           leads={list.leads}
           showAgent={list.showAgent}

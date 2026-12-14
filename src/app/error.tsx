@@ -1,14 +1,4 @@
 "use client";
 
-import { ErrorMessage } from "@/components/error-message";
-
-/** App-wide error boundary (A10). Never shows the raw error. */
-export default function AppError({
-  error,
-  retry,
-}: {
-  error: unknown;
-  retry: () => void;
-}) {
-  return <ErrorMessage error={error} retry={retry} />;
-}
+/** App-wide error page: the digest, never the raw error (A10). */
+export { ErrorMessage as default } from "@/components/error-message";

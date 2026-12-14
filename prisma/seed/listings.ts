@@ -6,6 +6,9 @@ import { z } from "zod";
 
 import rawListings from "./listings.json";
 
+/** faker's seed for both seed scripts, so every run makes the same data (ADR-8). */
+export const FAKER_SEED = 6983;
+
 export const LISTING_STATUSES_SEED = ["ACTIVE", "PENDING", "SOLD"] as const;
 export const PROPERTY_TYPES_SEED = [
   "HOUSE",
@@ -14,7 +17,7 @@ export const PROPERTY_TYPES_SEED = [
   "MULTI_FAMILY",
 ] as const;
 
-export const seedListingSchema = z.object({
+const seedListingSchema = z.object({
   address: z.string().min(1),
   city: z.string().min(1),
   zip: z.string().regex(/^\d{5}$/),

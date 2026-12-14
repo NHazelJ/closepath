@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { FilterWarnings } from "@/components/filter-warnings";
 import { ListingFilters } from "@/components/listings/listing-filters";
 import { ListingResults } from "@/components/listings/listing-results";
-import { SearchWarnings } from "@/components/listings/search-warnings";
 import { ListingsSkeleton } from "@/components/listings/listings-skeleton";
 import { findListings } from "@/server/listings";
 
@@ -31,7 +31,7 @@ async function ListingSearch({
   return (
     <>
       <ListingFilters query={query} propertyTypes={propertyTypes} />
-      <SearchWarnings warnings={warnings} />
+      <FilterWarnings warnings={warnings} />
       <ListingResults result={result} query={query} />
     </>
   );

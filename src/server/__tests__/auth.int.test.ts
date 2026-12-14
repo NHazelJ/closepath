@@ -1,12 +1,4 @@
-import {
-  afterAll,
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import type { Role } from "@/lib/auth-rules";
 import {
@@ -17,44 +9,14 @@ import {
   UnauthenticatedError,
 } from "@/server/auth";
 import { db } from "@/server/db";
+import {
+  type CapturedWarnings,
+  captureWarnings,
+  createSignedInUser,
+  createTestUser,
+  TEST_PASSWORD as PASSWORD,
+} from "@/server/test-utils/fixtures";
 import { resetTables } from "@/server/test-utils/reset-db";
-
-const PASSWORD = "correct-horse-battery";
-
-/** Signs up through Better Auth (hashed password), then sets the role as the seed does. */
-async function createTestUser(input: {
-  name: string;
-  email: string;
-  password: string;
-  role?: Role;
-}): Promise<{ id: string }> {
-  const { user } = await auth.api.signUpEmail({
-    body: { name: input.name, email: input.email, password: input.password },
-  });
-  if (input.role !== undefined && input.role !== "HOMEBUYER") {
-    await db.user.update({
-      where: { id: user.id },
-      data: { role: input.role },
-    });
-  }
-  return { id: user.id };
-}
-
-/** Signs in and returns request headers carrying the session cookie. */
-async function signInHeaders(
-  email: string,
-  password: string,
-): Promise<Headers> {
-  const { headers } = await auth.api.signInEmail({
-    body: { email, password },
-    returnHeaders: true,
-  });
-  const cookie = headers
-    .getSetCookie()
-    .map((setCookie) => setCookie.split(";")[0])
-    .join("; ");
-  return new Headers({ cookie });
-}
 
 /** A real HTTP request through Better Auth's handler, so the rate limit and hooks run. */
 async function callAuthEndpoint(
@@ -74,32 +36,25 @@ async function callAuthEndpoint(
 }
 
 describe("#11 sign-in, sessions and roles (integration)", () => {
-  let warn: ReturnType<typeof vi.spyOn>;
+  let warnings: CapturedWarnings;
 
-  /** Every console.warn line, joined, to look for logged security events (A09). */
-  function warnings(): string {
-    return warn.mock.calls.map((call: unknown[]) => call.join(" ")).join("\n");
-  }
-
-  async function signedInUser(role: "HOMEBUYER" | "AGENT" | "BROKER") {
+  async function signedInUser(role: Role) {
     const email = `${role.toLowerCase()}@example.test`;
-    const { id } = await createTestUser({
+    const { id, headers } = await createSignedInUser({
       name: `Test ${role}`,
       email,
-      password: PASSWORD,
       role,
     });
-    const headers = await signInHeaders(email, PASSWORD);
     return { id, email, headers };
   }
 
   beforeEach(async () => {
     await resetTables(db, "all");
-    warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    warnings = captureWarnings();
   });
 
   afterEach(() => {
-    warn.mockRestore();
+    warnings.restore();
   });
 
   afterAll(async () => {
@@ -135,7 +90,7 @@ describe("#11 sign-in, sessions and roles (integration)", () => {
 
     expect(() => assertRole(null, ["HOMEBUYER"])).toThrow(UnauthenticatedError);
     expect(() => assertRole(buyer, ["BROKER"])).toThrow(ForbiddenError);
-    expect(warnings()).toContain("auth.access_denied");
+    expect(warnings.text()).toContain("auth.access_denied");
     expect(assertRole(buyer, ["HOMEBUYER"]).role).toBe("HOMEBUYER");
   });
 
@@ -180,7 +135,7 @@ describe("#11 sign-in, sessions and roles (integration)", () => {
     await createTestUser({
       name: "Test Buyer",
       email: "cookie@example.test",
-      password: PASSWORD,
+      role: "HOMEBUYER",
     });
     const response = await callAuthEndpoint("/sign-in/email", {
       email: "cookie@example.test",
@@ -201,9 +156,9 @@ describe("#11 sign-in, sessions and roles (integration)", () => {
     );
 
     expect(response.ok).toBe(false);
-    expect(warnings()).toContain("auth.sign_in_failed");
-    expect(warnings()).toContain("fail@example.test");
-    expect(warnings()).not.toContain("wrong-password-123");
+    expect(warnings.text()).toContain("auth.sign_in_failed");
+    expect(warnings.text()).toContain("fail@example.test");
+    expect(warnings.text()).not.toContain("wrong-password-123");
   });
 
   it("#11 sign-in is rate-limited per IP, with counts kept in the database", async () => {

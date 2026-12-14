@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { LEAD_STATUSES, type LeadStatus } from "@/lib/domain/lead-scoring";
+import { NOTE_MAX_LENGTH } from "@/lib/validation/leads";
 import type { LeadActionResult } from "@/server/actions/leads";
 
 /**
@@ -26,8 +27,6 @@ export type LeadActionsViewProps = {
   call: LeadActionForm;
   statusChange: LeadActionForm;
 };
-
-const NOTE_MAX_LENGTH = 2_000;
 
 const errorOf = (form: LeadActionForm) =>
   form.state !== null && !form.state.ok ? form.state.error : null;

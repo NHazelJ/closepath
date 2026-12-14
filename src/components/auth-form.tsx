@@ -174,7 +174,6 @@ export function AuthFormView({
               {state.error}
             </p>
           ) : null}
-          <input type="hidden" name={REDIRECT_PARAM} value={redirectTo} />
           {mode === "sign-up" ? (
             <Field
               id="name"

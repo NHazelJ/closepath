@@ -24,3 +24,21 @@ export function canAccessLead(
     viewer.agentProfileId === lead.agentId
   );
 }
+
+/**
+ * The leads a viewer may list, as a filter: every lead, one agent's, or none. The same
+ * rule as canAccessLead, so the list and the lead page can't disagree (F2-AC1).
+ */
+export function visibleLeadScope(
+  viewer: LeadViewer,
+): "ALL" | "NONE" | { agentId: string } {
+  if (viewer.role === "BROKER") return "ALL";
+  if (
+    viewer.role !== "AGENT" ||
+    viewer.agentProfileId === null ||
+    viewer.agentProfileId === ""
+  ) {
+    return "NONE";
+  }
+  return { agentId: viewer.agentProfileId };
+}

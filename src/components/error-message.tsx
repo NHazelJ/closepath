@@ -1,3 +1,5 @@
+import { PageMessage } from "@/components/page-message";
+import { Button } from "@/components/ui/button";
 import { errorDigest } from "@/lib/utils/error-digest";
 
 type ErrorMessageProps = { error: unknown; retry: () => void };
@@ -9,21 +11,18 @@ type ErrorMessageProps = { error: unknown; retry: () => void };
 export function ErrorMessage({ error, retry }: ErrorMessageProps) {
   const digest = errorDigest(error);
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col items-start gap-4 px-6 py-16">
-      <h1 className="text-2xl font-semibold">Something went wrong</h1>
-      <p className="text-zinc-600">
-        Sorry, this page couldn&apos;t load. Please try again.
-      </p>
+    <PageMessage
+      title="Something went wrong"
+      description="Sorry, this page couldn't load. Please try again."
+    >
       {digest ? (
-        <p className="text-sm text-zinc-500">Error reference: {digest}</p>
+        <p className="text-sm text-muted-foreground">
+          Error reference: {digest}
+        </p>
       ) : null}
-      <button
-        type="button"
-        onClick={() => retry()}
-        className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
-      >
+      <Button type="button" onClick={() => retry()}>
         Try again
-      </button>
-    </main>
+      </Button>
+    </PageMessage>
   );
 }

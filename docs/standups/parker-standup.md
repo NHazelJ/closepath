@@ -121,3 +121,28 @@ Plans for today's session: Build #33, the security-reviewer sub-agent: a read-on
 
 Blockers: No blockers. Najib, once #49 lands I'll run the security-reviewer on it too.
 ```
+
+Sender: Parker McKillop
+Sent at: 2026-12-08 09:48:48 PST
+
+```text
+Completed last session: Finished #33: PR #50 merged the security-reviewer sub-agent plus the secret-guard and read-only git hooks, so #33 is closed and the agent can review any PR's diff. PR #54 moved the tests into *tests* folders, and #13 is closed.
+
+Plans for today's session: Build #14 in two PRs, test-first. PR 1 is Request info (F1-AC8 to AC10): Zod validation, a lead for the listing's agent until F4 routing exists, and a merge onto the existing lead for a repeat email within 24h. The form is deliberately not rate-limited (auth only, documented as an ADR). PR 2 is saved homes and /saved (F1-AC7), with SAVED_HOME activities on the buyer's leads.
+
+Blockers: No blockers. Najib, I'm adding new files rather than editing src/server/leads.ts, and I'll reuse your fixtures; your F4 routing (#18) replaces the listing-agent assignment later.
+```
+
+Sender: Parker McKillop
+Sent at: 2026-12-08 17:31:55 PST
+Type: addendum
+
+```text
+sprint 1 retro: Overall, things went smoothly this sprint and tracked closely with our planning. There were a few stumbles: file organization, a couple of overly large PRs, and some inconsistency in how shadcn components were applied. There are also a few spots of duplicated code, but nothing major, and I’ll be cleaning these up at the start of next sprint.
+
+My biggest engineering decision was rate limiting the Request info form. It currently limits by public IP address, which I’m not fully happy with. I accepted the trade-off because we don’t have another layer for limiting requests, like a Redis cache. It works, but it can cause problems when several users share a network. Given that, 5 requests per 10 minutes seems reasonable: it protects us from bots hitting the form from the same origin, and it shouldn’t get in the way in most normal use.
+
+Looking ahead, there’s not a ton left in sprint 2 after the removal of a couple of out of scope features that are being saved for future development, automated outbound emails, alongside a seperate scheduling component of the app. While these are useful, they’re nice to haves and aren’t critical to the applications core loop. I’m looking forward to cleaning things up, reorganizing, and examining our tests structure, as well as cleaning up a couple of pieces of front end behavior, like when the status on a lead is manually changed, its changed in DB, but the field snaps back to new and doesnt resolve until a page refresh.
+
+With where we’re at in relation to the end of the course, I think we’re looking great and we’ll be able to finish strong.
+```

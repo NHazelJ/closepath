@@ -1,6 +1,7 @@
 import Image from "next/image";
+import type { ReactNode } from "react";
 
-import { RequestInfoForm } from "@/components/listings/request-info-form";
+import { TEXT_LINK } from "@/components/links";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -12,8 +13,20 @@ import {
 } from "@/lib/utils/format";
 import type { ListingDetail } from "@/server/listings";
 
-/** F1-AC6: everything about one listing, its agent, and the buyer actions. */
-export function ListingDetailView({ listing }: { listing: ListingDetail }) {
+/**
+ * F1-AC6: everything about one listing, its agent, and the buyer actions. The page passes
+ * in the wired-up "Request info" form (F1-AC8) and Save button (F1-AC7), so this view
+ * stays free of Server Actions and of anything per-user.
+ */
+export function ListingDetailView({
+  listing,
+  requestInfoForm,
+  saveButton,
+}: {
+  listing: ListingDetail;
+  requestInfoForm: ReactNode;
+  saveButton?: ReactNode;
+}) {
   return (
     <article className="grid gap-10 lg:grid-cols-[2fr_1fr]">
       <div className="flex flex-col gap-6">
@@ -32,6 +45,7 @@ export function ListingDetailView({ listing }: { listing: ListingDetail }) {
           <p className="mt-2 text-2xl font-semibold">
             {formatPrice(listing.price)}
           </p>
+          {saveButton ? <div className="mt-2">{saveButton}</div> : null}
         </header>
         <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-foreground/80">
           <li>{pluralize(listing.beds, "bed", "beds")}</li>
@@ -59,10 +73,7 @@ export function ListingDetailView({ listing }: { listing: ListingDetail }) {
               Listing agent
             </h2>
             <p className="mt-1 text-lg font-semibold">{listing.agent.name}</p>
-            <a
-              href={`tel:${listing.agent.phone}`}
-              className="rounded-sm underline outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
+            <a href={`tel:${listing.agent.phone}`} className={TEXT_LINK}>
               {listing.agent.phone}
             </a>
           </CardContent>
@@ -82,7 +93,7 @@ export function ListingDetailView({ listing }: { listing: ListingDetail }) {
         >
           Online showing requests are coming soon.
         </p>
-        <RequestInfoForm />
+        {requestInfoForm}
       </aside>
     </article>
   );
