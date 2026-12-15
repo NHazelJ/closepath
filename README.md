@@ -1,19 +1,57 @@
 # ClosePath
 
-A free front-office app for a small real estate brokerage. Homebuyers search listings and request showings, agents work a scored lead list with automated follow-up, and the broker routes leads and watches team stats. CS6983 Project 3, by Najib ([NHazelJ](https://github.com/NHazelJ)) and Parker ([pem2k](https://github.com/pem2k)).
+A free front-office app for a small real estate brokerage. Homebuyers search listings and ask about homes, agents work a scored lead list, and the broker routes leads and watches team stats. CS6983 Project 3, by Najib ([NHazelJ](https://github.com/NHazelJ)) and Parker ([pem2k](https://github.com/pem2k)).
+
+**Live app:** <https://closepath-liard.vercel.app> (sign in with a [demo account](#demo-accounts)).
 
 > **HW4 graders:** start at [`docs/hw4-submission.md`](docs/hw4-submission.md). It lists every rubric item with links to its evidence.
 
-## Status
+## Features
 
-**Sprint 1** (Nov 18 to Dec 4), tracked on the [project board](https://github.com/users/NHazelJ/projects/2).
+Tracked on the [project board](https://github.com/users/NHazelJ/projects/2), two sprints (Nov 18 to Dec 4, Dec 5 to Dec 14). Acceptance criteria are in the [PRD](docs/PRD.md).
 
-Built so far, test-first, as pure functions:
+| Feature                                                  | Who                     | Where                                   | Status                                                              |
+| -------------------------------------------------------- | ----------------------- | --------------------------------------- | ------------------------------------------------------------------- |
+| **F1** Listing search, saved homes and "Request info"    | Visitor, homebuyer      | `/listings`, `/listings/[id]`, `/saved` | Done                                                                |
+| **F2** Lead CRM: lead list, call list, timeline, scoring | Agent (broker sees all) | `/agent/leads`, `/agent/leads/[id]`     | Done                                                                |
+| **F4** Broker dashboard and lead routing                 | Broker                  | `/broker`, `/broker/routing`            | Done                                                                |
+| **F3** Automated follow-up emails                        | Agent                   |                                         | Future work ([#17](https://github.com/NHazelJ/closepath/issues/17)) |
+| **F5** Showing scheduler                                 | Homebuyer, agent        |                                         | Future work ([#19](https://github.com/NHazelJ/closepath/issues/19)) |
 
-- F1 listing search: `src/lib/domain/listing-search.ts`
-- F2 lead scoring and today's call list: `src/lib/domain/lead-scoring.ts`, `call-list.ts`
+Business rules (search, scoring, call list, routing, lead merge, rate limit) are pure functions in `src/lib/domain/`, built test-first with a red, a green and a refactor commit per acceptance criterion.
 
-The database (#10) and sign-in with roles (#11) are in. Pages come next.
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Users
+    V[Visitor / Homebuyer]
+    A[Agent]
+    B[Broker]
+  end
+
+  subgraph Vercel["Vercel (Hobby)"]
+    P[proxy.ts<br/>optimistic redirects only]
+    RSC[Server Components<br/>pages and layouts]
+    SA[Server Actions<br/>mutations]
+    AUTH[Route Handler<br/>/api/auth: Better Auth]
+    DAL[Data Access Layer<br/>src/server: session, role, ownership]
+    DOM[Domain logic<br/>src/lib/domain: pure functions]
+  end
+
+  DB[(PostgreSQL 18<br/>Neon in the cloud, Docker locally<br/>via Prisma 7)]
+
+  V & A & B --> P --> RSC
+  RSC --> DAL
+  SA --> DAL
+  AUTH --> DB
+  DAL --> DOM
+  DAL --> DB
+```
+
+- **Stack:** Next.js 16 (App Router, Cache Components), React 19, TypeScript strict, Tailwind CSS 4 + shadcn/ui, Prisma 7 with the `pg` adapter, Better Auth, Zod, Vitest. Everything runs on free tiers.
+- **Security:** every read and write goes through the DAL, which checks the session, the role and lead ownership. Mapped to the OWASP Top 10:2025 in [security.md](docs/security.md).
+- **Decisions:** ADR-0 to ADR-16 in [architecture.md](docs/architecture.md).
 
 ## Docs
 
@@ -24,11 +62,8 @@ The database (#10) and sign-in with roles (#11) are in. Pages come next.
 | [Testing](docs/testing.md)           | TDD loop, commit convention, test pyramid                         |
 | [Security](docs/security.md)         | OWASP Top 10:2025, security gates, Claude Code permissions        |
 | [Design](docs/design/README.md)      | Wireframes for the dashboard, leads and listings                  |
+| [Sprints](docs/sprints/)             | Sprint plans and retrospectives                                   |
 | [CLAUDE.md](CLAUDE.md)               | How Claude Code works in this repo                                |
-
-## Deployment
-
-Vercel deploys from GitHub (ADR-13 in [architecture.md](docs/architecture.md)): every PR gets a preview, and `main` is production at `closepath.vercel.app`. The build runs `prisma migrate deploy && next build` (`vercel.json`), against Neon's `preview` branch for previews and `main` for production. Secrets live only in Vercel env vars.
 
 ## Getting started
 
@@ -38,18 +73,29 @@ Needs Node 24, plus Docker Desktop for the local database.
 npm ci
 npm run hooks:install  # pre-commit hook: Gitleaks, Prettier, ESLint (needs gitleaks: winget/brew install gitleaks)
 docker compose up -d   # local PostgreSQL 18 (closepath_dev and closepath_test)
+cp .env.example .env.local   # then fill in BETTER_AUTH_SECRET (see below)
+npm run db:migrate     # create the tables in closepath_dev
+npm run db:seed        # load the demo data
 npm run dev            # http://localhost:3000
 ```
 
-| Command                 | What it does                                                            |
-| ----------------------- | ----------------------------------------------------------------------- |
-| `npm test`              | Vitest, run once                                                        |
-| `npm run test:coverage` | Tests with the 70% coverage thresholds                                  |
-| `npm run lint`          | ESLint                                                                  |
-| `npm run format`        | Prettier, rewrites files in place (`npm run format:check` only reports) |
-| `npm run typecheck`     | `next typegen && tsc --noEmit`                                          |
+`BETTER_AUTH_SECRET` is a random string of at least 32 characters (for example from `openssl rand -base64 32`), and `BETTER_AUTH_URL` is `http://localhost:3000` locally. `npx prisma migrate reset` wipes and reseeds the dev database.
 
-Sign-in needs `BETTER_AUTH_SECRET` (a random string of at least 32 characters, for example from `openssl rand -base64 32`) and `BETTER_AUTH_URL` (`http://localhost:3000` locally) in `.env.local`. Load the demo data with `npm run db:migrate` and `npm run db:seed`, or `npx prisma migrate reset` to wipe and reseed.
+| Command                 | What it does                                                                     |
+| ----------------------- | -------------------------------------------------------------------------------- |
+| `npm test`              | Unit and component tests (Vitest), run once                                      |
+| `npm run test:int`      | Integration tests against `closepath_test` (run `npm run db:test:migrate` first) |
+| `npm run test:coverage` | Unit and integration tests with the 70% coverage thresholds                      |
+| `npm run lint`          | ESLint                                                                           |
+| `npm run typecheck`     | `next typegen && tsc --noEmit`                                                   |
+| `npm run format`        | Prettier, rewrites files in place (`npm run format:check` only reports)          |
+| `npm run build`         | Production build                                                                 |
+
+## Deployment
+
+Vercel deploys from GitHub (ADR-13 in [architecture.md](docs/architecture.md)): every PR gets a preview, and `main` is production at <https://closepath-liard.vercel.app>. The build runs `prisma migrate deploy && next build` (`vercel.json`), against Neon's `preview` branch for previews and `main` for production. Secrets live only in Vercel env vars.
+
+CI (`.github/workflows/`) runs lint and Prettier, the type check, tests with coverage against PostgreSQL, `npm audit`, Gitleaks and CodeQL on every PR, plus an advisory Claude C.L.E.A.R. review.
 
 ## Demo accounts
 
@@ -63,3 +109,24 @@ Sign-in needs `BETTER_AUTH_SECRET` (a random string of at least 32 characters, f
 | Homebuyer | `buyer1@example.com` to `buyer8@example.com` | Buyers 1 to 5 also have a lead with the same email (F2-AC5) |
 
 New homebuyers can also sign up at `/sign-up`. Agent and broker accounts only come from the seed.
+
+## Claude Code workflow
+
+How the team builds with Claude Code; details in [CLAUDE.md](CLAUDE.md) and [context-management.md](docs/context-management.md).
+
+| Piece           | What                                                                                                                                                    |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Skills**      | `/standup` (async standups in Slack) and `/report-bug` (files a GitHub issue). Each was iterated from v1 to v2 from real use; v1 is kept beside it.     |
+| **Hooks**       | Secret guard and Slack channel guard (PreToolUse), standup sync (SessionStart/End), and a Stop hook that runs the tests when Claude ends a turn         |
+| **MCP servers** | Slack (standups) and GitHub (issues), in `.mcp.json`                                                                                                    |
+| **Agents**      | `security-reviewer`: a read-only sub-agent that reviews a diff against the OWASP table; reports are in [docs/security-reviews/](docs/security-reviews/) |
+| **Permissions** | `.claude/settings.json`: allow, ask and deny lists, see [security.md](docs/security.md#claude-code-permissions)                                         |
+
+### Skill iteration: `/report-bug` v1 to v2
+
+v1 ([`.claude/skills/report-bug-v1/`](.claude/skills/report-bug-v1/SKILL.md)) filed [issue #29](https://github.com/NHazelJ/closepath/issues/29) in real use, but with no label, and it never checked for an existing issue, so a second run with the same bug would have filed a duplicate. v2 ([`.claude/skills/report-bug/`](.claude/skills/report-bug/SKILL.md)) changes two things:
+
+1. **Duplicate check first.** It searches the open issues with the GitHub MCP and, if the bug is already reported, creates nothing and returns the existing issue.
+2. **`bug` label** on every new issue, so bugs show up on the board.
+
+The template, the confirmation before creating, and the GitHub-MCP-only rule stayed the same. Write-up and evidence: [docs/hw5-najib/report-bug-v2.md](docs/hw5-najib/report-bug-v2.md).
