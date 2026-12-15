@@ -143,13 +143,14 @@ New homebuyers can also sign up at `/sign-up`. Agent and broker accounts only co
 
 How the team builds with Claude Code; details in [CLAUDE.md](CLAUDE.md) and [context-management.md](docs/context-management.md).
 
-| Piece           | What                                                                                                                                                    |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Skills**      | `/standup` (async standups in Slack) and `/report-bug` (files a GitHub issue). Each was iterated from v1 to v2 from real use; v1 is kept beside it.     |
-| **Hooks**       | Secret guard and Slack channel guard (PreToolUse), standup sync (SessionStart/End), and a Stop hook that runs the tests when Claude ends a turn         |
-| **MCP servers** | Slack (standups) and GitHub (issues), in `.mcp.json`                                                                                                    |
-| **Agents**      | `security-reviewer`: a read-only sub-agent that reviews a diff against the OWASP table; reports are in [docs/security-reviews/](docs/security-reviews/) |
-| **Permissions** | `.claude/settings.json`: allow, ask and deny lists, see [security.md](docs/security.md#claude-code-permissions)                                         |
+| Piece             | What                                                                                                                                                                                                                                                                                    |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Skills**        | `/standup` (async standups in Slack) and `/report-bug` (files a GitHub issue). Each was iterated from v1 to v2 from real use; v1 is kept beside it.                                                                                                                                     |
+| **Hooks**         | Secret guard and Slack channel guard (PreToolUse), standup sync (SessionStart/End), and a Stop hook that runs the tests when Claude ends a turn                                                                                                                                         |
+| **MCP servers**   | Slack (standups) and GitHub (issues), in `.mcp.json`                                                                                                                                                                                                                                    |
+| **Agents**        | `security-reviewer`: a read-only sub-agent that reviews a diff against the OWASP table; reports are in [docs/security-reviews/](docs/security-reviews/)                                                                                                                                 |
+| **Permissions**   | `.claude/settings.json`: allow, ask and deny lists, see [security.md](docs/security.md#claude-code-permissions)                                                                                                                                                                         |
+| **Parallel work** | Git worktrees with one Claude Code session each: two sub-agents built sign-in's back end and front end at once (PR #44), and Najib built F4 routing in its own worktree while Parker built F1 Request info and saved homes. See [parallel-development.md](docs/parallel-development.md) |
 
 ### Skill iteration: `/report-bug` v1 to v2
 
