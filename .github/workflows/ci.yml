@@ -1,6 +1,6 @@
 # CI for every PR into dev and main (issue #9). Each job is one pipeline stage,
 # so branch protection can require them by name.
-# E2E (Playwright) and the Vercel deploys have their own issues.
+# The Vercel deploys have their own issue (#12); E2E is the e2e job (#20).
 name: CI
 
 on:
@@ -78,6 +78,48 @@ jobs:
         run: npx prisma migrate deploy
       # Fails below the 70% thresholds in vitest.config.mts.
       - run: npm run test:coverage
+
+  e2e:
+    name: E2E (Playwright)
+    runs-on: ubuntu-latest
+    services:
+      # Same image and local-only credentials as the test job.
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: closepath
+          POSTGRES_PASSWORD: closepath
+          POSTGRES_DB: closepath_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U closepath -d closepath_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://closepath:closepath@localhost:5432/closepath_test
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      # A fresh random value per run: it only signs this job's test sessions.
+      - name: Generate a throwaway auth secret
+        run: echo "BETTER_AUTH_SECRET=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      # Global setup migrates and seeds closepath_test; Playwright then runs next start.
+      - run: npm run test:e2e
+      - name: Upload the Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
 
   audit:
     name: Security scan (npm audit)

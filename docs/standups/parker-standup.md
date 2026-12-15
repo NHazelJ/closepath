@@ -146,3 +146,30 @@ Looking ahead, there’s not a ton left in sprint 2 after the removal of a coupl
 
 With where we’re at in relation to the end of the course, I think we’re looking great and we’ll be able to finish strong.
 ```
+
+Sender: Parker McKillop
+Sent at: 2026-12-11 14:41:15 PST
+
+```text
+Completed last session: Finished #14 in two merged PRs, test-first: #56 Request info (F1-AC8 to F1-AC10: Zod validation, the per-IP rate limit, the F1-AC9 merge within 24h, and the security-review fixes) and #58 saved homes and /saved (F1-AC7). Reviewed and merged Najib's #59, then wired F4 routing into Request info, which fixes #59's security findings 1 and 3. Opened PR #60, the sprint 1 cleanup redone on the current dev (shared helpers and UI components, one-line error pages, DAL access check), with its 2 low security findings fixed.
+
+Plans for today's session: Continue #14: the issue is closed (PR #56 and PR #58 merged), but all 5 of its acceptance-criteria checkboxes are still unticked.
+
+Blockers: No blockers.
+```
+
+Sender: Parker McKillop
+Sent at: 2026-12-11 14:42:16 PST
+Type: addendum
+
+```text
+also the security review that came back on the pr we were discussing on discord was resolved. Going through some manual testing now
+```
+
+Sender: Parker McKillop
+Sent at: 2026-12-11 14:45:35 PST
+Type: addendum
+
+```text
+sent the clean up PR your way; approval and merge and we’re basically there bar anything extra found in manual testing
+```

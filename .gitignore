@@ -52,3 +52,9 @@ next-env.d.ts
 
 # Generated Prisma client (prisma generate, run by postinstall)
 /src/generated/
+
+# Playwright (#20)
+/test-results
+/playwright-report
+/blob-report
+/playwright/.cache

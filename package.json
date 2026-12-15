@@ -16,10 +16,12 @@
     "test:watch": "vitest --project unit",
     "test:int": "vitest run --project integration",
     "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
     "db:migrate": "prisma migrate dev",
     "db:seed": "prisma db seed",
     "db:test:migrate": "prisma migrate deploy",
     "db:test:seed": "prisma db seed",
+    "db:test:e2e-data": "prisma migrate deploy && node --conditions=react-server --import tsx e2e/reset-db.ts",
     "db:listings": "node --import tsx prisma/seed/generate-listings.ts"
   },
   "dependencies": {
@@ -40,6 +42,7 @@
   },
   "devDependencies": {
     "@faker-js/faker": "^10.6.0",
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^22.20.5",
     "@types/react": "^19",
