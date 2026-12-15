@@ -1,6 +1,18 @@
 # ClosePath
 
-A free front-office app for a small real estate brokerage. Homebuyers search listings and ask about homes, agents work a scored lead list, and the broker routes leads and watches team stats. CS6983 Project 3, by Najib ([NHazelJ](https://github.com/NHazelJ)) and Parker ([pem2k](https://github.com/pem2k)).
+For our AI Coding class (CS6983, Project 3), Najib ([NHazelJ](https://github.com/NHazelJ)) and Parker ([pem2k](https://github.com/pem2k)) built **ClosePath**, a free and open source (MIT) app for small real estate brokerages. Prospective homebuyers can search listed homes, save the listings they like, and request info on a property through a rate-limited form. Each request creates a scored lead on the brokerage side, and the lead is routed automatically to an agent for direct follow-up. Agents and the broker share a CRM where every lead carries a timeline of inquiries, contact attempts, notes and status changes. Agents see only the leads assigned to them; the broker can see, reassign and otherwise manage every lead.
+
+**Try it:** <https://closepath-liard.vercel.app>
+
+## How it's used
+
+| Role                   | What they do                                                                                                                                                                                      | Where                                        |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| **Visitor, homebuyer** | Search listings by city, price, beds, baths and type, and sort the results. Open a listing and send "Request info". With an account (sign up at `/sign-up`), save homes and see them on one page. | `/listings`, `/listings/[id]`, `/saved`      |
+| **Agent**              | Start from today's call list (the highest-scored open leads not yet contacted today), then work each lead: read its timeline, add notes, log calls and change its status.                         | `/agent/leads`, `/agent/leads/[id]`          |
+| **Broker**             | Watch team stats on the dashboard, set the routing rules that pick an agent for each new lead, and see and reassign every lead.                                                                   | `/broker`, `/broker/routing`, `/agent/leads` |
+
+Sign in with a [demo account](#demo-accounts) (password `closepath-demo`) to try each role.
 
 ## Project 3 deliverables
 
