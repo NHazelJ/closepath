@@ -8,7 +8,7 @@ Follow-up email (F3), the broker dashboard and lead routing (F4), showing reques
 
 ## Retrospective
 
-Shipped: follow-ups, broker routing, showings, Playwright, a production database with the demo accounts, and sign-in on https://closepath-liard.vercel.app. Sign-in was failing because BETTER_AUTH_URL was missing, so Better Auth treated the live site as the wrong origin. Setting that variable and redeploying fixed it. The video was recorded on Dec 14.
+Shipped: lead routing and the broker dashboard (F4), Playwright end-to-end tests in CI, a production database with the demo accounts, and sign-in on https://closepath-liard.vercel.app. Follow-up emails (F3, issue 17) and the showing scheduler (F5, issue 19) were cut as out of scope and stay future work. Sign-in was failing because BETTER_AUTH_URL was missing, so Better Auth treated the live site as the wrong origin. Setting that variable and redeploying fixed it. The video was recorded on Dec 14.
 
 What worked: demo accounts only, no new sign-ups on the live site, and keeping secrets out of chat and out of git.
 
