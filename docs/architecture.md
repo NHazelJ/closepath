@@ -41,7 +41,7 @@ flowchart LR
 flowchart LR
   F[feature branch] -->|PR + CI| D[dev] -->|sprint-end PR + CI| M[main]
   F -.->|Vercel preview deploy| PV[preview URL]
-  M -->|production deploy| PR[closepath.vercel.app]
+  M -->|production deploy| PR[closepath-liard.vercel.app]
 ```
 
 ## Stack
@@ -197,12 +197,12 @@ compose.yaml                # local PostgreSQL 18 (ADR-12)
 
 ## Environments and configuration
 
-| Environment | App                                  | Database                                                                                                               | Notes                                                                   |
-| ----------- | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Local       | `npm run dev`                        | Docker PostgreSQL, database `closepath_dev` (`docker compose up -d`)                                                   | `.env.local` (never committed)                                          |
-| Test/CI     | Vitest, Playwright                   | Locally: `closepath_test` in the same Docker container. CI: a `postgres:18-alpine` service container in GitHub Actions | `.env.test` locally (never committed); values set in the workflow in CI |
-| Preview     | Vercel preview per PR                | Neon `preview` branch                                                                                                  | Vercel env vars (Preview scope); migrated by the build (ADR-13)         |
-| Production  | `closepath.vercel.app` (from `main`) | Neon `main` branch                                                                                                     | Vercel env vars (Production scope); migrated by the build (ADR-13)      |
+| Environment | App                                        | Database                                                                                                               | Notes                                                                   |
+| ----------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Local       | `npm run dev`                              | Docker PostgreSQL, database `closepath_dev` (`docker compose up -d`)                                                   | `.env.local` (never committed)                                          |
+| Test/CI     | Vitest, Playwright                         | Locally: `closepath_test` in the same Docker container. CI: a `postgres:18-alpine` service container in GitHub Actions | `.env.test` locally (never committed); values set in the workflow in CI |
+| Preview     | Vercel preview per PR                      | Neon `preview` branch                                                                                                  | Vercel env vars (Preview scope); migrated by the build (ADR-13)         |
+| Production  | `closepath-liard.vercel.app` (from `main`) | Neon `main` branch                                                                                                     | Vercel env vars (Production scope); migrated by the build (ADR-13)      |
 
 Environment variables (`.env.example` lists them with placeholder values):
 

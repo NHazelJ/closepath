@@ -18,4 +18,13 @@ describe("home page (issue #29)", () => {
     expect(html).not.toContain("Next.js logo");
     expect(html).not.toContain("next.svg");
   });
+
+  it("#21 links visitors to the listing search", () => {
+    expect(html).toMatch(/<a[^>]*href="\/listings"[^>]*>/);
+  });
+
+  it("#21 does not promise features that are not built (F3 follow-up, F5 showings)", () => {
+    expect(html).not.toMatch(/follow-up/i);
+    expect(html).not.toMatch(/showing/i);
+  });
 });
