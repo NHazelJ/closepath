@@ -6,9 +6,9 @@ Sources: the Canvas rubrics, the course's [HW4 page](https://github.com/john-gue
 
 ## Deadlines
 
-- [ ] **HW4:** Mon Nov 23, 2026, 2:59am. Submit the repo URL plus the reflection.
-- [ ] **Project idea approved** in the #projects Slack channel. Deadline Dec 9; the target is this week.
-- [ ] **Project 3:** Dec 16, 2026, 2:59am. Also submit the Showcase Google Form (name, URLs, thumbnail, video, blog).
+- [x] **HW4:** Mon Nov 23, 2026, 2:59am. Submit the repo URL plus the reflection.
+- [x] **Project idea approved** in the #projects Slack channel. Deadline Dec 9.
+- [x] **Project 3:** Dec 16, 2026, 2:59am. Also submit the Showcase Google Form (name, URLs, thumbnail, video, blog).
 
 ## HW4: Claude Code Workflow and TDD (50 pts)
 
@@ -58,62 +58,62 @@ We swapped the two features on Nov 19. Parker had already built F1 search test-f
 
 ### Application Quality (40)
 
-- [ ] **Feature completeness, 15:** 2+ roles (we have 4), F1 to F5 working end to end.
-- [ ] **UX and polish, 10:** professional, responsive, loading, empty and error states.
-- [ ] **Production deployment, 15:** live on Vercel, clean URL, env vars managed.
+- [x] **Feature completeness, 15:** 4 roles (visitor, homebuyer, agent, broker). F1 listing search, saved homes and Request info, F2 lead CRM and scoring, and F4 routing and the broker dashboard work end to end. F3 follow-up emails and F5 showings were cut as out of scope (#17, #19), as the [README](../README.md#features) says.
+- [x] **UX and polish, 10:** shadcn/ui, responsive, and loading, empty and error states on every route (`loading.tsx`, `error.tsx`, `not-found.tsx`).
+- [x] **Production deployment, 15:** <https://closepath-liard.vercel.app>, deployed from `main`; secrets live only in Vercel env vars (ADR-13).
 
 ### Claude Code Mastery (55)
 
 - [x] **CLAUDE.md with `@imports`** (part of the 8 pts).
-- [ ] **CLAUDE.md keeps evolving in git:** v3 and later as features, skills and hooks land.
-- [ ] **Auto-memory usage** with evidence (screenshots or session log).
-- [ ] **Skills, 10:** 2+ in `.claude/skills/` (`/add-feature`, `/create-pr`), with team usage evidence and one iterated v1 to v2.
-- [ ] **Hooks, 8:** 2+ in `.claude/settings.json`, including a PreToolUse or PostToolUse hook (format or lint on edit, block `.env`) and a quality hook (Stop hook that runs tests).
-- [ ] **MCP, 8:** 1+ server shared via `.mcp.json` (Playwright or GitHub), with usage evidence.
-- [ ] **Agents, 8:** a sub-agent in `.claude/agents/` (security-reviewer) with evidence in PRs.
-- [ ] **Parallel development, 5:** 2+ features built at the same time in git worktrees, visible in branch history.
-- [ ] **Writer/reviewer + C.L.E.A.R., 8:** 2+ PRs where one agent writes and another reviews, C.L.E.A.R. comments, and AI disclosure.
+- [x] **CLAUDE.md keeps evolving in git:** changelog v1 to v3.9 in [CLAUDE.md](../CLAUDE.md#changelog), 28 commits.
+- [x] **Auto-memory usage:** [05-auto-memory.md](session-logs/05-auto-memory.md).
+- [x] **Skills, 10:** `/standup` and `/report-bug` in `.claude/skills/`, each iterated from v1 to v2 with v1 kept beside it. Usage: [docs/hw5-najib/](hw5-najib/) (v1 filed issue #29), [docs/hw5-parker/](hw5-parker/), and the "Sent using Claude" posts in Slack #standup.
+- [x] **Hooks, 8:** in `.claude/settings.json`: PreToolUse `secret-guard`, `slack-guard` and `standup-git-guard`; the Stop hook `stop-tests` runs `npm test` ([blocked](session-logs/32-stop-hook-blocked.png) and [passed](session-logs/32-stop-hook-passed.png)); SessionStart/End `standup-loop`.
+- [x] **MCP, 8:** Slack and GitHub in `.mcp.json`. Usage: [github-mcp.md](hw5-najib/github-mcp.md), [Homework-5.md](hw5-parker/Homework-5.md).
+- [x] **Agents, 8:** `security-reviewer` in `.claude/agents/`, with 5 saved reviews in [docs/security-reviews/](security-reviews/).
+- [x] **Parallel development, 5:** [parallel-development.md](parallel-development.md): two sub-agents in two worktrees for #11 (PR #44), and F4 routing built in its own worktree while F1 Request info and saved homes went on in parallel.
+- [x] **Writer/reviewer + C.L.E.A.R., 8:** Claude Code writes; the `claude-code-action` review posts a C.L.E.A.R. review on our PRs (for example #44, #59 and #67). Human C.L.E.A.R. reviews on #34, #50 and #59. AI disclosure on the PR descriptions.
 
 ### Testing and TDD (30)
 
-- [ ] **TDD workflow, 12:** red, green, refactor in git for 3+ features (F2 scoring, F5 overlap, F4 routing).
-- [ ] **Coverage and pyramid, 10:** 70%+ coverage; unit, integration and E2E (Playwright).
-- [ ] **Test quality, 8:** behavior and edge cases, not happy paths only.
+- [x] **TDD workflow, 12:** 50 red, 56 green and 27 refactor commits, for F1 search and listings, F2 scoring, call list and leads, F4 routing, auth, lead merge and the rate limit.
+- [x] **Coverage and pyramid, 10:** 94.9% statements and 88.8% branches in CI (thresholds 70%); unit, component and integration tests (Vitest, real PostgreSQL) and 9 Playwright E2E tests in `e2e/`.
+- [x] **Test quality, 8:** test names cite AC IDs; boundaries, invalid input, wrong role and someone else's lead are covered.
 
 ### CI/CD and Production (35)
 
-- [ ] **Pipeline, 15:** all 8 stages green on `main`.
-  - [ ] Lint (ESLint + Prettier)
-  - [ ] Type check (`tsc --noEmit`)
-  - [ ] Unit and integration tests
-  - [ ] E2E (Playwright)
-  - [ ] Security scan (`npm audit`)
-  - [ ] AI PR review (`claude-code-action`)
-  - [ ] Vercel preview deploy
-  - [ ] Production deploy on merge to `main`
-- [ ] **AI PR review, 10:** `claude-code-action` with structured, actionable output.
-- [ ] **Security gates, 10:** 4+ gates (Gitleaks, npm audit, CodeQL or the security sub-agent, security criteria in the DoD), plus OWASP in CLAUDE.md.
+- [x] **Pipeline, 15:** all 8 stages green on `main`.
+  - [x] Lint (ESLint + Prettier)
+  - [x] Type check (`tsc --noEmit`)
+  - [x] Unit and integration tests
+  - [x] E2E (Playwright)
+  - [x] Security scan (`npm audit`)
+  - [x] AI PR review (`claude-code-action`)
+  - [x] Vercel preview deploy
+  - [x] Production deploy on merge to `main`
+- [x] **AI PR review, 10:** `claude-code-action` posts a structured C.L.E.A.R. review with a verdict ([claude-review.yml](../.github/workflows/claude-review.yml)).
+- [x] **Security gates, 10:** 6 gates in [security.md](security.md#security-gates-in-the-pipeline): Gitleaks (pre-commit and CI), `npm audit`, CodeQL, the security-reviewer sub-agent, security criteria in the DoD, and OWASP in CLAUDE.md.
   - [x] OWASP Top 10 in `CLAUDE.md` and `docs/security.md`.
   - [x] Security criteria in the Definition of Done (`docs/PRD.md` section 6).
 
 ### Pair Process (25)
 
-- [ ] **Sprints, 10:** 2+ sprints with planning, velocity (story points) and retrospectives in `docs/sprints/`.
-- [ ] **GitHub workflow, 8:** branch per issue, reviewed PRs, AI disclosure, **5+ PRs per partner**.
+- [x] **Sprints, 10:** plans and retrospectives for both sprints in [docs/sprints/](sprints/), with story points on each issue.
+- [x] **GitHub workflow, 8:** branch per issue, reviewed PRs, AI disclosure; 25 merged PRs from Najib and 20 from Parker.
   - [x] Branch protection on `dev` and `main` (PR required, merge commits only).
-- [ ] **Async standups, 7:** 3+ per sprint per partner in `docs/standups/`.
-- [ ] **GitHub Issues** with acceptance criteria as testable specs.
-- [ ] **Balanced contributions:** commits and reviews from both partners (grades can shift up to ±10%).
+- [x] **Async standups, 7:** in Slack #standup and synced to [docs/standups/](standups/), for both partners in both sprints.
+- [x] **GitHub Issues** with acceptance criteria as testable specs, story points and a sprint milestone.
+- [x] **Balanced contributions:** 137 commits from Najib and 136 from Parker, and each reviews the other's PRs.
 
 ### Documentation and Demo (15)
 
-- [ ] **README, 3:** clear, with a Mermaid architecture diagram and setup instructions.
-- [ ] **Blog post, 3:** published on Medium or dev.to, covering the AI workflow and technical decisions.
-- [ ] **Video, 6:** 5 to 10 minutes on the app and the Claude Code workflow, with narration.
-- [ ] **Reflections, 3:** 500 words per partner, with specific Claude Code insights.
+- [x] **README, 3:** [README](../README.md) with the Mermaid architecture diagram, setup steps and the Project 3 deliverables.
+- [x] **Blog post, 3:** [The ClosePath development story](https://medium.com/@dfhvtkfv/the-closepath-development-story-49e30f977898) on Medium.
+- [x] **Video, 6:** [ClosePath demo on YouTube](https://youtu.be/euN4hykTtQA), the app and the Claude Code workflow.
+- [x] **Reflections, 3:** [Najib](reflections/p3-najib.md) and [Parker](reflections/project-3-reflection-parker.md).
 
 ### Bonus
 
-- [ ] **fast-check property-based tests (+3).**
-- [ ] **Stryker mutation testing (+3).**
+- [x] **fast-check property-based tests (+3):** `lead-scoring.property.test.ts` and `lead-routing.property.test.ts` in `src/lib/domain/__tests__/`.
+- **Stryker mutation testing (+3):** skipped by team decision ([testing.md](testing.md#mutation-testing-stryker)).
 - **Agent SDK feature (+4):** skipped, because it needs a paid API and the project must cost $0.
