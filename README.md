@@ -2,9 +2,18 @@
 
 A free front-office app for a small real estate brokerage. Homebuyers search listings and ask about homes, agents work a scored lead list, and the broker routes leads and watches team stats. CS6983 Project 3, by Najib ([NHazelJ](https://github.com/NHazelJ)) and Parker ([pem2k](https://github.com/pem2k)).
 
-**Live app:** <https://closepath-liard.vercel.app> (sign in with a [demo account](#demo-accounts)).
+## Project 3 deliverables
 
-> **HW4 graders:** start at [`docs/hw4-submission.md`](docs/hw4-submission.md). It lists every rubric item with links to its evidence.
+| Deliverable                                                  | Where                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **GitHub repository** with the full `.claude/` configuration | This repo. [Skills](.claude/skills/) (`/standup`, `/report-bug`, each with its v1 kept), [hooks](.claude/hooks/) (registered in [`.claude/settings.json`](.claude/settings.json)), the [`security-reviewer` agent](.claude/agents/security-reviewer.md), and MCP servers (Slack and GitHub) in [`.mcp.json`](.mcp.json). See [Claude Code workflow](#claude-code-workflow)                                   |
+| **Deployed application** (Vercel production)                 | <https://closepath-liard.vercel.app> (sign in with a [demo account](#demo-accounts))                                                                                                                                                                                                                                                                                                                         |
+| **CI/CD pipeline** (GitHub Actions, all stages passing)      | [Actions](https://github.com/NHazelJ/closepath/actions): [`ci.yml`](.github/workflows/ci.yml) (lint and Prettier, type check, unit and integration tests with coverage, E2E with Playwright, `npm audit`, Gitleaks), [`codeql.yml`](.github/workflows/codeql.yml) and the AI review in [`claude-review.yml`](.github/workflows/claude-review.yml). Vercel deploys previews per PR and production from `main` |
+| **Technical blog post**                                      | [The ClosePath development story](https://medium.com/@dfhvtkfv/the-closepath-development-story-49e30f977898) (Medium)                                                                                                                                                                                                                                                                                        |
+| **Video demonstration**                                      | [ClosePath demo on YouTube](https://youtu.be/euN4hykTtQA)                                                                                                                                                                                                                                                                                                                                                    |
+| **Individual reflections** (one per partner, 500 words)      | [Najib](docs/reflections/p3-najib.md) and [Parker](docs/reflections/project-3-reflection-parker.md)                                                                                                                                                                                                                                                                                                          |
+
+Supporting evidence: [sprint notes](docs/sprints/), [standups](docs/standups/), [security reviews](docs/security-reviews/), [session logs](docs/session-logs/), and the [HW4 submission](docs/hw4-submission.md).
 
 ## Features
 
@@ -25,31 +34,38 @@ Business rules (search, scoring, call list, routing, lead merge, rate limit) are
 ```mermaid
 flowchart LR
   subgraph Users
-    V[Visitor / Homebuyer]
-    A[Agent]
-    B[Broker]
+    V["Visitor / Homebuyer"]
+    A["Agent"]
+    B["Broker"]
   end
 
   subgraph Vercel["Vercel (Hobby)"]
-    P[proxy.ts<br/>optimistic redirects only]
-    RSC[Server Components<br/>pages and layouts]
-    SA[Server Actions<br/>mutations]
-    AUTH[Route Handler<br/>/api/auth: Better Auth]
-    DAL[Data Access Layer<br/>src/server: session, role, ownership]
-    DOM[Domain logic<br/>src/lib/domain: pure functions]
+    P["proxy.ts<br/>optimistic redirects only"]
+    RSC["Server Components<br/>pages and layouts"]
+    SA["Server Actions<br/>mutations"]
+    AUTH["Route Handler<br/>/api/auth: Better Auth"]
+    DAL["Data Access Layer<br/>src/server: session, role, ownership"]
+    DOM["Domain logic<br/>src/lib/domain: pure functions"]
+    EM["Email adapter<br/>src/server/email.ts"]
   end
 
-  DB[(PostgreSQL 18<br/>Neon in the cloud, Docker locally<br/>via Prisma 7)]
+  DB[("PostgreSQL 18<br/>Neon in the cloud, Docker locally<br/>via Prisma 7")]
+  OUT[("Outbox table<br/>EmailMessage<br/>(In place for continued development)")]
 
-  V & A & B --> P --> RSC
+  V --> P
+  A --> P
+  B --> P
+  P --> RSC
   RSC --> DAL
   SA --> DAL
   AUTH --> DB
   DAL --> DOM
   DAL --> DB
+  DAL --> EM
+  EM --> OUT
 ```
 
-- **Stack:** Next.js 16 (App Router, Cache Components), React 19, TypeScript strict, Tailwind CSS 4 + shadcn/ui, Prisma 7 with the `pg` adapter, Better Auth, Zod, Vitest. Everything runs on free tiers.
+- **Stack:** Next.js 16 (App Router, Cache Components), React 19, TypeScript strict, Tailwind CSS 4 + shadcn/ui, Prisma 7 with the `pg` adapter, Better Auth, Zod, Vitest, Playwright. Everything runs on free tiers.
 - **Security:** every read and write goes through the DAL, which checks the session, the role and lead ownership. Mapped to the OWASP Top 10:2025 in [security.md](docs/security.md).
 - **Decisions:** ADR-0 to ADR-16 in [architecture.md](docs/architecture.md).
 
@@ -86,6 +102,7 @@ npm run dev            # http://localhost:3000
 | `npm test`              | Unit and component tests (Vitest), run once                                      |
 | `npm run test:int`      | Integration tests against `closepath_test` (run `npm run db:test:migrate` first) |
 | `npm run test:coverage` | Unit and integration tests with the 70% coverage thresholds                      |
+| `npm run test:e2e`      | Playwright E2E against `next start` (run `npm run build` first)                  |
 | `npm run lint`          | ESLint                                                                           |
 | `npm run typecheck`     | `next typegen && tsc --noEmit`                                                   |
 | `npm run format`        | Prettier, rewrites files in place (`npm run format:check` only reports)          |
@@ -95,7 +112,7 @@ npm run dev            # http://localhost:3000
 
 Vercel deploys from GitHub (ADR-13 in [architecture.md](docs/architecture.md)): every PR gets a preview, and `main` is production at <https://closepath-liard.vercel.app>. The build runs `prisma migrate deploy && next build` (`vercel.json`), against Neon's `preview` branch for previews and `main` for production. Secrets live only in Vercel env vars.
 
-CI (`.github/workflows/`) runs lint and Prettier, the type check, tests with coverage against PostgreSQL, `npm audit`, Gitleaks and CodeQL on every PR, plus an advisory Claude C.L.E.A.R. review.
+CI (`.github/workflows/`) runs lint and Prettier, the type check, tests with coverage against PostgreSQL, Playwright E2E, `npm audit`, Gitleaks and CodeQL on every PR, plus an advisory Claude C.L.E.A.R. review.
 
 ## Demo accounts
 
